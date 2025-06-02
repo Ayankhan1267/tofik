@@ -1,0 +1,13 @@
+
+@baseUrl = http://localhost:5000/v1
+@contentType = application/json
+
+###
+# Check API Health
+GET {{baseUrl}}/health
+Content-Type: {{contentType}}
+
+###
+# Check Authentication Service Health
+GET {{baseUrl}}/auth/health
+Content-Type: {{contentType}}
