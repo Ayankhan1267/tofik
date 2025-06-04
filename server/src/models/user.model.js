@@ -93,7 +93,8 @@ const userSchema = new mongoose.Schema({
         lowercase: true,
         match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please enter a valid email'],
         sparse: true,
-        default: ''
+        default: '',
+        unique : true
     },
     isEmailVerified: {
         type: Boolean,
@@ -163,8 +164,7 @@ const userSchema = new mongoose.Schema({
     }
 })
 
-userSchema.index({ phoneNumber: 1 })
-userSchema.index({ email: 1 })
+
 userSchema.index({ createdAt: -1 })
 userSchema.index({ 'addresses.pincode': 1 })
 
