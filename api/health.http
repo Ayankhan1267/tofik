@@ -7,7 +7,3 @@
 GET {{baseUrl}}/health
 Content-Type: {{contentType}}
 
-###
-# Check Authentication Service Health
-GET {{baseUrl}}/auth/health
-Content-Type: {{contentType}}
