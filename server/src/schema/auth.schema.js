@@ -5,7 +5,7 @@ export const loginSchema = z.object({
         .min(10, "Phone number must be at least 10 digits")
         .max(15, "Phone number cannot exceed 15 digits")
         .regex(/^\+?[1-9]\d{1,14}$/, "Invalid phone number format")
-});
+})
 
 export const verifyOtpSchema = z.object({
     phoneNumber: z.string()
@@ -15,7 +15,7 @@ export const verifyOtpSchema = z.object({
     otp: z.string()
         .length(6, "OTP must be 6 digits")
         .regex(/^\d{6}$/, "OTP must contain only digits")
-});
+})
 
 export const updateProfileSchema = z.object({
     firstName: z.string()
@@ -28,8 +28,8 @@ export const updateProfileSchema = z.object({
         .optional(),
     email: z.string()
         .email("Invalid email format")
-        .optional(),
-});
+        .optional()
+})
 
 export const addAddressSchema = z.object({
     type: z.enum(['home', 'work', 'other']).default('home'),
@@ -41,4 +41,17 @@ export const addAddressSchema = z.object({
         .regex(/^\d{6}$/, "Pincode must contain only digits"),
     country: z.string().default('India'),
     isDefault: z.boolean().default(false)
-});
+})
+
+export const updateAddressSchema = z.object({
+    type: z.enum(['home', 'work', 'other']).optional(),
+    street: z.string().optional(),
+    city: z.string().optional(),
+    state: z.string().optional(),
+    pincode: z.string()
+        .length(6, "Pincode must be 6 digits")
+        .regex(/^\d{6}$/, "Pincode must contain only digits")
+        .optional(),
+    country: z.string().optional(),
+    isDefault: z.boolean().optional()
+})
