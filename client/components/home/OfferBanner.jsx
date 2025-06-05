@@ -2,7 +2,7 @@ import Image from 'next/image';
 
 const OfferBanner = () => {
   return (
-    <section className="py-8 ">
+    <section className=" ">
    
           <div className="relative w-full aspect-[16/6] md:aspect-[21/6]">
             <Image

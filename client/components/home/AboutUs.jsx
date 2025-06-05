@@ -21,9 +21,7 @@ const AboutUs = () => {
           <p>
             Rabt Naturals is committed to providing premium skincare solutions that harness the power of nature. Our products are carefully formulated with the finest natural ingredients to deliver exceptional results for all skin types.
           </p>
-          <p>
-            Each product undergoes rigorous testing to ensure safety, efficacy, and quality. We believe in transparency and sustainability, which is why we source our ingredients responsibly and use eco-friendly packaging.
-          </p>
+   
         </div>
       )
     },
@@ -45,17 +43,7 @@ const AboutUs = () => {
               "Absolutely love the products! My skin has never felt better. The natural ingredients really make a difference."
             </p>
           </div>
-          <div className="bg-gray-50 p-4 rounded-lg">
-            <div className="flex items-center gap-2 mb-2">
-              <div className="flex text-yellow-400">
-                {'★'.repeat(5)}
-              </div>
-              <span className="font-medium text-gray-900">John D.</span>
-            </div>
-            <p className="text-gray-600 text-sm">
-              "Great quality products with visible results. Highly recommend the vitamin C serum!"
-            </p>
-          </div>
+
         </div>
       )
     },
@@ -75,9 +63,7 @@ const AboutUs = () => {
             <li>Concern-specific solutions</li>
             <li>Progress tracking over time</li>
           </ul>
-          <button className="bg-teal-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-teal-600 transition-colors">
-            Try AI Analysis
-          </button>
+        
         </div>
       )
     },
@@ -90,13 +76,13 @@ const AboutUs = () => {
         <div className="space-y-3">
           <div className="grid grid-cols-1 gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-2 h-2 bg-teal-500 rounded-full mt-2 flex-shrink-0"></div>
+              <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
               <span className="text-gray-700 text-sm">
                 Lorem ipsum dolor sit amet consectetur.
               </span>
             </div>
             <div className="flex items-start gap-3">
-              <div className="w-2 h-2 bg-teal-500 rounded-full mt-2 flex-shrink-0"></div>
+              <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
               <span className="text-gray-700 text-sm">
                 Lorem ipsum dolor sit amet consectetur.
               </span>
@@ -114,7 +100,7 @@ const AboutUs = () => {
           {/* Left Side - Content */}
           <div className="lg:col-span-1 space-y-6">
             <div>
-              <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 leading-tight">
+              <h2 className="text-4xl lg:text-4xl font-medium  text-gray-900 leading-tight">
                 All About
                 <br />
                 Rabt
@@ -123,11 +109,11 @@ const AboutUs = () => {
               </h2>
             </div>
             
-            <p className="text-gray-600 text-lg leading-relaxed">
+            <p className="text-gray-600 text-lg font-light leading-relaxed">
               Lorem ipsum dolor sit amet consectetur. Nisl bibendum duis turpis nibh nunc nibh euismod hac nunc.
             </p>
             
-            <button className="bg-teal-500 hover:bg-teal-600 text-white px-8 py-3 rounded-full font-semibold transition-all duration-200 hover:scale-105 hover:shadow-lg">
+            <button className="bg-primary hover:primary/90 text-white px-8 py-3 rounded-full font-semibold transition-all duration-200 hover:scale-105 hover:shadow-lg">
               Shop Now
             </button>
           </div>
@@ -167,7 +153,7 @@ const AboutUs = () => {
                   <AccordionTrigger className="hover:no-underline px-6 py-4">
                     <div className="flex items-center gap-3">
                       <item.icon className={`w-5 h-5 ${item.iconColor}`} />
-                      <span className="text-lg font-semibold text-gray-900">{item.title}</span>
+                      <span className="text-lg font-medium text-gray-900">{item.title}</span>
                     </div>
                   </AccordionTrigger>
                   <AccordionContent className="px-6 pb-6">
