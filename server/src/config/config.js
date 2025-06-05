@@ -15,7 +15,7 @@ const config = {
         jwtSecret: process.env.JWT_SECRET,
         jwtRefreshSecret: process.env.JWT_REFRESH_SECRET,
         jwtExpiresIn: '1d',
-        jwtRefreshExpiresIn: parseInt(process.env.JWT_REFRESH_EXPIRES_IN || '604800', 10) // 7 days in seconds
+        jwtRefreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d'
     },
     email: {
         service: process.env.EMAIL_SERVICE,
