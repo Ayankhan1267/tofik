@@ -115,7 +115,7 @@ const Carousel = () => {
       {/* Progress Bar */}
       <div className="absolute bottom-0 left-0 w-full h-1 bg-black/20">
         <div 
-          className="h-full bg-teal-500 transition-all duration-700 ease-in-out"
+          className="h-full bg-primary transition-all duration-700 ease-in-out"
           style={{ width: `${((currentSlide + 1) / slides.length) * 100}%` }}
         />
       </div>

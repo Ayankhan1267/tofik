@@ -4,6 +4,7 @@ import { useState, useRef } from 'react';
 import { Play, ChevronLeft, ChevronRight, X, ShoppingCart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
+import { Button } from '../ui/button';
 
 const VideoSection = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -104,9 +105,9 @@ const VideoSection = () => {
   };
 
   const VideoCard = ({ video, index }) => (
-    <div className="flex-shrink-0 w-72 h-96 mx-3">
+    <div className="flex-shrink-0 w-56 h-96 mx-3">
       <div className={cn(
-        "relative w-full h-full rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer",
+        "relative w-full h-full rounded-md overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer",
         video.bgColor
       )}>
        <Image
@@ -126,8 +127,8 @@ const VideoSection = () => {
           onClick={() => openVideoModal(video)}
           className="absolute inset-0 flex items-center justify-center group z-10"
         >
-          <div className="w-20 h-20 bg-black/70 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:bg-black/80 transition-all duration-300 group-hover:scale-110 shadow-2xl">
-            <Play className="w-10 h-10 text-white ml-1" fill="white" />
+          <div className="w-16 h-16 border-4 border-black rounded-full flex items-center justify-center  transition-all duration-300 group-hover:scale-110 shadow-2xl cursor-pointer">
+            <Play className="w-10 h-10 text-black ml-1" fill="black" />
           </div>
         </button>
 
@@ -135,16 +136,16 @@ const VideoSection = () => {
        
 
         {/* Buy Button */}
-        <button
+        <Button
           onClick={(e) => {
             e.stopPropagation();
             handleBuyItem(video.productId);
           }}
-          className="absolute bottom-6 left-6 right-6 bg-teal-500 hover:bg-teal-600 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 hover:scale-105 flex items-center justify-center gap-2 shadow-lg z-5"
+          className="absolute bottom-6 left-6 right-6 cursor-pointer z-50"
         >
           <ShoppingCart className="w-4 h-4" />
-          Buy This Item
-        </button>
+          <span className="text-sm font-semibold">Buy This Item</span>
+        </Button>
       </div>
     </div>
   );
@@ -154,13 +155,11 @@ const VideoSection = () => {
       <section className="py-20 ">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Section Header */}
-          <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+          <div className="text-center ">
+            <h2 className="text-4xl md:text-4xl font-semibold text-gray-900 mb-6">
               Watch It. Love It
             </h2>
-            <p className="text-gray-600 max-w-2xl mx-auto text-lg">
-              See our products in action and discover the perfect skincare routine for your needs.
-            </p>
+      
           </div>
 
           {/* Video Slider */}
@@ -196,7 +195,7 @@ const VideoSection = () => {
             </div>
 
             {/* Slide Indicators */}
-            <div className="flex justify-center mt-12 gap-3">
+            <div className="flex justify-center  gap-3">
               {Array.from({ length: Math.max(1, videoData.length - 2) }).map((_, index) => (
                 <button
                   key={index}
@@ -204,7 +203,7 @@ const VideoSection = () => {
                   className={cn(
                     "w-4 h-4 rounded-full transition-all duration-300",
                     currentSlide === index
-                      ? "bg-teal-500 scale-125 shadow-lg"
+                      ? "bg-primary scale-125 shadow-lg"
                       : "bg-gray-300 hover:bg-gray-400 hover:scale-110"
                   )}
                 />
@@ -244,7 +243,7 @@ const VideoSection = () => {
               <p className="text-white/90 mb-6 text-lg">{currentVideo.description}</p>
               <button
                 onClick={() => handleBuyItem(currentVideo.productId)}
-                className="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-3 px-8 rounded-xl transition-all duration-200 flex items-center gap-3 hover:scale-105 shadow-lg"
+                className="bg-primary hover:primary/90 text-white font-semibold py-3 px-8 rounded-xl transition-all duration-200 flex items-center gap-3 hover:scale-105 shadow-lg"
               >
                 <ShoppingCart className="w-5 h-5" />
                 Buy This Product

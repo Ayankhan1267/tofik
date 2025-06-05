@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, ShoppingCart, User, Menu, X } from 'lucide-react';
+import { Search, ShoppingCart, User, Menu, X, ArrowDown, ChevronUp } from 'lucide-react';
 import useCartStore from '../../store/cartStore';
+import Image from 'next/image';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -27,17 +28,12 @@ const Header = () => {
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
           <div className="flex-shrink-0">
-            <div className="text-2xl md:text-3xl font-bold">
-              <span className="text-teal-500">rabt</span>
-              <div className="text-xs md:text-sm text-teal-500 font-light tracking-wider uppercase">
-                NATURALS
-              </div>
-            </div>
+            <Image src="/images/logo.png" alt="Logo" width={100} height={100} quality={100}/>
           </div>
 
           {/* Center - Know Your Skin Button (Hidden on mobile) */}
           <div className="hidden md:flex flex-1 justify-center">
-            <button className="bg-teal-100 hover:bg-teal-200 text-teal-700 px-8 py-2 rounded-full text-sm font-medium transition-colors duration-200">
+            <button className="bg-primary/70 hover:bg-primary/60 text-white px-8 py-2 rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer">
               Know Your Skin
             </button>
           </div>
@@ -70,7 +66,7 @@ const Header = () => {
             <button className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200 relative">
               <ShoppingCart className="h-6 w-6 text-gray-600" />
               {totalItems > 0 && (
-                <span className="absolute -top-1 -right-1 bg-teal-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 bg-primary text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
                   {totalItems > 99 ? '99+' : totalItems}
                 </span>
               )}
@@ -113,24 +109,24 @@ const Header = () => {
 
         {/* Know Your Skin Button - Mobile */}
         <div className="md:hidden pb-4">
-          <button className="w-full bg-teal-100 hover:bg-teal-200 text-teal-700 px-8 py-3 rounded-full text-sm font-medium transition-colors duration-200">
+          <button className="w-full bg-primary/70  hover:bg-primary/60 text-white px-8 py-3 rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer">
             Know Your Skin
           </button>
         </div>
       </div>
 
       {/* Navigation Menu */}
-      <nav className={`border-t border-gray-100 ${isMenuOpen ? 'block' : 'hidden md:block'}`}>
+      <nav className={` border-gray-100 ${isMenuOpen ? 'block' : 'hidden md:block'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center justify-center space-x-8 py-4">
+          <div className="hidden md:flex items-center justify-between space-x-8 py-4">
             {navigationItems.map((item, index) => (
               <button
                 key={index}
-                className="text-gray-700 hover:text-teal-600 text-sm font-medium transition-colors duration-200 relative group"
+                className="text-gray-700 hover:text-teal-600 text-lg font-medium transition-colors duration-200 relative group flex items-center gap-2 cursor-pointer"
               >
-                {item}
-                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-teal-500 transition-all duration-200 group-hover:w-full"></span>
+                {item} <ChevronUp className='w-4 h-4 rotate-180 group-hover:rotate-0 transition-transform duration-200'/>
+                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-200 group-hover:w-full"></span>
               </button>
             ))}
           </div>
@@ -140,9 +136,9 @@ const Header = () => {
             {navigationItems.map((item, index) => (
               <button
                 key={index}
-                className="block w-full text-left px-4 py-3 text-gray-700 hover:text-teal-600 hover:bg-teal-50 rounded-lg text-sm font-medium transition-colors duration-200"
+                className=" w-full text-left px-4 py-3 text-gray-700 hover:text-teal-600 hover:bg-teal-50 rounded-lg text-lg font-medium transition-colors duration-200 cursor-pointer flex items-center gap-2"
               >
-                {item}
+                {item} <ChevronUp className='w-4 h-4 rotate-180 group-hover:rotate-0 transition-transform duration-200'/>
               </button>
             ))}
           </div>

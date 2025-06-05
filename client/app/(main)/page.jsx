@@ -8,7 +8,7 @@ import Testimonials from "@/components/home/Testimonials";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="min-h-screen ">
       {/* Hero Carousel */}
       <Carousel />
       
@@ -21,14 +21,18 @@ export default function Home() {
       {/* New Arrivals Section */}
       <NewArrivals />
 
+          {/* About Us Section */}
+      <AboutUs />
+
+         {/* Testimonials Section */}
+      <Testimonials />
+
       {/* Watch It Love It Video Section */}
       <VideoSection />
 
-      {/* About Us Section */}
-      <AboutUs />
+  
 
-      {/* Testimonials Section */}
-      <Testimonials />
+   
     </main>
   );
 }
