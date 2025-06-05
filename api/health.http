@@ -3,11 +3,12 @@
 @contentType = application/json
 
 ###
+# Check Health Service
+GET {{baseUrl}}/self
+Content-Type: {{contentType}}
+
+###
 # Check API Health
 GET {{baseUrl}}/health
 Content-Type: {{contentType}}
 
-###
-# Check Authentication Service Health
-GET {{baseUrl}}/auth/health
-Content-Type: {{contentType}}

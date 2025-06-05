@@ -1,0 +1,102 @@
+@baseUrl = http://localhost:5000/v1
+@contentType = application/json
+
+@phoneNumber = +917008974795
+@otp = 233268
+@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NDkwNzM1NzEsImV4cCI6MTc0OTE1OTk3MX0.ZcN4JdsBfbPXI2_0hz-yUoYMpMPWllSupZeoJSLi_AU
+@refreshToken = yJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NDkwNzM1NzEsImV4cCI6MTc0OTA3MzU3OH0.Kn-c-PnfNACfFVC2zcjOgSOyk5hen0ecxLvGkNOD3PY
+@addressId = 6840bf5e8d38d3b24e701dde
+
+
+
+###
+# Check Auth Service Health
+GET {{baseUrl}}/auth/self
+Content-Type: {{contentType}}
+
+###
+# 1. Login - Send OTP
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+    "phoneNumber": "{{phoneNumber}}"
+}
+
+###
+# 2. Verify OTP - Login
+POST {{baseUrl}}/auth/verify-otp
+Content-Type: {{contentType}}
+
+{
+    "phoneNumber": "{{phoneNumber}}",
+    "otp": "{{otp}}"
+}
+
+###
+# 3. Get Current User Profile
+GET {{baseUrl}}/auth/me
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+###
+# 4. Update Profile
+POST {{baseUrl}}/auth/update-profile
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+    "firstName": "John",
+    "lastName": "Doe",
+    "email": "john.doe@example.com"
+}
+
+###
+# 5. Add Address
+POST {{baseUrl}}/auth/address
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+    "type": "home",
+    "street": "123 Main Street",
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "pincode": "400001",
+    "country": "India",
+    "isDefault": true
+}
+
+###
+# 6. Update Address
+POST {{baseUrl}}/auth/address/{{addressId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+    "type": "work",
+    "street": "456 Business Park",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "pincode": "411001",
+    "isDefault": false
+}
+
+###
+# 7. Delete Address
+DELETE {{baseUrl}}/auth/address/{{addressId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+###
+# 8. Refresh Token
+POST {{baseUrl}}/auth/refresh-token
+Content-Type: {{contentType}}
+Authorization: Bearer {{refreshToken}}
+
+###
+# 9. Logout
+POST {{baseUrl}}/auth/logout
+Content-Type: {{contentType}}
+Authorization: Bearer {{refreshToken}}
+

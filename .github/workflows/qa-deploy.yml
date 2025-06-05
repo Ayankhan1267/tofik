@@ -28,7 +28,7 @@ jobs:
                   GITHUB_USERNAME: ${{ github.repository_owner }}
                   GITHUB_REPO: ${{ github.repository }}
                   GITHUB_TOKEN: ${{ secrets.DEPLOY_GITHUB_TOKEN }}
-                  DOMAIN: qa.petsu.in
+                  DOMAIN: qa.rabtnaturals.com
               run: |
                   # Pass environment variables to the SSH session
                   ssh $DEPLOY_USER@$DEPLOY_HOST "
@@ -62,7 +62,7 @@ jobs:
 
                     # SSL Certificate Setup with Certbot
                     echo '🔒 Checking/Updating SSL certificates for QA...'
-                    certbot certonly --standalone -d $DOMAIN --non-interactive --agree-tos -m dilchanbk@gmail.com || { echo '❌ Certbot failed for QA'; exit 1; }
+                    certbot certonly --standalone -d $DOMAIN --non-interactive --agree-tos -m Ayankhan@luxesstore.in || { echo '❌ Certbot failed for QA'; exit 1; }
 
                     # Stop existing QA containers
                     echo '🛑 Stopping existing QA containers...'
@@ -86,7 +86,7 @@ jobs:
 
                   # Check if services are responding
                   echo "🔍 Verifying QA service availability..."
-                  curl -f -s -S --retry 3 --retry-delay 5 -I https://qa.petsu.in:8443 || {
+                  curl -f -s -S --retry 3 --retry-delay 5 -I https://qa.rabtnaturals.com:8443 || {
                     echo "❌ QA Service verification failed"
                     exit 1
                   }

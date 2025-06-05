@@ -1,0 +1,262 @@
+import mongoose from 'mongoose'
+
+const addressSchema = new mongoose.Schema({
+    type: {
+        type: String,
+        enum: ['home', 'work', 'other'],
+        default: 'home'
+    },
+    street: {
+        type: String,
+        trim: true
+    },
+    city: {
+        type: String,
+        trim: true
+    },
+    state: {
+        type: String,
+        required: true,
+        trim: true
+    },
+    pincode: {
+        type: String,
+        required: true,
+        trim: true,
+        match: [/^\d{6}$/, 'Please enter a valid 6-digit pincode']
+    },
+    country: {
+        type: String,
+        default: 'India',
+        trim: true
+    },
+    isDefault: {
+        type: Boolean,
+        default: false
+    }
+}, {
+    timestamps: true
+})
+
+const otpSchema = new mongoose.Schema({
+    code: {
+        type: String,
+        required: true
+    },
+    expiresAt: {
+        type: Date,
+        required: true,
+        default: () => new Date(Date.now() + 10 * 60 * 1000) // 10 minutes from now
+    },
+    isVerified: {
+        type: Boolean,
+        default: false
+    },
+    attempts: {
+        type: Number,
+        default: 0,
+        max: 3
+    }
+}, {
+    _id: false
+})
+
+const userSchema = new mongoose.Schema({
+
+    phoneNumber: {
+        type: String,
+        required: true,
+        unique: true,
+        trim: true,
+        match: [/^\+?[1-9]\d{1,14}$/, 'Please enter a valid phone number']
+    },
+    isPhoneVerified: {
+        type: Boolean,
+        default: false
+    },
+    
+    firstName: {
+        type: String,
+        trim: true,
+        maxlength: [50, 'First name cannot exceed 50 characters'],
+        default: ''
+    },
+    lastName: {
+        type: String,
+        trim: true,
+        maxlength: [50, 'Last name cannot exceed 50 characters'],
+        default: ''
+    },
+    email: {
+        type: String,
+        trim: true,
+        lowercase: true,
+        match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please enter a valid email'],
+        sparse: true,
+        default: '',
+        unique : true
+    },
+    isEmailVerified: {
+        type: Boolean,
+        default: false
+    },
+    image: {
+        type: String,
+        trim: true
+    },
+    
+    addresses: [addressSchema],
+    
+    otp: otpSchema,
+    
+    refreshTokens: [{
+        token: {
+            type: String,
+            required: true
+        },
+        createdAt: {
+            type: Date,
+            default: Date.now
+        },
+        device: {
+            type: String,
+            trim: true
+        },
+        ipAddress: {
+            type: String,
+            trim: true
+        }
+    }],
+    
+    isActive: {
+        type: Boolean,
+        default: true
+    },
+    isDeleted: {
+        type: Boolean,
+        default: false
+    },
+    
+    lastLoginAt: {
+        type: Date
+    },
+    loginCount: {
+        type: Number,
+        default: 0
+    }
+}, {
+    timestamps: true,
+    toJSON: {
+        transform: function(doc, ret) {
+            delete ret.otp
+            delete ret.refreshTokens
+            delete ret.__v
+            return ret
+        }
+    },
+    toObject: {
+        transform: function(doc, ret) {
+            delete ret.otp
+            delete ret.refreshTokens
+            delete ret.__v
+            return ret
+        }
+    }
+})
+
+
+userSchema.index({ createdAt: -1 })
+userSchema.index({ 'addresses.pincode': 1 })
+
+userSchema.pre('save', function(next) {
+    if (this.addresses && this.addresses.length > 0) {
+        const defaultAddresses = this.addresses.filter(addr => addr.isDefault)
+        if (defaultAddresses.length > 1) {
+            
+            this.addresses.forEach((addr, index) => {
+                if (index > 0 && addr.isDefault) {
+                    addr.isDefault = false
+                }
+            })
+        }
+    }
+    next()
+})
+
+userSchema.methods.generateOTP = function() {
+    const otp = Math.floor(100000 + Math.random() * 900000).toString()
+    this.otp = {
+        code: otp,
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+        isVerified: false,
+        attempts: 0
+    }
+    return otp
+}
+
+userSchema.methods.verifyOTP = function(inputOtp) {
+    if (!this.otp || !this.otp.code) {
+        return { success: false, message: 'No OTP found' }
+    }
+    
+    if (this.otp.expiresAt < new Date()) {
+        return { success: false, message: 'OTP has expired' }
+    }
+    
+    if (this.otp.attempts >= 3) {
+        return { success: false, message: 'Maximum OTP attempts exceeded' }
+    }
+    
+    this.otp.attempts += 1
+    
+    if (this.otp.code === inputOtp) {
+        this.otp.isVerified = true
+        this.isPhoneVerified = true
+        return { success: true, message: 'OTP verified successfully' }
+    }
+    
+    return { success: false, message: 'Invalid OTP' }
+}
+
+userSchema.methods.addRefreshToken = function(token, device = '', ipAddress = '') {
+    if (this.refreshTokens.length >= 5) {
+        this.refreshTokens.shift()
+    }
+    
+    this.refreshTokens.push({
+        token,
+        device,
+        ipAddress
+    })
+}
+
+userSchema.methods.removeRefreshToken = function(token) {
+    this.refreshTokens = this.refreshTokens.filter(rt => rt.token !== token)
+}
+
+userSchema.methods.addAddress = function(addressData) {
+    if (this.addresses.length === 0 || addressData.isDefault) {
+        this.addresses.forEach(addr => {
+            addr.isDefault = false
+        })
+        addressData.isDefault = true
+    }
+    
+    this.addresses.push(addressData)
+}
+
+userSchema.methods.updateLoginInfo = function() {
+    this.lastLoginAt = new Date()
+    this.loginCount += 1
+}
+
+userSchema.methods.getFullName = function() {
+    return `${this.firstName || ''} ${this.lastName || ''}`.trim()
+}
+
+userSchema.methods.getDefaultAddress = function() {
+    return this.addresses.find(addr => addr.isDefault) || this.addresses[0]
+}
+
+
+export default mongoose.model('User', userSchema)
