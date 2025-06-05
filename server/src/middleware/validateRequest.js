@@ -1,6 +1,21 @@
-export const validateRequest = (schema) => {
+export const validateRequest = (schema, target = 'body') => {
     return async (req, res, next) => {
-        const result = schema.safeParse(req.body);
+        let dataToValidate;
+        
+        switch (target) {
+            case 'query':
+                dataToValidate = req.query;
+                break;
+            case 'params':
+                dataToValidate = req.params;
+                break;
+            case 'body':
+            default:
+                dataToValidate = req.body;
+                break;
+        }
+        
+        const result = schema.safeParse(dataToValidate);
         
         if (!result.success) {
             const formattedErrors = Object.entries(result.error.format())
@@ -18,7 +33,19 @@ export const validateRequest = (schema) => {
             return;
         }
         
-        req.body = result.data;
+        switch (target) {
+            case 'query':
+                req.query = result.data;
+                break;
+            case 'params':
+                req.params = result.data;
+                break;
+            case 'body':
+            default:
+                req.body = result.data;
+                break;
+        }
+        
         next();
     };
 };

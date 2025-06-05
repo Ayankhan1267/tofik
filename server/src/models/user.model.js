@@ -1,4 +1,5 @@
 import mongoose from 'mongoose'
+import { EUserRole } from '../constant/application.js'
 
 const addressSchema = new mongoose.Schema({
     type: {
@@ -104,6 +105,11 @@ const userSchema = new mongoose.Schema({
         type: String,
         trim: true,
         default: null
+    },
+    role:{
+        type: String,
+        enum: Object.values(EUserRole),
+        default: EUserRole.USER
     },
     
     addresses: [addressSchema],

@@ -29,11 +29,31 @@ export default {
         NOT_VERIFIED: 'Account not verified'
     },
 
+    PRODUCT: {
+        NOT_FOUND: 'Product not found',
+        ALREADY_EXISTS: 'Product already exists',
+        SKU_EXISTS: 'Product with this SKU already exists',
+        SLUG_EXISTS: 'Product with this slug already exists',
+        VARIANT_NOT_FOUND: 'Product variant not found',
+        OUT_OF_STOCK: 'Product is out of stock',
+        INSUFFICIENT_STOCK: 'Insufficient stock available',
+        INVALID_VARIANT: 'Invalid product variant',
+        CATEGORY_NOT_FOUND: 'Product category not found',
+        PRICE_INVALID: 'Invalid price format'
+    },
+
     VALIDATION: {
         FAILED: 'Validation failed',
         REQUIRED_FIELDS_MISSING: 'Required fields are missing',
         INVALID_EMAIL: 'The email address provided is invalid',
-        PASSWORD_TOO_WEAK: 'The password provided is too weak'
+        PASSWORD_TOO_WEAK: 'The password provided is too weak',
+        INVALID_PHONE_NUMBER: 'Invalid phone number format',
+        INVALID_URL: 'Invalid URL format',
+        INVALID_ENUM_VALUE: (field, values) => `Invalid ${field}. Allowed values: ${values.join(', ')}`,
+        INVALID_NUMBER: (field) => `${field} must be a valid number`,
+        INVALID_ARRAY: (field) => `${field} must be an array`,
+        MAX_LENGTH_EXCEEDED: (field, max) => `${field} cannot exceed ${max} characters`,
+        MIN_LENGTH_REQUIRED: (field, min) => `${field} must be at least ${min} characters`
     },
 
     ERROR: {
@@ -44,8 +64,19 @@ export default {
         TOO_MANY_REQUESTS: 'Too many requests! Please try again after some time',
         BAD_REQUEST: 'Bad request',
         DATABASE_ERROR: 'A database error occurred',
-        SERVICE_UNAVAILABLE: 'Service temporarily unavailable'
+        SERVICE_UNAVAILABLE: 'Service temporarily unavailable',
+        DUPLICATE_ENTRY: (field) => `Duplicate entry for ${field}`,
+        INVALID_OPERATION: 'Invalid operation requested'
     },
+
+    ADMIN: {
+        UNAUTHORIZED: 'Admin access required',
+        FORBIDDEN: 'Admin privileges required for this action',
+        BULK_UPDATE_SUCCESS: (count) => `Successfully updated ${count} items`,
+        BULK_DELETE_SUCCESS: (count) => `Successfully deleted ${count} items`,
+        ANALYTICS_GENERATED: 'Analytics data generated successfully'
+    },
+
     COMMON: {
         INVALID_PARAMETERS: (param) => (param ? `Invalid parameter: ${param}` : 'Invalid parameters provided'),
         ACTION_NOT_ALLOWED: 'This action is not allowed',
@@ -53,7 +84,11 @@ export default {
         OPERATION_SUCCESS: (operation) => `${operation} operation succeeded`,
         FAILED_TO_SAVE: (entity) => `Failed to save ${entity}`,
         INVALID_ID: 'Invalid ID format provided',
-        FAILED_TO_UPDATE: (entity) => `Failed to update ${entity}`
+        FAILED_TO_UPDATE: (entity) => `Failed to update ${entity}`,
+        PAGINATION_INVALID: 'Invalid pagination parameters',
+        SORT_INVALID: 'Invalid sort parameters',
+        FILTER_INVALID: 'Invalid filter parameters'
     },
+
     customMessage: (message) => message
 }

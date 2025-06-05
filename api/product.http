@@ -1,0 +1,285 @@
+@baseUrl = http://localhost:5000/v1
+@contentType = application/json
+
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NDkxNDkxMzIsImV4cCI6MTc0OTIzNTUzMn0.EMXxd_KJGJCtP6oj54yonb7VtLNeWI6xz2vS79B82gM
+@productId = 507f1f77bcf86cd799439011
+@variantId = 507f1f77bcf86cd799439012
+@productSlug = pure-radiance-oil
+
+
+
+### PUBLIC PRODUCT ENDPOINTS ###
+
+###
+# 1. Get All Products (Public)
+GET {{baseUrl}}/products
+Content-Type: {{contentType}}
+
+###
+# 2. Get All Products with Filters
+GET {{baseUrl}}/products?page=1&limit=10&category=face-oil&skinType=oily&minPrice=100&maxPrice=1000&sortBy=price&sortOrder=asc
+Content-Type: {{contentType}}
+
+###
+# 3. Search Products
+GET {{baseUrl}}/products/search?q=radiance&page=1&limit=5
+Content-Type: {{contentType}}
+
+###
+# 4. Get Products by Category
+GET {{baseUrl}}/products/category/face-oil?page=1&limit=10
+Content-Type: {{contentType}}
+
+###
+# 5. Get Product by Slug
+GET {{baseUrl}}/products/slug/{{productSlug}}
+Content-Type: {{contentType}}
+
+###
+# 6. Get Product by ID
+GET {{baseUrl}}/products/{{productId}}
+Content-Type: {{contentType}}
+
+
+
+### ADMIN PRODUCT ENDPOINTS ###
+
+###
+# 7. Create Product (Admin)
+POST {{baseUrl}}/admin/products
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "name": "Pure Radiance Oil",
+    "slug": "pure-radiance-oil",
+    "description": {
+        "short": "Our best-selling face oil that fights signs of aging and outperforms leading anti-aging moisturizers.",
+        "long": "This luxurious face oil is formulated with premium ingredients to provide deep hydration while fighting visible signs of aging. Clinical studies show it outperforms leading anti-aging moisturizers in reducing fine lines and improving skin texture."
+    },
+    "category": "face-oil",
+    "subcategory": "anti-aging",
+    "skinType": ["oily", "combination", "mature"],
+    "keyBenefits": [
+        "Reduces fine lines and wrinkles",
+        "Deep hydration",
+        "Improves skin texture",
+        "Anti-aging properties"
+    ],
+    "skinConcerns": ["aging", "dryness", "wrinkles"],
+    "images": [
+        {
+            "url": "https://example.com/images/product-main.jpg",
+            "alt": "Pure Radiance Oil main product image",
+            "isPrimary": true,
+            "order": 1
+        },
+        {
+            "url": "https://example.com/images/product-side.jpg",
+            "alt": "Pure Radiance Oil side view",
+            "isPrimary": false,
+            "order": 2
+        }
+    ],
+    "variants": [
+        {
+            "size": "100g",
+            "price": {
+                "original": 499,
+                "discounted": 399,
+                "currency": "INR"
+            },
+            "stock": 100,
+            "sku": "PRO-100G-001",
+            "weight": 100,
+            "isDefault": true
+        },
+        {
+            "size": "80g",
+            "price": {
+                "original": 399,
+                "discounted": 319,
+                "currency": "INR"
+            },
+            "stock": 150,
+            "sku": "PRO-80G-001",
+            "weight": 80,
+            "isDefault": false
+        },
+        {
+            "size": "50g",
+            "price": {
+                "original": 299,
+                "discounted": 239,
+                "currency": "INR"
+            },
+            "stock": 200,
+            "sku": "PRO-50G-001",
+            "weight": 50,
+            "isDefault": false
+        }
+    ],
+    "basePrice": 499,
+    "discountPercentage": 20,
+    "subscription": {
+        "available": true,
+        "discount": 10,
+        "intervals": ["monthly", "bi-monthly", "quarterly"]
+    },
+    "attributes": {
+        "paraben_free": true,
+        "sulfate_free": true,
+        "clinically_tested": true,
+        "cruelty_free": true,
+        "vegan": true,
+        "organic": false,
+        "dermatologist_tested": true
+    },
+    "ingredients": [
+        {
+            "name": "Hyaluronic Acid",
+            "purpose": "Deep hydration and plumping",
+            "concentration": "2%",
+            "featured": true
+        },
+        {
+            "name": "Retinol",
+            "purpose": "Anti-aging and skin renewal",
+            "concentration": "0.5%",
+            "featured": true
+        },
+        {
+            "name": "Vitamin E",
+            "purpose": "Antioxidant protection",
+            "concentration": "1%",
+            "featured": false
+        }
+    ],
+    "keyIngredients": ["Hyaluronic Acid", "Retinol", "Vitamin E"],
+    "howToUse": [
+        {
+            "step": 1,
+            "instruction": "Cleanse your face thoroughly with a gentle cleanser"
+        },
+        {
+            "step": 2,
+            "instruction": "Apply 2-3 drops to clean, dry skin"
+        },
+        {
+            "step": 3,
+            "instruction": "Gently massage in upward circular motions"
+        },
+        {
+            "step": 4,
+            "instruction": "Use twice daily, morning and evening"
+        }
+    ],
+    "faqs": [
+        {
+            "question": "Is this suitable for sensitive skin?",
+            "answer": "Yes, this product is dermatologist tested and suitable for sensitive skin. However, we recommend doing a patch test first.",
+            "order": 1
+        },
+        {
+            "question": "How long does one bottle last?",
+            "answer": "With regular use twice daily, a 100g bottle typically lasts 2-3 months.",
+            "order": 2
+        }
+    ],
+    "status": "active",
+    "badges": ["bestseller"],
+    "shipping": {
+        "freeShippingThreshold": 400,
+        "weight": 150,
+        "dimensions": {
+            "length": 10,
+            "width": 5,
+            "height": 15
+        }
+    },
+    "inventory": {
+        "trackQuantity": true,
+        "continueSellingWhenOutOfStock": false,
+        "lowStockThreshold": 10
+    }
+}
+
+###
+# 8. Get All Products (Admin)
+GET {{baseUrl}}/admin/products?page=1&limit=20&status=active&search=radiance
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 9. Get Product by ID (Admin)
+GET {{baseUrl}}/admin/products/{{productId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 10. Update Product (Admin)
+PUT {{baseUrl}}/admin/products/{{productId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "name": "Pure Radiance Oil - Updated",
+    "description": {
+        "short": "Updated description for our best-selling face oil.",
+        "long": "This updated luxurious face oil now includes new premium ingredients for even better results."
+    },
+    "basePrice": 549,
+    "discountPercentage": 25,
+    "badges": ["bestseller", "editor-choice"]
+}
+
+###
+# 11. Update Product Status (Admin)
+PATCH {{baseUrl}}/admin/products/{{productId}}/status
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "status": "inactive"
+}
+
+###
+# 12. Update Product Stock (Admin)
+PATCH {{baseUrl}}/admin/products/{{productId}}/stock
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "variantId": "{{variantId}}",
+    "stock": 75
+}
+
+###
+# 13. Bulk Update Products (Admin)
+PATCH {{baseUrl}}/admin/products/bulk-update
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "productIds": ["{{productId}}", "507f1f77bcf86cd799439013", "507f1f77bcf86cd799439014"],
+    "updates": {
+        "status": "active",
+        "discountPercentage": 15,
+        "badges": ["customer-favorite"]
+    }
+}
+
+###
+# 14. Get Product Analytics (Admin)
+GET {{baseUrl}}/admin/products/analytics
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 15. Delete Product (Admin)
+DELETE {{baseUrl}}/admin/products/{{productId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+
+
