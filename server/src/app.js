@@ -14,6 +14,8 @@ app.use(helmet())
 const allowedOrigins = [
     config.security.corsOrigin,
     'http://localhost:3000',
+    'https://rabtnaturals.com',
+    'https://qa.rabtnaturals.com:8443'
 ]
 
 app.use(
