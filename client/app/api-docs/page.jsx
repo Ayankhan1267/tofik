@@ -16,6 +16,7 @@ import config from '@/config'
 const ApiDocsPage = () => {
     const [serviceStatus, setServiceStatus] = useState({})
     const [loading, setLoading] = useState(true)
+    const [currentDate, setCurrentDate] = useState('')
 
     const services = [
         {
@@ -70,6 +71,9 @@ const ApiDocsPage = () => {
     }
 
     useEffect(() => {
+        // Set the current date on client-side only to avoid hydration mismatch
+        setCurrentDate(new Date().toLocaleString());
+        
         const checkAllServices = async () => {
             const statuses = {}
 
@@ -334,7 +338,7 @@ const ApiDocsPage = () => {
                         </div>
                         <div>
                             <div className="font-semibold mb-2">Last Updated</div>
-                            <p className="text-sm text-gray-600">{new Date().toLocaleString()}</p>
+                            <p className="text-sm text-gray-600">{currentDate}</p>
                         </div>
                         <div>
                             <div className="font-semibold mb-2">Service Coverage</div>

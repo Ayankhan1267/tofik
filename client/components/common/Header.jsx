@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Search, ShoppingCart, User, Menu, X } from 'lucide-react';
-import useCartStore from '../store/cartStore';
+import useCartStore from '../../store/cartStore';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
