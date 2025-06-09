@@ -9,7 +9,10 @@ import {
     Activity,
     Globe,
     BarChart3,
-    TrendingUp, Package, Settings
+    TrendingUp, 
+    Package, 
+    Settings,
+    Ticket
 } from 'lucide-react'
 import config from '@/config'
 
@@ -19,68 +22,99 @@ const ApiDocsPage = () => {
     const [currentDate, setCurrentDate] = useState('')
 
     const services = [
-   {
-       id: 'health',
-       name: 'System Health',
-       icon: Activity,
-       color: 'from-emerald-400 to-emerald-600',
-       healthEndpoint: '/health',
-       description: 'Core system monitoring and performance tracking',
-       endpoints: ['Service Self-Check', 'General Health Status']
-   },
-   {
-       id: 'auth',
-       name: 'User Authentication',
-       icon: Shield,
-       color: 'from-teal-400 to-cyan-600',
-       healthEndpoint: '/auth/self',
-       description: 'User login, OTP verification and profile management',
-       endpoints: [
-           'Auth Service Health',
-           'Send OTP (Login)',
-           'Verify OTP (Login)',
-           'Get Current User Profile',
-           'Update Profile',
-           'Add Address',
-           'Update Address',
-           'Delete Address',
-           'User Logout'
-       ]
-   },
-   {
-       id: 'product',
-       name: 'Product Catalog',
-       icon: Package,
-       color: 'from-violet-400 to-purple-600',
-       healthEndpoint: '/products/health',
-       description: 'Public product browsing and search functionality',
-       endpoints: [
-           'Get All Products',
-           'Search Products',
-           'Get Products by Category',
-           'Get Product by Slug',
-           'Get Product by ID'
-       ]
-   },
-   {
-       id: 'admin',
-       name: 'Admin Dashboard',
-       icon: Settings,
-       color: 'from-orange-400 to-red-600',
-       healthEndpoint: '/admin/products/health',
-       description: 'Administrative product and inventory management',
-       endpoints: [
-           'Create Product',
-           'Get All Products (Admin)',
-           'Update Product',
-           'Delete Product',
-           'Update Product Status',
-           'Update Product Stock',
-           'Bulk Update Products',
-           'Get Product Analytics'
-       ]
-   }
-]
+        {
+            id: 'health',
+            name: 'System Health',
+            icon: Activity,
+            color: 'from-emerald-400 to-emerald-600',
+            healthEndpoint: '/health',
+            description: 'Core system monitoring and performance tracking',
+            endpoints: ['Service Self-Check', 'General Health Status']
+        },
+        {
+            id: 'auth',
+            name: 'User Authentication',
+            icon: Shield,
+            color: 'from-teal-400 to-cyan-600',
+            healthEndpoint: '/auth/self',
+            description: 'User login, OTP verification and profile management',
+            endpoints: [
+                'Auth Service Health',
+                'Send OTP (Login)',
+                'Verify OTP (Login)',
+                'Get Current User Profile',
+                'Update Profile',
+                'Add Address',
+                'Update Address',
+                'Delete Address',
+                'User Logout'
+            ]
+        },
+        {
+            id: 'product',
+            name: 'Product Catalog',
+            icon: Package,
+            color: 'from-violet-400 to-purple-600',
+            healthEndpoint: '/products/health',
+            description: 'Public product browsing and search functionality',
+            endpoints: [
+                'Get All Products',
+                'Search Products',
+                'Get Products by Category',
+                'Get Product by Slug',
+                'Get Product by ID'
+            ]
+        },
+        {
+            id: 'admin-products',
+            name: 'Admin Products',
+            icon: Settings,
+            color: 'from-orange-400 to-red-600',
+            healthEndpoint: '/admin/products/health',
+            description: 'Administrative product and inventory management',
+            endpoints: [
+                'Create Product',
+                'Get All Products (Admin)',
+                'Update Product',
+                'Delete Product',
+                'Update Product Status',
+                'Update Product Stock',
+                'Bulk Update Products',
+                'Get Product Analytics'
+            ]
+        },
+        {
+            id: 'coupons',
+            name: 'Coupon Management',
+            icon: Ticket,
+            color: 'from-pink-400 to-rose-600',
+            healthEndpoint: '/coupons/health',
+            description: 'Public coupon validation and application services',
+            endpoints: [
+                'Coupon Service Health',
+                'Apply Coupon',
+                'Validate Coupon'
+            ]
+        },
+        {
+            id: 'admin-coupons',
+            name: 'Admin Coupons',
+            icon: Ticket,
+            color: 'from-indigo-400 to-blue-600',
+            healthEndpoint: '/admin/coupons/health',
+            description: 'Administrative coupon creation and management',
+            endpoints: [
+                'Admin Coupon Health',
+                'Create Coupon',
+                'Get All Coupons',
+                'Get Coupon by ID',
+                'Update Coupon',
+                'Delete Coupon',
+                'Bulk Update Coupons',
+                'Get Coupon Analytics'
+            ]
+        }
+    ]
 
     const checkServiceHealth = async (service) => {
         try {

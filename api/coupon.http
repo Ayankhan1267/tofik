@@ -1,0 +1,365 @@
+@baseUrl = http://localhost:5000/v1
+@contentType = application/json
+
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NDkxNDkxMzIsImV4cCI6MTc0OTIzNTUzMn0.EMXxd_KJGJCtP6oj54yonb7VtLNeWI6xz2vS79B82gM
+@couponId = 507f1f77bcf86cd799439011
+@userId = 684036f242050a21feb13451e
+@productId = 507f1f77bcf86cd799439012
+
+
+
+### PUBLIC COUPON ENDPOINTS ###
+
+###
+# 1. Coupon Health Check
+GET {{baseUrl}}/coupons/health
+Content-Type: {{contentType}}
+
+###
+# 2. Apply Coupon
+POST {{baseUrl}}/coupons/apply
+Content-Type: {{contentType}}
+
+{
+    "code": "SAVE20",
+    "orderAmount": 1000,
+    "userId": "{{userId}}",
+    "productIds": ["{{productId}}"]
+}
+
+###
+# 3. Apply Coupon (Without User ID)
+POST {{baseUrl}}/coupons/apply
+Content-Type: {{contentType}}
+
+{
+    "code": "WELCOME10",
+    "orderAmount": 500
+}
+
+###
+# 4. Apply Coupon (With Multiple Products)
+POST {{baseUrl}}/coupons/apply
+Content-Type: {{contentType}}
+
+{
+    "code": "BULK15",
+    "orderAmount": 2500,
+    "userId": "{{userId}}",
+    "productIds": ["{{productId}}", "507f1f77bcf86cd799439013", "507f1f77bcf86cd799439014"]
+}
+
+###
+# 5. Validate Coupon
+POST {{baseUrl}}/coupons/validate
+Content-Type: {{contentType}}
+
+{
+    "code": "SAVE20"
+}
+
+###
+# 6. Validate Invalid Coupon
+POST {{baseUrl}}/coupons/validate
+Content-Type: {{contentType}}
+
+{
+    "code": "INVALID"
+}
+
+
+
+### ADMIN COUPON ENDPOINTS ###
+
+###
+# 7. Admin Coupon Health Check
+GET {{baseUrl}}/admin/coupons/health
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 8. Create Percentage Coupon (Admin)
+POST {{baseUrl}}/admin/coupons
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "name": "20% Off Summer Sale",
+    "code": "SUMMER20",
+    "discount": 20,
+    "discountType": "percentage",
+    "minimumAmount": 500,
+    "maximumDiscount": 200,
+    "startDate": "2025-06-01T00:00:00.000Z",
+    "expiryDate": "2025-08-31T23:59:59.000Z",
+    "usageLimit": 1000,
+    "description": "Summer sale coupon with 20% discount",
+    "isActive": true
+}
+
+###
+# 9. Create Fixed Amount Coupon (Admin)
+POST {{baseUrl}}/admin/coupons
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "name": "Welcome Bonus",
+    "code": "WELCOME100",
+    "discount": 100,
+    "discountType": "fixed",
+    "minimumAmount": 300,
+    "startDate": "2025-06-01T00:00:00.000Z",
+    "expiryDate": "2025-12-31T23:59:59.000Z",
+    "usageLimit": 5000,
+    "userRestrictions": {
+        "newUsersOnly": true
+    },
+    "description": "Welcome bonus for new users",
+    "isActive": true
+}
+
+###
+# 10. Create Product-Specific Coupon (Admin)
+POST {{baseUrl}}/admin/coupons
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "name": "Face Oil Special",
+    "code": "FACEOIL15",
+    "discount": 15,
+    "discountType": "percentage",
+    "minimumAmount": 200,
+    "maximumDiscount": 150,
+    "startDate": "2025-06-01T00:00:00.000Z",
+    "expiryDate": "2025-07-31T23:59:59.000Z",
+    "usageLimit": 500,
+    "applicableProducts": ["{{productId}}"],
+    "description": "Special discount on face oil products",
+    "isActive": true
+}
+
+###
+# 11. Create User-Specific Coupon (Admin)
+POST {{baseUrl}}/admin/coupons
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "name": "VIP Customer Discount",
+    "code": "VIP25",
+    "discount": 25,
+    "discountType": "percentage",
+    "minimumAmount": 1000,
+    "maximumDiscount": 500,
+    "startDate": "2025-06-01T00:00:00.000Z",
+    "expiryDate": "2025-12-31T23:59:59.000Z",
+    "usageLimit": 100,
+    "userRestrictions": {
+        "specificUsers": ["{{userId}}"]
+    },
+    "description": "Exclusive discount for VIP customers",
+    "isActive": true
+}
+
+###
+# 12. Create Coupon with Excluded Products (Admin)
+POST {{baseUrl}}/admin/coupons
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "name": "Site Wide Sale",
+    "code": "SITEWIDE10",
+    "discount": 10,
+    "discountType": "percentage",
+    "minimumAmount": 100,
+    "startDate": "2025-06-01T00:00:00.000Z",
+    "expiryDate": "2025-06-30T23:59:59.000Z",
+    "usageLimit": 2000,
+    "excludedProducts": ["{{productId}}"],
+    "description": "Site-wide discount excluding premium products",
+    "isActive": true
+}
+
+###
+# 13. Get All Coupons (Admin)
+GET {{baseUrl}}/admin/coupons
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 14. Get All Coupons with Filters (Admin)
+GET {{baseUrl}}/admin/coupons?page=1&limit=10&isActive=true&discountType=percentage&search=summer&sortBy=expiryDate&sortOrder=asc&status=active
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 15. Get Coupon by ID (Admin)
+GET {{baseUrl}}/admin/coupons/{{couponId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 16. Update Coupon (Admin)
+PUT {{baseUrl}}/admin/coupons/{{couponId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "name": "Updated Summer Sale",
+    "discount": 25,
+    "maximumDiscount": 300,
+    "description": "Updated summer sale with better discount",
+    "usageLimit": 1500
+}
+
+###
+# 17. Update Coupon Status (Admin)
+PUT {{baseUrl}}/admin/coupons/{{couponId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "isActive": false
+}
+
+###
+# 18. Update Coupon Dates (Admin)
+PUT {{baseUrl}}/admin/coupons/{{couponId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "startDate": "2025-07-01T00:00:00.000Z",
+    "expiryDate": "2025-09-30T23:59:59.000Z"
+}
+
+###
+# 19. Bulk Update Coupons (Admin)
+PATCH {{baseUrl}}/admin/coupons/bulk-update
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "couponIds": ["{{couponId}}", "507f1f77bcf86cd799439013", "507f1f77bcf86cd799439014"],
+    "updates": {
+        "isActive": true,
+        "expiryDate": "2025-12-31T23:59:59.000Z"
+    }
+}
+
+###
+# 20. Bulk Deactivate Coupons (Admin)
+PATCH {{baseUrl}}/admin/coupons/bulk-update
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "couponIds": ["{{couponId}}", "507f1f77bcf86cd799439013"],
+    "updates": {
+        "isActive": false
+    }
+}
+
+###
+# 21. Get Coupon Analytics (Admin)
+GET {{baseUrl}}/admin/coupons/analytics
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 22. Delete Coupon (Admin)
+DELETE {{baseUrl}}/admin/coupons/{{couponId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+
+
+### ERROR TESTING SCENARIOS ###
+
+###
+# 23. Try to Apply Invalid Coupon Code
+POST {{baseUrl}}/coupons/apply
+Content-Type: {{contentType}}
+
+{
+    "code": "INVALID123",
+    "orderAmount": 500
+}
+
+###
+# 24. Try to Apply Coupon with Amount Below Minimum
+POST {{baseUrl}}/coupons/apply
+Content-Type: {{contentType}}
+
+{
+    "code": "SUMMER20",
+    "orderAmount": 100
+}
+
+###
+# 25. Try to Create Coupon with Existing Code (Admin)
+POST {{baseUrl}}/admin/coupons
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "name": "Duplicate Code Test",
+    "code": "SUMMER20",
+    "discount": 10,
+    "discountType": "percentage",
+    "startDate": "2025-06-01T00:00:00.000Z",
+    "expiryDate": "2025-08-31T23:59:59.000Z"
+}
+
+###
+# 26. Try to Create Coupon with Invalid Dates (Admin)
+POST {{baseUrl}}/admin/coupons
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "name": "Invalid Date Test",
+    "code": "INVALID_DATE",
+    "discount": 10,
+    "discountType": "percentage",
+    "startDate": "2025-08-31T00:00:00.000Z",
+    "expiryDate": "2025-06-01T23:59:59.000Z"
+}
+
+###
+# 27. Try to Create Percentage Coupon Over 100% (Admin)
+POST {{baseUrl}}/admin/coupons
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "name": "Invalid Percentage Test",
+    "code": "INVALID_PERCENT",
+    "discount": 150,
+    "discountType": "percentage",
+    "startDate": "2025-06-01T00:00:00.000Z",
+    "expiryDate": "2025-08-31T23:59:59.000Z"
+}
+
+###
+# 28. Try to Access Admin Endpoints Without Token
+GET {{baseUrl}}/admin/coupons
+
+###
+# 29. Try to Update Non-Existent Coupon (Admin)
+PUT {{baseUrl}}/admin/coupons/507f1f77bcf86cd799999999
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "name": "Non-existent coupon update"
+}
+
+###
+# 30. Try to Delete Non-Existent Coupon (Admin)
+DELETE {{baseUrl}}/admin/coupons/507f1f77bcf86cd799999999
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
