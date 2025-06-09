@@ -1,4 +1,5 @@
 import mongoose from 'mongoose'
+import { EUserRole } from '../constant/application.js'
 
 const addressSchema = new mongoose.Schema({
     type: {
@@ -102,31 +103,19 @@ const userSchema = new mongoose.Schema({
     },
     image: {
         type: String,
-        trim: true
+        trim: true,
+        default: null
+    },
+    role:{
+        type: String,
+        enum: Object.values(EUserRole),
+        default: EUserRole.USER
     },
     
     addresses: [addressSchema],
     
     otp: otpSchema,
     
-    refreshTokens: [{
-        token: {
-            type: String,
-            required: true
-        },
-        createdAt: {
-            type: Date,
-            default: Date.now
-        },
-        device: {
-            type: String,
-            trim: true
-        },
-        ipAddress: {
-            type: String,
-            trim: true
-        }
-    }],
     
     isActive: {
         type: Boolean,
@@ -218,21 +207,6 @@ userSchema.methods.verifyOTP = function(inputOtp) {
     return { success: false, message: 'Invalid OTP' }
 }
 
-userSchema.methods.addRefreshToken = function(token, device = '', ipAddress = '') {
-    if (this.refreshTokens.length >= 5) {
-        this.refreshTokens.shift()
-    }
-    
-    this.refreshTokens.push({
-        token,
-        device,
-        ipAddress
-    })
-}
-
-userSchema.methods.removeRefreshToken = function(token) {
-    this.refreshTokens = this.refreshTokens.filter(rt => rt.token !== token)
-}
 
 userSchema.methods.addAddress = function(addressData) {
     if (this.addresses.length === 0 || addressData.isDefault) {

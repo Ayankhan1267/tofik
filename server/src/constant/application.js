@@ -8,3 +8,64 @@ export const EUserRole = Object.freeze({
     USER: 'user',
     SKIN_SPECIALIST: 'skin-specialist',
 })
+
+export const EProductCategory = Object.freeze({
+    FACE_OIL: 'face-oil',
+    SERUM: 'serum',
+    MOISTURIZER: 'moisturizer',
+    CLEANSER: 'cleanser',
+    SUNSCREEN: 'sunscreen',
+    MASK: 'mask',
+    TONER: 'toner',
+    OTHER: 'other'
+});
+
+export const ESkinType = Object.freeze({
+    OILY: 'oily',
+    DRY: 'dry',
+    COMBINATION: 'combination',
+    SENSITIVE: 'sensitive',
+    NORMAL: 'normal',
+    ACNE_PRONE: 'acne-prone',
+    MATURE: 'mature'
+});
+
+export const ESkinConcerns = Object.freeze({
+    AGING: 'aging',
+    ACNE: 'acne',
+    DRYNESS: 'dryness',
+    PIGMENTATION: 'pigmentation',
+    DULLNESS: 'dullness',
+    SENSITIVITY: 'sensitivity',
+    PORES: 'pores',
+    WRINKLES: 'wrinkles'
+});
+
+export const EProductStatus = Object.freeze({
+    ACTIVE: 'active',
+    INACTIVE: 'inactive',
+    DISCONTINUED: 'discontinued',
+    COMING_SOON: 'coming-soon'
+});
+
+export const EProductBadge = Object.freeze({
+    BESTSELLER: 'bestseller',
+    NEW_ARRIVAL: 'new-arrival',
+    LIMITED_EDITION: 'limited-edition',
+    EDITOR_CHOICE: 'editor-choice',
+    CUSTOMER_FAVORITE: 'customer-favorite'
+});
+
+export const ESubscriptionInterval = Object.freeze({
+    WEEKLY: 'weekly',
+    BI_WEEKLY: 'bi-weekly',
+    MONTHLY: 'monthly',
+    BI_MONTHLY: 'bi-monthly',
+    QUARTERLY: 'quarterly'
+});
+
+export const ECurrency = Object.freeze({
+    INR: 'INR',
+    USD: 'USD',
+    EUR: 'EUR'
+});
