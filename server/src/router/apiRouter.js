@@ -16,29 +16,36 @@ import {
     productIdSchema,
     bulkUpdateProductsSchema
 } from '../schema/product.schema.js'
+import {
+    createCouponSchema,
+    updateCouponSchema,
+    getCouponsQuerySchema,
+    couponIdSchema,
+    applyCouponSchema,
+    validateCouponSchema,
+    bulkUpdateCouponsSchema
+} from '../schema/coupon.schema.js'
 import productController from '../controller/Products/product.controller.js'
 import adminProductController from '../controller/Products/admin.product.controller.js'
+import couponController from '../controller/Coupons/coupon.controller.js'
 import authorization from '../middleware/authorization.js'
 import { EUserRole } from '../constant/application.js'
 
 const router = Router()
 
-// Health routes
 router.route('/self').get(healthController.self)
 router.route('/health').get(healthController.health)
 
-// Auth routes
 router.route('/auth/self').get(authController.self)
 router.post('/auth/login', validateRequest(loginSchema), authController.login)
 router.post('/auth/verify-otp', validateRequest(verifyOtpSchema), authController.verifyOtp)
-router.post('/auth/logout', authentication,authController.logout)
+router.post('/auth/logout', authentication, authController.logout)
 router.get('/auth/me', authentication, authController.me)
 router.post('/auth/update-profile', authentication, validateRequest(updateProfileSchema), authController.updateProfile)
 router.post('/auth/address', authentication, validateRequest(addAddressSchema), authController.addAddress)
 router.post('/auth/address/:addressId', authentication, validateRequest(addAddressSchema), authController.updateAddress)
 router.delete('/auth/address/:addressId', authentication, authController.deleteAddress)
 
-// Product routes
 router.get('/products/health', productController.self)
 router.get('/products', validateRequest(getProductsQuerySchema, 'query'), productController.getAllProducts)
 router.get('/products/search', productController.searchProducts)
@@ -57,5 +64,17 @@ router.patch('/admin/products/bulk-update', authentication, authorization([EUser
 router.patch('/admin/products/:id/status', authentication, authorization([EUserRole.ADMIN]), validateRequest(productIdSchema, 'params'), adminProductController.updateProductStatus)
 router.patch('/admin/products/:id/stock', authentication, authorization([EUserRole.ADMIN]), validateRequest(productIdSchema, 'params'), adminProductController.updateProductStock)
 
+router.get('/coupons/health', couponController.self)
+router.post('/coupons/apply', validateRequest(applyCouponSchema), couponController.applyCoupon)
+router.post('/coupons/validate', validateRequest(validateCouponSchema), couponController.validateCoupon)
+
+router.get('/admin/coupons/health', couponController.self)
+router.post('/admin/coupons', authentication, authorization([EUserRole.ADMIN]), validateRequest(createCouponSchema), couponController.addNewCoupon)
+router.get('/admin/coupons', authentication, authorization([EUserRole.ADMIN]), validateRequest(getCouponsQuerySchema, 'query'), couponController.getAllCoupons)
+router.get('/admin/coupons/analytics', authentication, authorization([EUserRole.ADMIN]), couponController.getCouponAnalytics)
+router.get('/admin/coupons/:id', authentication, authorization([EUserRole.ADMIN]), validateRequest(couponIdSchema, 'params'), couponController.getCouponById)
+router.put('/admin/coupons/:id', authentication, authorization([EUserRole.ADMIN]), validateRequest(couponIdSchema, 'params'), validateRequest(updateCouponSchema), couponController.updateCoupon)
+router.delete('/admin/coupons/:id', authentication, authorization([EUserRole.ADMIN]), validateRequest(couponIdSchema, 'params'), couponController.deleteCoupon)
+router.patch('/admin/coupons/bulk-update', authentication, authorization([EUserRole.ADMIN]), validateRequest(bulkUpdateCouponsSchema), couponController.bulkUpdateCoupons)
 
 export default router
