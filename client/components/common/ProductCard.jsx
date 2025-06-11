@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Heart, Star, ShoppingCart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { Badge } from '../ui/badge';
 
 export const ProductCard = ({ product }) => {
   const addToCart = useCartStore((state) => state.addToCart);
@@ -57,13 +58,13 @@ export const ProductCard = ({ product }) => {
 
         {/* Badges */}
         {product.bestseller ? (
-          <div className="absolute top-3 left-3 bg-gradient-to-r from-red-500 to-red-400 text-white text-xs font-semibold px-3 py-1 rounded-md">
+          <Badge className="absolute top-3 left-3  ">
             BESTSELLER
-          </div>
+          </Badge>
         ) : product.new ? (
-          <div className="absolute top-3 left-3 bg-gradient-to-r from-red-500 to-red-400 text-white text-xs font-semibold px-3 py-1 rounded-md">
+          <Badge className="absolute top-3 left-3  ">
             NEW
-          </div>
+          </Badge>
         ) : null}
 
         {/* Favorite Button */}
