@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { Heading } from '../ui/heading';
 
 const HowToUse = ({ steps = [] }) => {
   // Default steps if none provided
@@ -34,28 +35,24 @@ const HowToUse = ({ steps = [] }) => {
       <section>
           <div className="mx-auto px-4 sm:px-6 lg:px-8">
               {/* Section Title */}
-              <div className="text-center mb-12">
-                  <div className="flex items-center justify-center gap-2 mb-4">
-                      <h2 className="text-4xl font-semibold text-gray-900">How to use</h2>
-                  </div>
-              </div>
+              <Heading title="How to use" />
 
-              <div className="bg-primary/25 py-16 rounded-2xl">
+              <div className="bg-primary/25 py-8 lg:py-16 rounded-xl lg:rounded-2xl">
                   {/* Steps Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-8 max-w-5xl mx-auto px-4 lg:px-0">
                       {stepsToShow.map((step, index) => (
                           <div
                               key={step.id}
                               className="group">
                               {/* Step Card */}
-                              <div className="bg-white p-4 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300">
+                              <div className="bg-white p-3 lg:p-4 rounded-xl lg:rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300">
                                   {/* Step Image with Badge */}
                                   <div className="relative aspect-[4/3]">
                                       <Image
                                           src={step.image}
                                           alt={step.title}
                                           fill
-                                          className="object-cover rounded-2xl"
+                                          className="object-cover rounded-lg lg:rounded-2xl"
                                           onError={(e) => {
                                               // Fallback to placeholder if image fails to load
                                               e.target.style.display = 'none'
@@ -63,26 +60,26 @@ const HowToUse = ({ steps = [] }) => {
                                       />
                                       {/* Fallback placeholder */}
                                       {!step.image && (
-                                          <div className="absolute inset-0 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+                                          <div className="absolute inset-0 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center rounded-lg lg:rounded-2xl">
                                               <div className="text-center">
-                                                  <div className="w-16 h-16 bg-white rounded-full mx-auto mb-3 flex items-center justify-center shadow-sm">
-                                                      <span className="text-2xl">🧴</span>
+                                                  <div className="w-12 h-12 lg:w-16 lg:h-16 bg-white rounded-full mx-auto mb-2 lg:mb-3 flex items-center justify-center shadow-sm">
+                                                      <span className="text-xl lg:text-2xl">🧴</span>
                                                   </div>
-                                                  <p className="text-gray-600 text-sm font-medium">{step.title}</p>
+                                                  <p className="text-gray-600 text-xs lg:text-sm font-medium">{step.title}</p>
                                               </div>
                                           </div>
                                       )}
                                       {/* Step Badge - positioned on top of image */}
-                                      <div className="absolute top-4 left-4">
-                                          <span className="bg-white/90 backdrop-blur-sm text-gray-900 px-3 py-1 rounded-md text-sm font-medium shadow-sm">
+                                      <div className="absolute top-2 left-2 lg:top-4 lg:left-4">
+                                          <span className="bg-white/90 backdrop-blur-sm text-gray-900 px-2 py-1 lg:px-3 rounded-md text-xs lg:text-sm font-medium shadow-sm">
                                               {step.step}
                                           </span>
                                       </div>
                                   </div>
 
                                  
-                                      <div className="rounded-lg px-4 py-3 text-left">
-                                          <h3 className="text-sm font-medium text-gray-700">{step.title}</h3>
+                                      <div className="rounded-lg px-3 py-2 lg:px-4 lg:py-3 text-left">
+                                          <h3 className="text-xs lg:text-sm font-medium text-gray-700">{step.title}</h3>
                                       </div>
                                 
                               </div>

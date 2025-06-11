@@ -4,6 +4,7 @@ import { Sparkles } from 'lucide-react';
 
 import { ProductCard } from '../common/ProductCard';
 import { Button } from '../ui/button';
+import { Heading } from '../ui/heading';
 
 const NewArrivals = () => {
 
@@ -69,18 +70,10 @@ const NewArrivals = () => {
 
  
   return (
-    <section className="py-16">
+    <section className="pt-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <Sparkles className="w-6 h-6 text-teal-500" />
-            <h2 className="text-4xl font-semibold text-gray-900">New Arrivals</h2>
-            <Sparkles className="w-6 h-6 text-teal-500" />
-          </div>
-     
-        </div>
-
+       <Heading title="New Arrivals"  />
         {/* Products Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {newProducts.map((product) => (

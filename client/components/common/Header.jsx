@@ -5,6 +5,7 @@ import { Search, ShoppingCart, User, Menu, X, ArrowDown, ChevronUp } from 'lucid
 import useCartStore from '../../store/cartStore';
 import Image from 'next/image';
 import { Separator } from '@/components/ui/separator';
+import Link from 'next/link';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -28,9 +29,9 @@ const Header = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ">
         <div className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
-          <div className="flex-shrink-0">
+          <Link href="/" className="flex-shrink-0">
             <Image src="/images/logo.png" alt="Logo" width={100} height={100} quality={100}/>
-          </div>
+          </Link>
 
           {/* Center - Know Your Skin Button (Hidden on mobile) */}
           <div className="hidden md:flex flex-1 justify-center">

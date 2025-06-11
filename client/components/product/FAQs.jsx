@@ -1,6 +1,7 @@
 import React from 'react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Badge } from '@/components/ui/badge'
+import { FlaskConical, HelpCircle, Package } from 'lucide-react'
 
 
 function FAQs({product}) {
@@ -16,7 +17,7 @@ function FAQs({product}) {
                   className=" px-6">
                   <AccordionTrigger className="text-lg font-semibold text-gray-900 hover:no-underline py-4">
                       <div className="flex items-center gap-3">
-                          <span className="text-2xl">📦</span>
+                          <Package className='w-6 h-6 text-primary' />
                           Product Details
                       </div>
                   </AccordionTrigger>
@@ -43,7 +44,7 @@ function FAQs({product}) {
                   className="px-6">
                   <AccordionTrigger className="text-lg font-semibold text-gray-900 hover:no-underline py-2">
                       <div className="flex items-center gap-3">
-                          <span className="text-2xl">🧪</span>
+                          <FlaskConical className='w-6 h-6 text-primary' />
                           Ingredients
                       </div>
                   </AccordionTrigger>
@@ -77,7 +78,7 @@ function FAQs({product}) {
                   className="  px-6">
                   <AccordionTrigger className="text-lg font-semibold text-gray-900 hover:no-underline py-2">
                       <div className="flex items-center gap-3">
-                          <span className="text-2xl">❓</span>
+                          <HelpCircle className='w-6 h-6 text-primary' />
                           FAQ'S
                       </div>
                   </AccordionTrigger>

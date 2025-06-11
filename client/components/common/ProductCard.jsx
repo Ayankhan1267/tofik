@@ -8,6 +8,7 @@ import { Heart, Star, ShoppingCart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { Badge } from '../ui/badge';
+import Link from 'next/link';
 
 export const ProductCard = ({ product }) => {
   const addToCart = useCartStore((state) => state.addToCart);
@@ -47,7 +48,7 @@ export const ProductCard = ({ product }) => {
   };
 
   return (
-    <div className="group bg-white rounded-md shadow-sm hover:shadow-2xl transition-all duration-300 overflow-hidden border border-gray-100 hover:border-teal-200 hover:-translate-y-1">
+    <div className="cursor-pointer group bg-white rounded-md shadow-sm hover:shadow-2xl transition-all duration-300 overflow-hidden border border-gray-100 hover:border-teal-200 hover:-translate-y-1">
       <div className="relative">
         {/* Product Image */}
         <div className="aspect-square bg-gradient-to-br from-gray-50 to-gray-100 p-6">
@@ -96,9 +97,9 @@ export const ProductCard = ({ product }) => {
       <div className="p-3">
         <div className="space-y-4">
           {/* Product Name */}
-          <h3 className="font-semibold text-gray-900 text-lg leading-tight group-hover:text-primary transition-colors duration-200 line-clamp-2">
+          <Link href={`/products/${product.id}`} className="font-semibold text-gray-900 text-lg leading-tight group-hover:text-primary transition-colors duration-200 line-clamp-2">
             {product.name}
-          </h3>
+          </Link>
 
           <div>
             {/* Category */}
@@ -126,7 +127,7 @@ export const ProductCard = ({ product }) => {
                   variant="outline"
                   size="sm"
                   className={cn(
-                    "h-8 px-3 text-xs border-2 transition-all duration-200",
+                    "h-8 px-3 text-xs border-2 transition-all duration-200 z-100",
                     selectedSize === size
                       ? "bg-primary text-white border-primary shadow-md"
                       : "bg-white text-gray-700 border-gray-200 hover:border-primary"

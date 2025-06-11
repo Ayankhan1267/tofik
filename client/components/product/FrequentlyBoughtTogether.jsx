@@ -3,6 +3,7 @@
 import { Sparkles } from 'lucide-react'
 
 import { ProductCard } from '../common/ProductCard'
+import { Heading } from '../ui/heading'
 
 const FrequentlyBoughtTogether = () => {
     const newProducts = [
@@ -68,12 +69,7 @@ const FrequentlyBoughtTogether = () => {
         <section className="py-16">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Section Header */}
-                <div className="text-center mb-12">
-                    <div className="flex items-center justify-center gap-2 mb-4">
-                        <h2 className="text-4xl font-semibold text-gray-900">Frequently Brought Together</h2>
-                    </div>
-                </div>
-
+            <Heading title="Frequently Brought Together" />
                 {/* Products Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                     {newProducts.map((product) => (

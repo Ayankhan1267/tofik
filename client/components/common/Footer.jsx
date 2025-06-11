@@ -47,12 +47,12 @@ const Footer = () => {
                   <div className="bg-[#D4F2F4] rounded-[10px] p-0 shadow-lg overflow-hidden">
                       <div className="flex flex-col lg:flex-row">
                           {/* Left Side - Image */}
-                          <div className="relative h-[250px] lg:h-auto lg:w-1/3 -ml-4">
+                          <div className="relative h-0 md:h-[250px] lg:h-auto lg:w-1/3 -ml-4">
                               <Image
                                   src="/images/newsletter-img.png"
                                   alt="Hands with skincare products"
                                   fill
-                                  className="object-contain object-center rotate-y-180"
+                                  className="hidden md:block object-contain object-center rotate-y-180"
                               />
                           </div>
 

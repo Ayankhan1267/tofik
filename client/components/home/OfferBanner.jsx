@@ -2,7 +2,7 @@ import Image from 'next/image';
 
 const OfferBanner = () => {
   return (
-    <section className=" ">
+    <section className="hidden md:block  pt-16">
    
           <div className="w-full h-full ">
             <Image
