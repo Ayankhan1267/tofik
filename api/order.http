@@ -1,0 +1,292 @@
+@baseUrl = http://localhost:5000/v1
+@contentType = application/json
+
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NDkxNDkxMzIsImV4cCI6MTc0OTIzNTUzMn0.EMXxd_KJGJCtP6oj54yonb7VtLNeWI6xz2vS79B82gM
+@userToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWYiLCJpYXQiOjE3NDkxNDkxMzIsImV4cCI6MTc0OTIzNTUzMn0.EMXxd_KJGJCtP6oj54yonb7VtLNeWI6xz2vS79B82gM
+@orderId = 507f1f77bcf86cd799439015
+@subscriptionId = 507f1f77bcf86cd799439016
+@productId = 507f1f77bcf86cd799439011
+@variantId = 507f1f77bcf86cd799439012
+@addressId = 507f1f77bcf86cd799439017
+@couponCode = WELCOME10
+
+### USER ORDER ENDPOINTS ###
+
+###
+# 1. Create One-Time Order
+POST {{baseUrl}}/orders
+Content-Type: {{contentType}}
+Authorization: Bearer {{userToken}}
+
+{
+    "items": [
+        {
+            "productId": "{{productId}}",
+            "variantId": "{{variantId}}",
+            "quantity": 2
+        },
+        {
+            "productId": "507f1f77bcf86cd799439013",
+            "variantId": "507f1f77bcf86cd799439014",
+            "quantity": 1
+        }
+    ],
+    "type": "one_time",
+    "shippingAddress": {
+        "useExisting": false,
+        "street": "123 Main Street, Apartment 4B",
+        "city": "Mumbai",
+        "state": "Maharashtra",
+        "pincode": "400001",
+        "country": "India",
+        "contactName": "John Doe",
+        "contactPhone": "+919876543210",
+        "deliveryInstructions": "Ring doorbell twice",
+        "landmark": "Near blue gate"
+    },
+    "couponCode": "{{couponCode}}",
+    "paymentMethod": "razorpay",
+    "notes": {
+        "customer": "Please handle with care"
+    }
+}
+
+###
+# 2. Create Subscription Order
+POST {{baseUrl}}/orders
+Content-Type: {{contentType}}
+Authorization: Bearer {{userToken}}
+
+{
+    "items": [
+        {
+            "productId": "{{productId}}",
+            "variantId": "{{variantId}}",
+            "quantity": 1
+        }
+    ],
+    "type": "subscription",
+    "subscription": {
+        "interval": "monthly",
+        "discount": 10
+    },
+    "shippingAddress": {
+        "useExisting": true,
+        "addressId": "{{addressId}}",
+        "additionalInfo": {
+            "deliveryInstructions": "Leave at doorstep if no one answers",
+            "landmark": "Red building"
+        }
+    },
+    "paymentMethod": "razorpay",
+    "notes": {
+        "customer": "Subscription for monthly skincare routine"
+    }
+}
+
+###
+# 3. Verify Payment
+POST {{baseUrl}}/orders/verify-payment
+Content-Type: {{contentType}}
+Authorization: Bearer {{userToken}}
+
+{
+    "orderId": "{{orderId}}",
+    "razorpayPaymentId": "pay_29QQoUBi66xm2f",
+    "razorpaySignature": "9ef4dffbfd84f1318f6739dcbf29962676ac9b9d89d70ab0c6e8dda4d3c5c35c"
+}
+
+###
+# 4. Get User Orders
+GET {{baseUrl}}/orders
+Content-Type: {{contentType}}
+Authorization: Bearer {{userToken}}
+
+###
+# 5. Get User Orders with Filters
+GET {{baseUrl}}/orders?page=1&limit=5&status=delivered&type=one_time
+Content-Type: {{contentType}}
+Authorization: Bearer {{userToken}}
+
+###
+# 6. Get Order by ID
+GET {{baseUrl}}/orders/{{orderId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{userToken}}
+
+###
+# 7. Cancel Order
+PATCH {{baseUrl}}/orders/{{orderId}}/cancel
+Content-Type: {{contentType}}
+Authorization: Bearer {{userToken}}
+
+{
+    "reason": "Changed my mind about the purchase"
+}
+
+###
+# 8. Get User Subscriptions
+GET {{baseUrl}}/subscriptions
+Content-Type: {{contentType}}
+Authorization: Bearer {{userToken}}
+
+###
+# 9. Get User Subscriptions with Filters
+GET {{baseUrl}}/subscriptions?page=1&limit=10&status=active
+Content-Type: {{contentType}}
+Authorization: Bearer {{userToken}}
+
+###
+# 10. Pause Subscription
+PATCH {{baseUrl}}/subscriptions/{{subscriptionId}}/pause
+Content-Type: {{contentType}}
+Authorization: Bearer {{userToken}}
+
+{
+    "reason": "Going on vacation for 2 months"
+}
+
+###
+# 11. Resume Subscription
+PATCH {{baseUrl}}/subscriptions/{{subscriptionId}}/resume
+Content-Type: {{contentType}}
+Authorization: Bearer {{userToken}}
+
+### ADMIN ORDER ENDPOINTS ###
+
+###
+# 12. Get All Orders (Admin)
+GET {{baseUrl}}/admin/orders
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 13. Get All Orders with Filters (Admin)
+GET {{baseUrl}}/admin/orders?page=1&limit=20&status=confirmed&type=subscription&paymentStatus=success&search=john&sortBy=createdAt&sortOrder=desc
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 14. Get Orders by Date Range (Admin)
+GET {{baseUrl}}/admin/orders?startDate=2024-01-01T00:00:00.000Z&endDate=2024-12-31T23:59:59.999Z&page=1&limit=50
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 15. Get Order by ID (Admin)
+GET {{baseUrl}}/admin/orders/{{orderId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 16. Update Order Status (Admin)
+PATCH {{baseUrl}}/admin/orders/{{orderId}}/status
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "status": "shipped",
+    "notes": "Order shipped via Blue Dart courier"
+}
+
+###
+# 17. Update Shipping Details (Admin)
+PATCH {{baseUrl}}/admin/orders/{{orderId}}/shipping
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "trackingNumber": "BD123456789IN",
+    "carrier": "Blue Dart",
+    "estimatedDeliveryDate": "2024-06-20T18:00:00.000Z"
+}
+
+###
+# 18. Cancel Order (Admin)
+PATCH {{baseUrl}}/admin/orders/{{orderId}}/cancel
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "reason": "Product out of stock - unable to fulfill",
+    "processRefund": true
+}
+
+###
+# 19. Process Refund (Admin)
+POST {{baseUrl}}/admin/orders/{{orderId}}/refund
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "refundAmount": 799,
+    "reason": "Product damaged during shipping",
+    "refundId": "ref_29QQoUBi66xm2f"
+}
+
+###
+# 20. Process Full Refund (Admin)
+POST {{baseUrl}}/admin/orders/{{orderId}}/refund
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "reason": "Customer requested cancellation within 24 hours"
+}
+
+###
+# 21. Bulk Update Orders (Admin)
+PATCH {{baseUrl}}/admin/orders/bulk-update
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+{
+    "orderIds": ["{{orderId}}", "507f1f77bcf86cd799439018", "507f1f77bcf86cd799439019"],
+    "updates": {
+        "status": "processing",
+        "notes.internal": "Priority orders - process first"
+    }
+}
+
+###
+# 22. Get Order Analytics (Admin)
+GET {{baseUrl}}/admin/orders/analytics
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 23. Get Order Analytics by Date Range (Admin)
+GET {{baseUrl}}/admin/orders/analytics?startDate=2024-01-01T00:00:00.000Z&endDate=2024-06-30T23:59:59.999Z
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 24. Get All Subscriptions (Admin)
+GET {{baseUrl}}/admin/subscriptions
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 25. Get All Subscriptions with Filters (Admin)
+GET {{baseUrl}}/admin/subscriptions?page=1&limit=20&status=active&search=premium&sortBy=nextDeliveryDate&sortOrder=asc
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 26. Get Due Subscriptions (Admin)
+GET {{baseUrl}}/admin/subscriptions/due
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 27. Get Due Subscriptions for Specific Date (Admin)
+GET {{baseUrl}}/admin/subscriptions/due?date=2024-06-15T00:00:00.000Z
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 28. Create Subscription Delivery (Admin)
+POST {{baseUrl}}/admin/subscriptions/{{subscriptionId}}/create-delivery
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+

@@ -89,6 +89,26 @@ export default {
         SORT_INVALID: 'Invalid sort parameters',
         FILTER_INVALID: 'Invalid filter parameters'
     },
+    ORDER: {
+        NOT_FOUND: 'Order not found',
+        ALREADY_EXISTS: 'Order already exists',
+        INSUFFICIENT_STOCK: 'Insufficient stock for requested quantity',
+        INVALID_STATUS: 'Invalid order status',
+        CANNOT_CANCEL: 'Order cannot be cancelled in current status',
+        PAYMENT_FAILED: 'Payment verification failed',
+        PAYMENT_SUCCESS: 'Payment completed successfully',
+        ORDER_CONFIRMED: 'Order confirmed successfully',
+        ORDER_CANCELLED: 'Order cancelled successfully',
+        INVALID_COUPON: 'Invalid or expired coupon code',
+        COUPON_NOT_APPLICABLE: 'Coupon is not applicable for this order',
+        MINIMUM_AMOUNT_NOT_MET: 'Minimum order amount not met for coupon',
+        SUBSCRIPTION_PAUSED: 'Subscription paused successfully',
+        SUBSCRIPTION_RESUMED: 'Subscription resumed successfully',
+        SUBSCRIPTION_NOT_FOUND: 'Subscription not found',
+        INVALID_SUBSCRIPTION: 'Invalid subscription details',
+        ADDRESS_REQUIRED: 'Shipping address is required',
+        INVALID_PAYMENT_METHOD: 'Invalid payment method selected'
+    },
 
     customMessage: (message) => message
 }

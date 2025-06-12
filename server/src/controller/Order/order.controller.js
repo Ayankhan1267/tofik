@@ -1,0 +1,453 @@
+import responseMessage from '../../constant/responseMessage.js'
+import httpError from '../../util/httpError.js'
+import httpResponse from '../../util/httpResponse.js'
+import orderModel from '../../models/order.model.js'
+import productModel from '../../models/product.model.js'
+import couponModel from '../../models/coupon.model.js'
+import userModel from '../../models/user.model.js'
+import { EOrderStatus, EPaymentStatus, EPaymentMethod } from '../../constant/application.js'
+import { RazorpayService } from '../../service/razorpay.js';
+
+export default {
+    self: (req, res, next) => {
+        try {
+            httpResponse(req, res, 200, responseMessage.SERVICE('Order Service'))
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
+
+    createOrder: async (req, res, next) => {
+        try {
+            const { items, type, subscription, shippingAddress, couponCode, paymentMethod, notes } = req.body
+            const userId = req.authenticatedUser._id
+
+            let subtotal = 0
+            let subscriptionDiscount = 0
+            let processedItems = []
+
+            for (const item of items) {
+                const product = await productModel.findById(item.productId)
+                if (!product) {
+                    return httpError(next, new Error(responseMessage.PRODUCT.NOT_FOUND), req, 404)
+                }
+
+                const variant = product.variants.id(item.variantId)
+                if (!variant) {
+                    return httpError(next, new Error(responseMessage.PRODUCT.VARIANT_NOT_FOUND), req, 404)
+                }
+
+                if (variant.stock < item.quantity) {
+                    return httpError(next, new Error(responseMessage.PRODUCT.INSUFFICIENT_STOCK), req, 400)
+                }
+
+                const originalPrice = variant.price.original * item.quantity
+                const discountedPrice = (variant.price.discounted || variant.price.original) * item.quantity
+                
+                let finalPrice = discountedPrice
+                let itemSubscriptionDiscount = 0
+
+                if (type === 'subscription' && product.subscription.available) {
+                    itemSubscriptionDiscount = (discountedPrice * product.subscription.discount) / 100
+                    finalPrice = discountedPrice - itemSubscriptionDiscount
+                    subscriptionDiscount += itemSubscriptionDiscount
+                }
+
+                subtotal += originalPrice
+                
+                processedItems.push({
+                    product: product._id,
+                    variant: {
+                        variantId: variant._id,
+                        size: variant.size,
+                        sku: variant.sku
+                    },
+                    quantity: item.quantity,
+                    price: {
+                        original: variant.price.original,
+                        discounted: variant.price.discounted,
+                        final: finalPrice / item.quantity
+                    },
+                    productSnapshot: {
+                        name: product.name,
+                        slug: product.slug,
+                        description: product.description.short,
+                        image: product.images.find(img => img.isPrimary)?.url || product.images[0]?.url,
+                        category: product.category
+                    }
+                })
+            }
+
+            const user = await userModel.findById(userId)
+            let shippingAddressData
+            
+            if (shippingAddress.useExisting && shippingAddress.addressId) {
+                const userAddress = user.addresses.id(shippingAddress.addressId)
+                if (!userAddress) {
+                    return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Address')), req, 404)
+                }
+                shippingAddressData = orderModel.createShippingAddressFromUserAddress(userAddress, user, shippingAddress.additionalInfo)
+            } else {
+                shippingAddressData = shippingAddress
+            }
+
+            let couponDiscount = 0
+            let couponUsed = null
+            
+            if (couponCode) {
+                const coupon = await couponModel.findOne({ code: couponCode.toUpperCase(), isActive: true })
+                if (!coupon || !coupon.canBeUsed()) {
+                    return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Valid coupon')), req, 400)
+                }
+
+                const productIds = processedItems.map(item => item.product.toString())
+                const orderAmount = subtotal - subscriptionDiscount
+
+                if (coupon.userRestrictions?.newUsersOnly) {
+                    const userOrderCount = await orderModel.countDocuments({ user: userId })
+                    if (userOrderCount > 0) {
+                        return httpError(next, new Error(responseMessage.COMMON.ACTION_NOT_ALLOWED), req, 400)
+                    }
+                }
+
+                if (coupon.applicableProducts?.length > 0) {
+                    const hasApplicableProduct = productIds.some(productId =>
+                        coupon.applicableProducts.some(product => product.toString() === productId)
+                    )
+                    if (!hasApplicableProduct) {
+                        return httpError(next, new Error(responseMessage.COMMON.ACTION_NOT_ALLOWED), req, 400)
+                    }
+                }
+
+                couponDiscount = coupon.calculateDiscount(orderAmount)
+                couponUsed = {
+                    coupon: coupon._id,
+                    code: coupon.code,
+                    discountAmount: couponDiscount,
+                    discountType: coupon.discountType
+                }
+            }
+
+            const shippingCharges = subtotal >= 400 ? 0 : 50
+            const total = subtotal - subscriptionDiscount - couponDiscount + shippingCharges
+
+            const orderData = {
+                user: userId,
+                type,
+                items: processedItems,
+                pricing: {
+                    subtotal,
+                    subscriptionDiscount,
+                    couponDiscount,
+                    shippingCharges,
+                    taxes: 0,
+                    total
+                },
+                shippingAddress: shippingAddressData,
+                payment: {
+                    method: paymentMethod || EPaymentMethod.RAZORPAY,
+                    status: EPaymentStatus.PENDING
+                },
+                status: EOrderStatus.PENDING
+            }
+
+            if (couponUsed) {
+                orderData.couponUsed = couponUsed
+            }
+
+            if (type === 'subscription') {
+                orderData.subscription = {
+                    interval: subscription.interval,
+                    discount: subscription.discount || 0
+                }
+            }
+
+            if (notes?.customer) {
+                orderData.notes = { customer: notes.customer }
+            }
+
+            const order = new orderModel(orderData)
+            await order.save()
+
+            if (paymentMethod === EPaymentMethod.RAZORPAY || !paymentMethod) {
+                const orderResult = await RazorpayService.createOrder({
+                    amount: total * 100,
+                    currency: 'INR',
+                    receipt: `receipt_${new Date().getTime()}`,
+                    notes: {
+                        userId: userId.toString(),
+                        orderId: order._id.toString(),
+                        orderNumber: order.orderNumber
+                    }
+                })
+
+                order.payment.razorpay.orderId = orderResult.id
+                await order.save()
+
+                httpResponse(req, res, 201, responseMessage.CREATED, {
+                    order: {
+                        id: order._id,
+                        orderNumber: order.orderNumber,
+                        total: order.pricing.total,
+                        currency: order.pricing.currency
+                    },
+                    razorpayOrder: orderResult
+                })
+            } else {
+                httpResponse(req, res, 201, responseMessage.CREATED, order)
+            }
+
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
+
+    verifyPayment: async (req, res, next) => {
+        try {
+            const { orderId, razorpayPaymentId, razorpaySignature } = req.body
+
+            const order = await orderModel.findById(orderId)
+            if (!order) {
+                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Order')), req, 404)
+            }
+
+            const isValidSignature = razorpayService.verifySignature(
+                order.payment.razorpay.orderId,
+                razorpayPaymentId,
+                razorpaySignature
+            )
+
+            if (!isValidSignature) {
+                return httpError(next, new Error(responseMessage.AUTH.INVALID_TOKEN), req, 400)
+            }
+
+            order.updatePaymentStatus(EPaymentStatus.SUCCESS, {
+                razorpay: {
+                    orderId: order.payment.razorpay.orderId,
+                    paymentId: razorpayPaymentId,
+                    signature: razorpaySignature
+                }
+            })
+
+            order.status = EOrderStatus.CONFIRMED
+
+            for (const item of order.items) {
+                const product = await productModel.findById(item.product)
+                const variant = product.variants.id(item.variant.variantId)
+                variant.stock -= item.quantity
+                await product.save()
+            }
+
+            if (order.couponUsed) {
+                await couponModel.findByIdAndUpdate(
+                    order.couponUsed.coupon,
+                    { $inc: { usedCount: 1 } }
+                )
+            }
+
+            await order.save()
+
+            httpResponse(req, res, 200, responseMessage.UPDATED, {
+                orderId: order._id,
+                orderNumber: order.orderNumber,
+                status: order.status,
+                paymentStatus: order.payment.status
+            })
+
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
+
+    getUserOrders: async (req, res, next) => {
+        try {
+            const { page = 1, limit = 10, status, type } = req.query
+            const userId = req.authenticatedUser._id
+
+            const filter = { user: userId }
+            if (status) filter.status = status
+            if (type) filter.type = type
+
+            const skip = (Number(page) - 1) * Number(limit)
+
+            const orders = await orderModel
+                .find(filter)
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(Number(limit))
+                .populate('items.product', 'name slug images')
+
+            const total = await orderModel.countDocuments(filter)
+
+            httpResponse(req, res, 200, responseMessage.SUCCESS, {
+                orders,
+                pagination: {
+                    current: Number(page),
+                    total: Math.ceil(total / Number(limit)),
+                    count: orders.length,
+                    totalItems: total
+                }
+            })
+
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
+
+    getOrderById: async (req, res, next) => {
+        try {
+            const { id } = req.params
+            const userId = req.authenticatedUser._id
+
+            const order = await orderModel
+                .findOne({ _id: id, user: userId })
+                .populate('items.product', 'name slug images category')
+
+            if (!order) {
+                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Order')), req, 404)
+            }
+
+            httpResponse(req, res, 200, responseMessage.SUCCESS, order)
+
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
+
+    cancelOrder: async (req, res, next) => {
+        try {
+            const { id } = req.params
+            const { reason } = req.body
+            const userId = req.authenticatedUser._id
+
+            const order = await orderModel.findOne({ _id: id, user: userId })
+            if (!order) {
+                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Order')), req, 404)
+            }
+
+            if (!order.canBeCancelled) {
+                return httpError(next, new Error(responseMessage.COMMON.ACTION_NOT_ALLOWED), req, 400)
+            }
+
+            order.cancelOrder(reason, 'customer')
+            await order.save()
+
+            for (const item of order.items) {
+                const product = await productModel.findById(item.product)
+                const variant = product.variants.id(item.variant.variantId)
+                variant.stock += item.quantity
+                await product.save()
+            }
+
+            httpResponse(req, res, 200, responseMessage.UPDATED, {
+                orderId: order._id,
+                status: order.status,
+                cancellation: order.cancellation
+            })
+
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
+
+    getSubscriptions: async (req, res, next) => {
+        try {
+            const { page = 1, limit = 10, status } = req.query
+            const userId = req.authenticatedUser._id
+
+            const filter = { 
+                user: userId, 
+                type: 'subscription' 
+            }
+
+            if (status === 'active') {
+                filter['subscription.isActive'] = true
+            } else if (status === 'paused') {
+                filter['subscription.isActive'] = false
+            }
+
+            const skip = (Number(page) - 1) * Number(limit)
+
+            const subscriptions = await orderModel
+                .find(filter)
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(Number(limit))
+                .populate('items.product', 'name slug images')
+
+            const total = await orderModel.countDocuments(filter)
+
+            httpResponse(req, res, 200, responseMessage.SUCCESS, {
+                subscriptions,
+                pagination: {
+                    current: Number(page),
+                    total: Math.ceil(total / Number(limit)),
+                    count: subscriptions.length,
+                    totalItems: total
+                }
+            })
+
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
+
+    pauseSubscription: async (req, res, next) => {
+        try {
+            const { id } = req.params
+            const { reason } = req.body
+            const userId = req.authenticatedUser._id
+
+            const order = await orderModel.findOne({ 
+                _id: id, 
+                user: userId, 
+                type: 'subscription' 
+            })
+
+            if (!order) {
+                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Subscription')), req, 404)
+            }
+
+            order.pauseSubscription(reason)
+            await order.save()
+
+            httpResponse(req, res, 200, responseMessage.UPDATED, {
+                subscriptionId: order._id,
+                status: order.subscription.isActive ? 'active' : 'paused',
+                pausedAt: order.subscription.pausedAt
+            })
+
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
+
+    resumeSubscription: async (req, res, next) => {
+        try {
+            const { id } = req.params
+            const userId = req.authenticatedUser._id
+
+            const order = await orderModel.findOne({ 
+                _id: id, 
+                user: userId, 
+                type: 'subscription' 
+            })
+
+            if (!order) {
+                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Subscription')), req, 404)
+            }
+
+            order.resumeSubscription()
+            await order.save()
+
+            httpResponse(req, res, 200, responseMessage.UPDATED, {
+                subscriptionId: order._id,
+                status: order.subscription.isActive ? 'active' : 'paused',
+                nextDeliveryDate: order.subscription.nextDeliveryDate
+            })
+
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    }
+}
