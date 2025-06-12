@@ -2,14 +2,15 @@ import Image from 'next/image';
 
 const OfferBanner = () => {
   return (
-    <section className=" ">
+    <section className="hidden md:block  pt-16">
    
-          <div className="relative w-full aspect-[16/6] md:aspect-[21/6]">
+          <div className="w-full h-full ">
             <Image
               src="/images/offer-banner.png"
               alt="Special Offer - Rabt Naturals"
-              fill
-              className="object-contain"
+              width={1000}
+              height={1000}
+              className="object-cover w-full h-full"
               priority
             />
           </div>

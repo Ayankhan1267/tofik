@@ -2,6 +2,7 @@
 
 import { Star } from 'lucide-react';
 import Image from 'next/image';
+import { Heading } from '../ui/heading';
 
 const Testimonials = () => {
   const testimonials = [
@@ -29,7 +30,7 @@ const Testimonials = () => {
   ];
 
   const TestimonialCard = ({ testimonial }) => (
-    <div className="relative pt-10 mt-10">
+    <div className="relative pt-16">
       {/* Avatar that pops out from the card */}
       <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-20 h-20 z-50" >
         <div className="w-full h-full rounded-full border-4 border-white shadow-lg bg-white overflow-hidden">
@@ -47,7 +48,7 @@ const Testimonials = () => {
       </div>
       
       {/* Card content */}
-      <div className="bg-[#D4F2F4] rounded-md p-8 pt-12 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
+      <div className="bg-[#D4F2F4] rounded-md p-8 pt-16 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
         {/* Name */}
         <h3 className="font-semibold text-lg text-gray-900 text-center mb-2">{testimonial.name}</h3>
         
@@ -67,14 +68,10 @@ const Testimonials = () => {
   );
 
   return (
-    <section className="py-20 bg-white">
+    <section className="pt-24 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center ">
-          <h2 className="text-4xl font-semibold text-gray-900">
-            What our Users says
-          </h2>
-        </div>
+        <Heading title="What our Users says"  />
 
         {/* Testimonials Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

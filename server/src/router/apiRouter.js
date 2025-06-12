@@ -16,29 +16,58 @@ import {
     productIdSchema,
     bulkUpdateProductsSchema
 } from '../schema/product.schema.js'
+import {
+    createCouponSchema,
+    updateCouponSchema,
+    getCouponsQuerySchema,
+    couponIdSchema,
+    applyCouponSchema,
+    validateCouponSchema,
+    bulkUpdateCouponsSchema
+} from '../schema/coupon.schema.js'
+import {
+    createOrderSchema,
+    verifyPaymentSchema,
+    getOrdersQuerySchema,
+    orderIdSchema,
+    cancelOrderSchema,
+    getSubscriptionsQuerySchema,
+    pauseSubscriptionSchema,
+    getAdminOrdersQuerySchema,
+    updateOrderStatusSchema,
+    updateShippingDetailsSchema,
+    adminCancelOrderSchema,
+    processRefundSchema,
+    bulkUpdateOrdersSchema,
+    getAnalyticsQuerySchema,
+    getAdminSubscriptionsQuerySchema,
+    getDueSubscriptionsQuerySchema,
+    subscriptionIdSchema
+} from '../schema/order.schema.js'
+
+import orderController from '../controller/Order/order.controller.js'
 import productController from '../controller/Products/product.controller.js'
 import adminProductController from '../controller/Products/admin.product.controller.js'
+import couponController from '../controller/Coupons/coupon.controller.js'
 import authorization from '../middleware/authorization.js'
 import { EUserRole } from '../constant/application.js'
+import adminOrderController from '../controller/Order/admin.order.controller.js'
 
 const router = Router()
 
-// Health routes
 router.route('/self').get(healthController.self)
 router.route('/health').get(healthController.health)
 
-// Auth routes
 router.route('/auth/self').get(authController.self)
 router.post('/auth/login', validateRequest(loginSchema), authController.login)
 router.post('/auth/verify-otp', validateRequest(verifyOtpSchema), authController.verifyOtp)
-router.post('/auth/logout', authentication,authController.logout)
+router.post('/auth/logout', authentication, authController.logout)
 router.get('/auth/me', authentication, authController.me)
 router.post('/auth/update-profile', authentication, validateRequest(updateProfileSchema), authController.updateProfile)
 router.post('/auth/address', authentication, validateRequest(addAddressSchema), authController.addAddress)
 router.post('/auth/address/:addressId', authentication, validateRequest(addAddressSchema), authController.updateAddress)
 router.delete('/auth/address/:addressId', authentication, authController.deleteAddress)
 
-// Product routes
 router.get('/products/health', productController.self)
 router.get('/products', validateRequest(getProductsQuerySchema, 'query'), productController.getAllProducts)
 router.get('/products/search', productController.searchProducts)
@@ -57,5 +86,42 @@ router.patch('/admin/products/bulk-update', authentication, authorization([EUser
 router.patch('/admin/products/:id/status', authentication, authorization([EUserRole.ADMIN]), validateRequest(productIdSchema, 'params'), adminProductController.updateProductStatus)
 router.patch('/admin/products/:id/stock', authentication, authorization([EUserRole.ADMIN]), validateRequest(productIdSchema, 'params'), adminProductController.updateProductStock)
 
+router.get('/coupons/health', couponController.self)
+router.post('/coupons/apply', validateRequest(applyCouponSchema), couponController.applyCoupon)
+router.post('/coupons/validate', validateRequest(validateCouponSchema), couponController.validateCoupon)
+
+router.get('/admin/coupons/health', couponController.self)
+router.post('/admin/coupons', authentication, authorization([EUserRole.ADMIN]), validateRequest(createCouponSchema), couponController.addNewCoupon)
+router.get('/admin/coupons', authentication, authorization([EUserRole.ADMIN]), validateRequest(getCouponsQuerySchema, 'query'), couponController.getAllCoupons)
+router.get('/admin/coupons/analytics', authentication, authorization([EUserRole.ADMIN]), couponController.getCouponAnalytics)
+router.get('/admin/coupons/:id', authentication, authorization([EUserRole.ADMIN]), validateRequest(couponIdSchema, 'params'), couponController.getCouponById)
+router.put('/admin/coupons/:id', authentication, authorization([EUserRole.ADMIN]), validateRequest(couponIdSchema, 'params'), validateRequest(updateCouponSchema), couponController.updateCoupon)
+router.delete('/admin/coupons/:id', authentication, authorization([EUserRole.ADMIN]), validateRequest(couponIdSchema, 'params'), couponController.deleteCoupon)
+router.patch('/admin/coupons/bulk-update', authentication, authorization([EUserRole.ADMIN]), validateRequest(bulkUpdateCouponsSchema), couponController.bulkUpdateCoupons)
+
+router.get('/orders/health', orderController.self)
+router.post('/orders', authentication,authorization([EUserRole.USER]), validateRequest(createOrderSchema), orderController.createOrder)
+router.post('/orders/verify-payment',authorization([EUserRole.USER]), authentication, validateRequest(verifyPaymentSchema), orderController.verifyPayment)
+router.get('/orders', authentication,authorization([EUserRole.USER]), validateRequest(getOrdersQuerySchema, 'query'), orderController.getUserOrders)
+router.get('/orders/:id', authentication,authorization([EUserRole.USER]), validateRequest(orderIdSchema, 'params'), orderController.getOrderById)
+router.patch('/orders/:id/cancel', authentication,authorization([EUserRole.USER]), validateRequest(orderIdSchema, 'params'), validateRequest(cancelOrderSchema), orderController.cancelOrder)
+
+router.get('/subscriptions', authentication,authorization([EUserRole.USER]), validateRequest(getSubscriptionsQuerySchema, 'query'), orderController.getSubscriptions)
+router.patch('/subscriptions/:id/pause',authorization([EUserRole.USER]), authentication, validateRequest(orderIdSchema, 'params'), validateRequest(pauseSubscriptionSchema), orderController.pauseSubscription)
+router.patch('/subscriptions/:id/resume',authorization([EUserRole.USER]), authentication, validateRequest(orderIdSchema, 'params'), orderController.resumeSubscription)
+
+router.get('/admin/orders/health', adminOrderController.self)
+router.get('/admin/orders', authentication, authorization([EUserRole.ADMIN]), validateRequest(getAdminOrdersQuerySchema, 'query'), adminOrderController.getAllOrders)
+router.get('/admin/orders/analytics', authentication, authorization([EUserRole.ADMIN]), validateRequest(getAnalyticsQuerySchema, 'query'), adminOrderController.getOrderAnalytics)
+router.get('/admin/orders/:id', authentication, authorization([EUserRole.ADMIN]), validateRequest(orderIdSchema, 'params'), adminOrderController.getOrderById)
+router.patch('/admin/orders/:id/status', authentication, authorization([EUserRole.ADMIN]), validateRequest(orderIdSchema, 'params'), validateRequest(updateOrderStatusSchema), adminOrderController.updateOrderStatus)
+router.patch('/admin/orders/:id/shipping', authentication, authorization([EUserRole.ADMIN]), validateRequest(orderIdSchema, 'params'), validateRequest(updateShippingDetailsSchema), adminOrderController.updateShippingDetails)
+router.patch('/admin/orders/:id/cancel', authentication, authorization([EUserRole.ADMIN]), validateRequest(orderIdSchema, 'params'), validateRequest(adminCancelOrderSchema), adminOrderController.cancelOrder)
+router.post('/admin/orders/:id/refund', authentication, authorization([EUserRole.ADMIN]), validateRequest(orderIdSchema, 'params'), validateRequest(processRefundSchema), adminOrderController.processRefund)
+router.patch('/admin/orders/bulk-update', authentication, authorization([EUserRole.ADMIN]), validateRequest(bulkUpdateOrdersSchema), adminOrderController.bulkUpdateOrders)
+
+router.get('/admin/subscriptions', authentication, authorization([EUserRole.ADMIN]), validateRequest(getAdminSubscriptionsQuerySchema, 'query'), adminOrderController.getAllSubscriptions)
+router.get('/admin/subscriptions/due', authentication, authorization([EUserRole.ADMIN]), validateRequest(getDueSubscriptionsQuerySchema, 'query'), adminOrderController.getDueSubscriptions)
+router.post('/admin/subscriptions/:subscriptionId/create-delivery', authentication, authorization([EUserRole.ADMIN]), validateRequest(subscriptionIdSchema, 'params'), adminOrderController.createSubscriptionDelivery)
 
 export default router

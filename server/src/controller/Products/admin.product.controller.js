@@ -5,18 +5,18 @@ import productModel from '../../models/product.model.js'
 
 export default {
     self: (req, res, next) => {
-            try {
-                httpResponse(req, res, 200, responseMessage.SERVICE('Admin Product Management'))
-            } catch (err) {
-                httpError(next, err, req, 500)
-            }
-        },
+        try {
+            httpResponse(req, res, 200, responseMessage.SERVICE('Admin Product Management'))
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
     createProduct: async (req, res, next) => {
         try {
             const productData = req.body
 
-            const existingProduct = await productModel.findOne({ 
-                slug: productData.slug 
+            const existingProduct = await productModel.findOne({
+                slug: productData.slug
             })
 
             if (existingProduct) {
@@ -24,7 +24,7 @@ export default {
             }
 
             const existingSkus = await productModel.find({
-                'variants.sku': { $in: productData.variants?.map(v => v.sku) || [] }
+                'variants.sku': { $in: productData.variants?.map((v) => v.sku) || [] }
             })
 
             if (existingSkus.length > 0) {
@@ -42,21 +42,13 @@ export default {
 
     getAllProducts: async (req, res, next) => {
         try {
-            const { 
-                page = 1, 
-                limit = 20, 
-                category, 
-                status,
-                search,
-                sortBy = 'createdAt',
-                sortOrder = 'desc'
-            } = req.query
+            const { page = 1, limit = 20, category, status, search, sortBy = 'createdAt', sortOrder = 'desc' } = req.query
 
             const filter = {}
-            
+
             if (category) filter.category = category
             if (status) filter.status = status
-            
+
             if (search) {
                 filter.$or = [
                     { name: { $regex: search, $options: 'i' } },
@@ -68,11 +60,7 @@ export default {
             const skip = (Number(page) - 1) * Number(limit)
             const sortObj = { [sortBy]: sortOrder === 'desc' ? -1 : 1 }
 
-            const products = await productModel
-                .find(filter)
-                .sort(sortObj)
-                .skip(skip)
-                .limit(Number(limit))
+            const products = await productModel.find(filter).sort(sortObj).skip(skip).limit(Number(limit))
 
             const total = await productModel.countDocuments(filter)
 
@@ -118,7 +106,7 @@ export default {
             }
 
             if (updateData.slug && updateData.slug !== product.slug) {
-                const existingProduct = await productModel.findOne({ 
+                const existingProduct = await productModel.findOne({
                     slug: updateData.slug,
                     _id: { $ne: id }
                 })
@@ -129,7 +117,7 @@ export default {
             }
 
             if (updateData.variants) {
-                const skus = updateData.variants.map(v => v.sku)
+                const skus = updateData.variants.map((v) => v.sku)
                 const existingSkus = await productModel.find({
                     'variants.sku': { $in: skus },
                     _id: { $ne: id }
@@ -171,10 +159,7 @@ export default {
         try {
             const { productIds, updates } = req.body
 
-            const result = await productModel.updateMany(
-                { _id: { $in: productIds } },
-                { $set: updates }
-            )
+            const result = await productModel.updateMany({ _id: { $in: productIds } }, { $set: updates })
 
             httpResponse(req, res, 200, responseMessage.UPDATED, {
                 modified: result.modifiedCount,
@@ -225,9 +210,9 @@ export default {
             variant.stock = stock
             await product.save()
 
-            httpResponse(req, res, 200, responseMessage.UPDATED, { 
+            httpResponse(req, res, 200, responseMessage.UPDATED, {
                 variantId,
-                newStock: variant.stock 
+                newStock: variant.stock
             })
         } catch (err) {
             httpError(next, err, req, 500)
@@ -239,11 +224,8 @@ export default {
             const totalProducts = await productModel.countDocuments()
             const activeProducts = await productModel.countDocuments({ status: 'active' })
             const inactiveProducts = await productModel.countDocuments({ status: 'inactive' })
-            
-            const categoryStats = await productModel.aggregate([
-                { $group: { _id: '$category', count: { $sum: 1 } } },
-                { $sort: { count: -1 } }
-            ])
+
+            const categoryStats = await productModel.aggregate([{ $group: { _id: '$category', count: { $sum: 1 } } }, { $sort: { count: -1 } }])
 
             const skinTypeStats = await productModel.aggregate([
                 { $unwind: '$skinType' },

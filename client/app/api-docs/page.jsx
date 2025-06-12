@@ -9,7 +9,12 @@ import {
     Activity,
     Globe,
     BarChart3,
-    TrendingUp, Package, Settings
+    TrendingUp,
+    Package,
+    Settings,
+    Ticket,
+    ShoppingCart,
+    ClipboardList
 } from 'lucide-react'
 import config from '@/config'
 
@@ -19,68 +24,130 @@ const ApiDocsPage = () => {
     const [currentDate, setCurrentDate] = useState('')
 
     const services = [
-   {
-       id: 'health',
-       name: 'System Health',
-       icon: Activity,
-       color: 'from-emerald-400 to-emerald-600',
-       healthEndpoint: '/health',
-       description: 'Core system monitoring and performance tracking',
-       endpoints: ['Service Self-Check', 'General Health Status']
-   },
-   {
-       id: 'auth',
-       name: 'User Authentication',
-       icon: Shield,
-       color: 'from-teal-400 to-cyan-600',
-       healthEndpoint: '/auth/self',
-       description: 'User login, OTP verification and profile management',
-       endpoints: [
-           'Auth Service Health',
-           'Send OTP (Login)',
-           'Verify OTP (Login)',
-           'Get Current User Profile',
-           'Update Profile',
-           'Add Address',
-           'Update Address',
-           'Delete Address',
-           'User Logout'
-       ]
-   },
-   {
-       id: 'product',
-       name: 'Product Catalog',
-       icon: Package,
-       color: 'from-violet-400 to-purple-600',
-       healthEndpoint: '/products/health',
-       description: 'Public product browsing and search functionality',
-       endpoints: [
-           'Get All Products',
-           'Search Products',
-           'Get Products by Category',
-           'Get Product by Slug',
-           'Get Product by ID'
-       ]
-   },
-   {
-       id: 'admin',
-       name: 'Admin Dashboard',
-       icon: Settings,
-       color: 'from-orange-400 to-red-600',
-       healthEndpoint: '/admin/products/health',
-       description: 'Administrative product and inventory management',
-       endpoints: [
-           'Create Product',
-           'Get All Products (Admin)',
-           'Update Product',
-           'Delete Product',
-           'Update Product Status',
-           'Update Product Stock',
-           'Bulk Update Products',
-           'Get Product Analytics'
-       ]
-   }
-]
+        {
+            id: 'health',
+            name: 'System Health',
+            icon: Activity,
+            color: 'from-emerald-400 to-emerald-600',
+            healthEndpoint: '/health',
+            description: 'Core system monitoring and performance tracking',
+            endpoints: ['Service Self-Check', 'General Health Status']
+        },
+        {
+            id: 'auth',
+            name: 'User Authentication',
+            icon: Shield,
+            color: 'from-teal-400 to-cyan-600',
+            healthEndpoint: '/auth/self',
+            description: 'User login, OTP verification and profile management',
+            endpoints: [
+                'Auth Service Health',
+                'Send OTP (Login)',
+                'Verify OTP (Login)',
+                'Get Current User Profile',
+                'Update Profile',
+                'Add Address',
+                'Update Address',
+                'Delete Address',
+                'User Logout'
+            ]
+        },
+        {
+            id: 'product',
+            name: 'Product Catalog',
+            icon: Package,
+            color: 'from-violet-400 to-purple-600',
+            healthEndpoint: '/products/health',
+            description: 'Public product browsing and search functionality',
+            endpoints: ['Get All Products', 'Search Products', 'Get Products by Category', 'Get Product by Slug', 'Get Product by ID']
+        },
+        {
+            id: 'admin-products',
+            name: 'Admin Products',
+            icon: Settings,
+            color: 'from-orange-400 to-red-600',
+            healthEndpoint: '/admin/products/health',
+            description: 'Administrative product and inventory management',
+            endpoints: [
+                'Create Product',
+                'Get All Products (Admin)',
+                'Update Product',
+                'Delete Product',
+                'Update Product Status',
+                'Update Product Stock',
+                'Bulk Update Products',
+                'Get Product Analytics'
+            ]
+        },
+        {
+            id: 'orders',
+            name: 'Order Management',
+            icon: ShoppingCart,
+            color: 'from-blue-400 to-indigo-600',
+            healthEndpoint: '/orders/health',
+            description: 'User order creation, tracking and subscription management',
+            endpoints: [
+                'Order Service Health',
+                'Create Order',
+                'Verify Payment',
+                'Get User Orders',
+                'Get Order by ID',
+                'Cancel Order',
+                'Get User Subscriptions',
+                'Pause Subscription',
+                'Resume Subscription'
+            ]
+        },
+        {
+            id: 'admin-orders',
+            name: 'Admin Orders',
+            icon: ClipboardList,
+            color: 'from-slate-400 to-gray-600',
+            healthEndpoint: '/admin/orders/health',
+            description: 'Administrative order processing and subscription management',
+            endpoints: [
+                'Admin Order Health',
+                'Get All Orders',
+                'Get Order by ID (Admin)',
+                'Update Order Status',
+                'Update Shipping Details',
+                'Cancel Order (Admin)',
+                'Process Refund',
+                'Bulk Update Orders',
+                'Get Order Analytics',
+                'Get All Subscriptions',
+                'Get Due Subscriptions',
+                'Create Subscription Delivery'
+            ]
+        },
+        {
+            id: 'coupons',
+            name: 'Coupon Management',
+            icon: Ticket,
+            color: 'from-pink-400 to-rose-600',
+            healthEndpoint: '/coupons/health',
+            description: 'Public coupon validation and application services',
+            endpoints: ['Coupon Service Health', 'Apply Coupon', 'Validate Coupon']
+        },
+        {
+            id: 'admin-coupons',
+            name: 'Admin Coupons',
+            icon: Ticket,
+            color: 'from-indigo-400 to-blue-600',
+            healthEndpoint: '/admin/coupons/health',
+            description: 'Administrative coupon creation and management',
+            endpoints: [
+                'Admin Coupon Health',
+                'Create Coupon',
+                'Get All Coupons',
+                'Get Coupon by ID',
+                'Update Coupon',
+                'Delete Coupon',
+                'Bulk Update Coupons',
+                'Get Coupon Analytics'
+            ]
+        }
+    ]
 
     const checkServiceHealth = async (service) => {
         try {
@@ -104,8 +171,8 @@ const ApiDocsPage = () => {
 
     useEffect(() => {
         // Set the current date on client-side only to avoid hydration mismatch
-        setCurrentDate(new Date().toLocaleString());
-        
+        setCurrentDate(new Date().toLocaleString())
+
         const checkAllServices = async () => {
             const statuses = {}
 
@@ -218,7 +285,6 @@ const ApiDocsPage = () => {
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="text-center">
-                        
                         {/* Logo Section */}
                         <div className="flex justify-center items-center mb-8">
                             <div className="flex items-center space-x-4">
@@ -238,10 +304,8 @@ const ApiDocsPage = () => {
                         <h1 className="text-4xl lg:text-6xl font-bold text-gray-900 mb-6">
                             Health Services <span className="text-[#95F6E3]">Status</span>
                         </h1>
-                        <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-                            Real-time monitoring of our natural health platform services
-                        </p>
-                        
+                        <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">Real-time monitoring of our natural health platform services</p>
+
                         {/* Overall Status */}
                         <motion.div
                             initial={{ opacity: 0, scale: 0.9 }}
@@ -311,7 +375,6 @@ const ApiDocsPage = () => {
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: index * 0.1 }}
                                 className="bg-white/80 backdrop-blur-sm rounded-3xl border border-[#95F6E3]/20 shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden">
-                                
                                 {/* Service Header */}
                                 <div className="p-8 border-b border-gray-100">
                                     <div className="flex items-start justify-between">

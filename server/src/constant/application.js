@@ -69,3 +69,31 @@ export const ECurrency = Object.freeze({
     USD: 'USD',
     EUR: 'EUR'
 });
+
+export const EOrderStatus = {
+    PENDING: 'pending',
+    CONFIRMED: 'confirmed',
+    PROCESSING: 'processing',
+    SHIPPED: 'shipped',
+    DELIVERED: 'delivered',
+    CANCELLED: 'cancelled',
+    REFUNDED: 'refunded',
+    RETURNED: 'returned'
+}
+
+export const EPaymentStatus = {
+    PENDING: 'pending',
+    SUCCESS: 'success',
+    FAILED: 'failed',
+    REFUNDED: 'refunded',
+    PARTIAL_REFUND: 'partial_refund'
+}
+
+export const EPaymentMethod = {
+    RAZORPAY: 'razorpay',
+    COD: 'cod',
+    UPI: 'upi',
+    CARD: 'card',
+    NET_BANKING: 'net_banking',
+    WALLET: 'wallet'
+}
