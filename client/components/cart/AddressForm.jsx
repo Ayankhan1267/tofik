@@ -18,21 +18,74 @@ const AddressForm = ({ onBack, onSubmit }) => {
         email: ''
     })
 
+    const [errors, setErrors] = useState({})
+
     const handleInputChange = (field, value) => {
         setFormData((prev) => ({
             ...prev,
             [field]: value
         }))
+
+        // Clear error when user starts typing
+        if (errors[field]) {
+            setErrors((prev) => ({
+                ...prev,
+                [field]: ''
+            }))
+        }
+    }
+
+    const validateForm = () => {
+        const newErrors = {}
+
+        // Pincode validation
+        if (!formData.pincode.trim()) {
+            newErrors.pincode = 'Pincode is required'
+        } else if (!/^\d{6}$/.test(formData.pincode.trim())) {
+            newErrors.pincode = 'Please enter a valid 6-digit pincode'
+        }
+
+        // House number validation
+        if (!formData.houseNumber.trim()) {
+            newErrors.houseNumber = 'House/Flat/Office number is required'
+        }
+
+        // Road name validation
+        if (!formData.roadName.trim()) {
+            newErrors.roadName = 'Road Name/Area/Colony is required'
+        } else if (formData.roadName.trim().length < 3) {
+            newErrors.roadName = 'Address must be at least 3 characters long'
+        }
+
+        // Name validation
+        if (!formData.name.trim()) {
+            newErrors.name = 'Name is required'
+        } else if (formData.name.trim().length < 2) {
+            newErrors.name = 'Name must be at least 2 characters long'
+        } else if (!/^[a-zA-Z\s]+$/.test(formData.name.trim())) {
+            newErrors.name = 'Name should only contain letters and spaces'
+        }
+
+        // Phone validation
+        if (!formData.phone.trim()) {
+            newErrors.phone = 'Phone number is required'
+        } else if (!/^\d{10}$/.test(formData.phone.trim())) {
+            newErrors.phone = 'Please enter a valid 10-digit phone number'
+        }
+
+        // Email validation (optional but if provided should be valid)
+        if (formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+            newErrors.email = 'Please enter a valid email address'
+        }
+
+        setErrors(newErrors)
+        return Object.keys(newErrors).length === 0
     }
 
     const handleSubmit = () => {
-        // Basic validation
-        if (!formData.pincode || !formData.houseNumber || !formData.roadName || !formData.name || !formData.phone) {
-            alert('Please fill in all required fields')
-            return
+        if (validateForm()) {
+            onSubmit(formData)
         }
-
-        onSubmit(formData)
     }
 
     return (
@@ -54,27 +107,42 @@ const AddressForm = ({ onBack, onSubmit }) => {
                     <div>
                         <h3 className="text-lg font-semibold text-gray-900 mb-4">Address</h3>
                         <div className="space-y-4">
-                            <Input
-                                placeholder="Pincode"
-                                value={formData.pincode}
-                                onChange={(e) => handleInputChange('pincode', e.target.value)}
-                                className="w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent"
-                            />
+                            <div>
+                                <Input
+                                    placeholder="Pincode"
+                                    value={formData.pincode}
+                                    onChange={(e) => handleInputChange('pincode', e.target.value)}
+                                    className={`w-full px-4 py-3 border rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent ${
+                                        errors.pincode ? 'border-red-500' : 'border-gray-200'
+                                    }`}
+                                />
+                                {errors.pincode && <p className="text-red-500 text-xs mt-1">{errors.pincode}</p>}
+                            </div>
 
-                            <Input
-                                placeholder="House/Flat/Office no."
-                                value={formData.houseNumber}
-                                onChange={(e) => handleInputChange('houseNumber', e.target.value)}
-                                className="w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent"
-                            />
+                            <div>
+                                <Input
+                                    placeholder="House/Flat/Office no."
+                                    value={formData.houseNumber}
+                                    onChange={(e) => handleInputChange('houseNumber', e.target.value)}
+                                    className={`w-full px-4 py-3 border rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent ${
+                                        errors.houseNumber ? 'border-red-500' : 'border-gray-200'
+                                    }`}
+                                />
+                                {errors.houseNumber && <p className="text-red-500 text-xs mt-1">{errors.houseNumber}</p>}
+                            </div>
 
-                            <textarea
-                                placeholder="Road Name/Area/Colony"
-                                value={formData.roadName}
-                                onChange={(e) => handleInputChange('roadName', e.target.value)}
-                                rows={4}
-                                className="w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
-                            />
+                            <div>
+                                <textarea
+                                    placeholder="Road Name/Area/Colony"
+                                    value={formData.roadName}
+                                    onChange={(e) => handleInputChange('roadName', e.target.value)}
+                                    rows={4}
+                                    className={`w-full px-4 py-3 border rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent resize-none ${
+                                        errors.roadName ? 'border-red-500' : 'border-gray-200'
+                                    }`}
+                                />
+                                {errors.roadName && <p className="text-red-500 text-xs mt-1">{errors.roadName}</p>}
+                            </div>
                         </div>
 
                         {/* Use as default address toggle */}
@@ -92,28 +160,43 @@ const AddressForm = ({ onBack, onSubmit }) => {
                     <div>
                         <h3 className="text-lg font-semibold text-gray-900 mb-4">Contact Info</h3>
                         <div className="space-y-4">
-                            <Input
-                                placeholder="Name"
-                                value={formData.name}
-                                onChange={(e) => handleInputChange('name', e.target.value)}
-                                className="w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent"
-                            />
+                            <div>
+                                <Input
+                                    placeholder="Name"
+                                    value={formData.name}
+                                    onChange={(e) => handleInputChange('name', e.target.value)}
+                                    className={`w-full px-4 py-3 border rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent ${
+                                        errors.name ? 'border-red-500' : 'border-gray-200'
+                                    }`}
+                                />
+                                {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
+                            </div>
 
-                            <Input
-                                placeholder="Phone"
-                                type="tel"
-                                value={formData.phone}
-                                onChange={(e) => handleInputChange('phone', e.target.value)}
-                                className="w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent"
-                            />
+                            <div>
+                                <Input
+                                    placeholder="Phone"
+                                    type="tel"
+                                    value={formData.phone}
+                                    onChange={(e) => handleInputChange('phone', e.target.value)}
+                                    className={`w-full px-4 py-3 border rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent ${
+                                        errors.phone ? 'border-red-500' : 'border-gray-200'
+                                    }`}
+                                />
+                                {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
+                            </div>
 
-                            <Input
-                                placeholder="Email ID (Optional)"
-                                type="email"
-                                value={formData.email}
-                                onChange={(e) => handleInputChange('email', e.target.value)}
-                                className="w-full px-4 py-3 border border-gray-200 rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent"
-                            />
+                            <div>
+                                <Input
+                                    placeholder="Email ID (Optional)"
+                                    type="email"
+                                    value={formData.email}
+                                    onChange={(e) => handleInputChange('email', e.target.value)}
+                                    className={`w-full px-4 py-3 border rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent ${
+                                        errors.email ? 'border-red-500' : 'border-gray-200'
+                                    }`}
+                                />
+                                {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -39,7 +39,9 @@ const Header = () => {
 
                     {/* Center - Know Your Skin Button (Hidden on mobile) */}
                     <div className="hidden md:flex flex-1 justify-center">
-                        <button className="bg-primary/70 hover:bg-primary/60 text-white px-8 py-2 rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer">
+                        <button
+                            onClick={() => router.push('/skin-analysis')}
+                            className="bg-primary/70 hover:bg-primary/60 text-white px-8 py-2 rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer">
                             Know Your Skin
                         </button>
                     </div>
@@ -111,7 +113,9 @@ const Header = () => {
 
                 {/* Know Your Skin Button - Mobile */}
                 <div className="md:hidden pb-4">
-                    <button className="w-full bg-primary/70  hover:bg-primary/60 text-white px-8 py-3 rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer">
+                    <button
+                        onClick={() => router.push('/skin-analysis')}
+                        className="w-full bg-primary/70  hover:bg-primary/60 text-white px-8 py-3 rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer">
                         Know Your Skin
                     </button>
                 </div>
@@ -159,3 +163,4 @@ const Header = () => {
 }
 
 export default Header
+
