@@ -13,26 +13,42 @@ const OrderConfirmationPage = () => {
     const searchParams = useSearchParams()
     const [orderData, setOrderData] = useState(null)
     const [isLoading, setIsLoading] = useState(true)
+    const [isMounted, setIsMounted] = useState(false)
     const { clearCart } = useCartStore()
     const hasProcessed = useRef(false)
 
+    // First useEffect to handle mounting
     useEffect(() => {
+        setIsMounted(true)
+    }, [])
+
+    useEffect(() => {
+        // Don't run if not mounted (prevents SSR issues)
+        if (!isMounted) return
+
         // Prevent double execution
         if (hasProcessed.current) {
             console.log('Effect already processed, skipping...') // Debug log
             return
         }
 
-        let isMounted = true
+        let isComponentMounted = true
         const orderId = searchParams.get('orderId')
         console.log('Order ID from URL:', orderId) // Debug log
         console.log('Processing order data for the first time...') // Debug log
 
         // Add a small delay to ensure localStorage is available after navigation
         const checkOrderData = () => {
-            if (!isMounted || hasProcessed.current) return false
+            if (!isComponentMounted || hasProcessed.current) return false
 
             console.log('Checking for order data...') // Debug log
+            
+            // Check if we're in the browser environment
+            if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+                console.log('Not in browser environment, skipping localStorage access')
+                return false
+            }
+
             console.log('All localStorage keys:', Object.keys(localStorage)) // Debug log
 
             // Get order data from localStorage
@@ -58,7 +74,7 @@ const OrderConfirmationPage = () => {
                         console.warn('Order ID mismatch:', parsedOrderData.id, 'vs', orderId)
                     }
 
-                    if (isMounted && !hasProcessed.current) {
+                    if (isComponentMounted && !hasProcessed.current) {
                         hasProcessed.current = true // Mark as processed
                         setOrderData(parsedOrderData)
                         setIsLoading(false)
@@ -76,7 +92,7 @@ const OrderConfirmationPage = () => {
                     return true
                 } catch (error) {
                     console.error('Error parsing order data:', error)
-                    if (isMounted && !hasProcessed.current) {
+                    if (isComponentMounted && !hasProcessed.current) {
                         hasProcessed.current = true // Mark as processed
                         setIsLoading(false)
                         router.push('/')
@@ -90,13 +106,13 @@ const OrderConfirmationPage = () => {
         // Try immediately first
         const dataFound = checkOrderData()
 
-        if (!dataFound && isMounted && !hasProcessed.current) {
+        if (!dataFound && isComponentMounted && !hasProcessed.current) {
             // If no data found, try again after a short delay (fallback)
             const timeoutId = setTimeout(() => {
-                if (!isMounted || hasProcessed.current) return
+                if (!isComponentMounted || hasProcessed.current) return
                 console.log('Retrying after delay...') // Debug log
                 const retryFound = checkOrderData()
-                if (!retryFound && isMounted && !hasProcessed.current) {
+                if (!retryFound && isComponentMounted && !hasProcessed.current) {
                     // Final fallback - if we have an order ID but no data, redirect anyway
                     console.log('No order data found after retry, redirecting to home') // Debug log
                     hasProcessed.current = true // Mark as processed
@@ -106,17 +122,18 @@ const OrderConfirmationPage = () => {
             }, 500)
 
             return () => {
-                isMounted = false
+                isComponentMounted = false
                 clearTimeout(timeoutId)
             }
         }
 
         return () => {
-            isMounted = false
+            isComponentMounted = false
         }
-    }, [])
+    }, [isMounted, searchParams, router, clearCart])
 
-    if (isLoading || !orderData) {
+    // Show loading state until component is mounted and data is loaded
+    if (!isMounted || isLoading || !orderData) {
         return (
             <div className="min-h-screen flex items-center justify-center">
                 <div className="flex flex-col items-center">
