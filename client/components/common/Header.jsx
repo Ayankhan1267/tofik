@@ -7,12 +7,15 @@ import Image from 'next/image'
 import { Separator } from '@/components/ui/separator'
 import Link from 'next/link'
 import CartSidebar from '../cart/CartSidebar'
+import { usePathname, useRouter } from 'next/navigation'
 
 const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [isSearchOpen, setIsSearchOpen] = useState(false)
     const [isCartOpen, setIsCartOpen] = useState(false)
     const totalItems = useCartStore((state) => state.totalItems)
+    const router = useRouter()
+    const currentPath = usePathname()
 
     const navigationItems = ['Cleanser', 'Face Toner', 'Serum', 'Moisturiser', 'Sunscreen', 'Night cream', 'Body wash', 'Soap']
 
@@ -117,7 +120,9 @@ const Header = () => {
             <Separator />
 
             {/* Navigation Menu */}
-            <nav className={` border-gray-100 ${isMenuOpen ? 'block' : 'hidden md:block'}`}>
+            <nav
+                className={` border-gray-100 ${currentPath === '/' ? 'block' : 'hidden'}`}
+                onClick={() => router.push('/')}>
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     {/* Desktop Navigation */}
                     <div className="hidden md:flex items-center justify-between space-x-8 py-4">
@@ -154,4 +159,3 @@ const Header = () => {
 }
 
 export default Header
-
