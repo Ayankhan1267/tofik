@@ -8,7 +8,6 @@ const ScheduleStep = ({ onNext, onBack, formData }) => {
     const [selectedDate, setSelectedDate] = useState(formData.selectedDate || null)
     const [selectedTime, setSelectedTime] = useState(formData.selectedTime || '10:30 AM')
 
-    // Generate next 7 days starting from today
     const generateNext7Days = () => {
         const days = []
         const today = new Date()
@@ -32,7 +31,6 @@ const ScheduleStep = ({ onNext, onBack, formData }) => {
 
     const dates = generateNext7Days()
 
-    // Set default selected date to the second day (Mon in the image)
     useEffect(() => {
         if (!selectedDate && dates.length > 1) {
             setSelectedDate(dates[1])

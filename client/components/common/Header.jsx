@@ -81,12 +81,10 @@ const Header = () => {
                             )}
                         </button>
 
-                        {/* User Icon */}
                         <button className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200">
                             <User className="h-6 w-6 text-gray-600" />
                         </button>
 
-                        {/* Mobile Menu Button */}
                         <button
                             className="md:hidden p-2"
                             onClick={() => setIsMenuOpen(!isMenuOpen)}>
@@ -123,12 +121,10 @@ const Header = () => {
 
             <Separator />
 
-            {/* Navigation Menu */}
             <nav
                 className={` border-gray-100 ${currentPath === '/' ? 'block' : 'hidden'}`}
                 onClick={() => router.push('/')}>
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    {/* Desktop Navigation */}
                     <div className="hidden md:flex items-center justify-between space-x-8 py-4">
                         {navigationItems.map((item, index) => (
                             <button
@@ -140,7 +136,6 @@ const Header = () => {
                         ))}
                     </div>
 
-                    {/* Mobile Navigation */}
                     <div className="md:hidden py-4 space-y-2">
                         {navigationItems.map((item, index) => (
                             <button
@@ -153,7 +148,6 @@ const Header = () => {
                 </div>
             </nav>
 
-            {/* Cart Sidebar */}
             <CartSidebar
                 isOpen={isCartOpen}
                 onClose={() => setIsCartOpen(false)}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useState, useRef, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Check } from 'lucide-react'
@@ -8,7 +8,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import useCartStore from '@/store/cartStore'
 
-const OrderConfirmationPage = () => {
+const OrderConfirmationComponent = () => {
     const router = useRouter()
     const searchParams = useSearchParams()
     const [orderData, setOrderData] = useState(null)
@@ -17,67 +17,43 @@ const OrderConfirmationPage = () => {
     const hasProcessed = useRef(false)
 
     useEffect(() => {
-        // Prevent double execution
         if (hasProcessed.current) {
-            console.log('Effect already processed, skipping...') // Debug log
             return
         }
 
         let isMounted = true
         const orderId = searchParams.get('orderId')
-        console.log('Order ID from URL:', orderId) // Debug log
-        console.log('Processing order data for the first time...') // Debug log
 
-        // Add a small delay to ensure localStorage is available after navigation
         const checkOrderData = () => {
             if (!isMounted || hasProcessed.current) return false
 
-            console.log('Checking for order data...') // Debug log
-            console.log('All localStorage keys:', Object.keys(localStorage)) // Debug log
-
-            // Get order data from localStorage
             let storedOrderData = localStorage.getItem('orderData')
-            console.log('Found stored data:', storedOrderData ? 'Yes' : 'No') // Debug log
 
-            // If no primary data, try backup with order ID
             if (!storedOrderData && orderId) {
                 const backupKey = `orderData_${orderId}`
                 storedOrderData = localStorage.getItem(backupKey)
-                console.log('Found backup data:', storedOrderData ? 'Yes' : 'No') // Debug log
             }
-
-            console.log('Raw localStorage data:', storedOrderData) // Debug log
 
             if (storedOrderData) {
                 try {
                     const parsedOrderData = JSON.parse(storedOrderData)
-                    console.log('Parsed order data:', parsedOrderData) // Debug log
-
-                    // Verify the order ID matches if provided
-                    if (orderId && parsedOrderData.id !== orderId) {
-                        console.warn('Order ID mismatch:', parsedOrderData.id, 'vs', orderId)
-                    }
 
                     if (isMounted && !hasProcessed.current) {
-                        hasProcessed.current = true // Mark as processed
+                        hasProcessed.current = true
                         setOrderData(parsedOrderData)
                         setIsLoading(false)
 
-                        // Clear the cart now that we have successfully loaded the order
                         clearCart()
 
-                        // Clear the order data from localStorage after setting it
                         localStorage.removeItem('orderData')
                         if (orderId) {
                             localStorage.removeItem(`orderData_${orderId}`)
                         }
-                        console.log('Order data processed successfully!') // Debug log
                     }
                     return true
                 } catch (error) {
-                    console.error('Error parsing order data:', error)
                     if (isMounted && !hasProcessed.current) {
-                        hasProcessed.current = true // Mark as processed
+                        hasProcessed.current = true
                         setIsLoading(false)
                         router.push('/')
                     }
@@ -87,19 +63,14 @@ const OrderConfirmationPage = () => {
             return false
         }
 
-        // Try immediately first
         const dataFound = checkOrderData()
 
         if (!dataFound && isMounted && !hasProcessed.current) {
-            // If no data found, try again after a short delay (fallback)
             const timeoutId = setTimeout(() => {
                 if (!isMounted || hasProcessed.current) return
-                console.log('Retrying after delay...') // Debug log
                 const retryFound = checkOrderData()
                 if (!retryFound && isMounted && !hasProcessed.current) {
-                    // Final fallback - if we have an order ID but no data, redirect anyway
-                    console.log('No order data found after retry, redirecting to home') // Debug log
-                    hasProcessed.current = true // Mark as processed
+                    hasProcessed.current = true
                     setIsLoading(false)
                     router.push('/')
                 }
@@ -129,9 +100,7 @@ const OrderConfirmationPage = () => {
 
     return (
         <div className="min-h-screen ">
-            {/* Main Content */}
             <div className="max-w-4xl mx-auto px-4 py-8">
-                {/* Success Message */}
                 <div className="text-center mb-8">
                     <h1 className="text-3xl font-semibold text-primary mb-4">
                         Woohoo!
@@ -142,7 +111,6 @@ const OrderConfirmationPage = () => {
                     </p>
                 </div>
 
-                {/* Progress Indicator */}
                 <div className="flex items-center justify-center space-x-8 mb-12">
                     <div className="flex flex-col items-center">
                         <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center mb-2">
@@ -174,7 +142,6 @@ const OrderConfirmationPage = () => {
                     </div>
                 </div>
 
-                {/* View Your Order button */}
                 <div className="text-center mb-8">
                     <Button
                         variant="outline"
@@ -183,7 +150,6 @@ const OrderConfirmationPage = () => {
                     </Button>
                 </div>
 
-                {/* Order Details */}
                 <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
                     <h2 className="text-xl font-bold text-gray-900 mb-6">Order Details</h2>
 
@@ -194,7 +160,6 @@ const OrderConfirmationPage = () => {
                         </div>
                     </div>
 
-                    {/* Order Items */}
                     {orderData.items.map((item) => (
                         <div
                             key={`${item.id}-${item.selectedSize}`}
@@ -224,9 +189,7 @@ const OrderConfirmationPage = () => {
                     ))}
                 </div>
 
-                {/* Shipping Address and Payment Info */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {/* Shipping Address */}
                     <div className="bg-white rounded-lg border border-gray-200 p-6">
                         <h3 className="font-bold text-gray-900 mb-4">Shipping address</h3>
                         <div className="text-sm text-gray-600 space-y-1">
@@ -240,7 +203,6 @@ const OrderConfirmationPage = () => {
                         </div>
                     </div>
 
-                    {/* Payment Info */}
                     <div className="bg-white rounded-lg border border-gray-200 p-6">
                         <h3 className="font-bold text-gray-900 mb-4">Paid With UPI</h3>
                         <div className="text-sm text-gray-600 space-y-2">
@@ -266,7 +228,6 @@ const OrderConfirmationPage = () => {
                     </div>
                 </div>
 
-                {/* Continue Shopping */}
                 <div className="text-center mt-8">
                     <Link href="/">
                         <Button className="">Continue Shopping</Button>
@@ -277,4 +238,10 @@ const OrderConfirmationPage = () => {
     )
 }
 
-export default OrderConfirmationPage
+export default function OrderConfirmationPage() {
+    return (
+        <Suspense>
+            <OrderConfirmationComponent />
+        </Suspense>
+    )
+}

@@ -14,7 +14,7 @@ import AddressForm from './AddressForm'
 const CartSidebar = ({ isOpen, onClose }) => {
     const router = useRouter()
     const { items, totalPrice, updateQuantity, removeFromCart, clearCart } = useCartStore()
-    const [currentStep, setCurrentStep] = useState('cart') // 'cart', 'address'
+    const [currentStep, setCurrentStep] = useState('cart')
     const [couponCode, setCouponCode] = useState('')
     const [discount, setDiscount] = useState(40)
 
@@ -37,7 +37,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
     const handleAddressSubmit = (addressData) => {
         const order = {
             id: Date.now().toString(),
-            items: [...items], // Create a copy of items to avoid reference issues
+            items: [...items],
             subtotal: subtotal,
             discount: discount,
             shipping: subtotal >= 500 ? 0 : shipping,
@@ -46,31 +46,17 @@ const CartSidebar = ({ isOpen, onClose }) => {
             createdAt: new Date()
         }
 
-        console.log('Storing order data:', order) // Debug log
-
         try {
-            // Store order data in localStorage with unique key
             const orderKey = `orderData_${order.id}`
             localStorage.setItem('orderData', JSON.stringify(order))
-            localStorage.setItem(orderKey, JSON.stringify(order)) // Backup with unique key
+            localStorage.setItem(orderKey, JSON.stringify(order))
 
-            // Verify it was stored
-            const stored = localStorage.getItem('orderData')
-            const storedBackup = localStorage.getItem(orderKey)
-            console.log('Verified stored data:', stored ? 'Success' : 'Failed') // Debug log
-            console.log('Verified backup stored data:', storedBackup ? 'Success' : 'Failed') // Debug log
-            console.log('All localStorage keys:', Object.keys(localStorage)) // Debug log
-
-            // Close sidebar and redirect with a small delay to ensure localStorage is written
             onClose()
 
-            // Use setTimeout to ensure localStorage is written before navigation
             setTimeout(() => {
-                // Also encode order ID in URL as backup
                 router.push(`/order-confirmation?orderId=${order.id}`)
             }, 100)
         } catch (error) {
-            console.error('Error storing order data:', error)
             alert('There was an error processing your order. Please try again.')
         }
     }
@@ -80,7 +66,6 @@ const CartSidebar = ({ isOpen, onClose }) => {
     }
 
     const applyCoupon = () => {
-        // Simple coupon logic - you can expand this
         if (couponCode.toLowerCase() === 'save40') {
             setDiscount(40)
         }
@@ -105,7 +90,6 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                 </div>
                             ) : (
                                 <div className="p-6 space-y-6">
-                                    {/* Cart Items */}
                                     {items.map((item) => (
                                         <div
                                             key={`${item.id}-${item.selectedSize}`}
@@ -158,7 +142,6 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                         </div>
                                     ))}
 
-                                    {/* Apply Coupon */}
                                     <div className="space-y-3">
                                         <div className="flex gap-2">
                                             <Input
@@ -175,7 +158,6 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                         </div>
                                     </div>
 
-                                    {/* Price Details */}
                                     <div className="bg-white rounded-lg border border-gray-100 p-4">
                                         <h3 className="font-bold text-gray-900 text-lg mb-4">Price Details</h3>
                                         <div className="space-y-3">

@@ -10,14 +10,12 @@ import SuccessStep from '@/components/skinAnalysis/SuccessStep'
 const SkinAnalysisPage = () => {
     const [currentStep, setCurrentStep] = useState(1)
     const [formData, setFormData] = useState({
-        // Step 2 - Basic Details
         firstName: '',
         lastName: '',
         age: '',
         address: '',
         description: '',
 
-        // Step 3 - Schedule
         selectedDate: null,
         selectedTime: null
     })
@@ -62,9 +60,6 @@ const SkinAnalysisPage = () => {
 
     return (
         <div className="min-h-screen bg-white">
-            {/* Header */}
-
-            {/* Content */}
             <div className="flex-1 mt-12">{renderStep()}</div>
         </div>
     )

@@ -26,7 +26,6 @@ const AddressForm = ({ onBack, onSubmit }) => {
             [field]: value
         }))
 
-        // Clear error when user starts typing
         if (errors[field]) {
             setErrors((prev) => ({
                 ...prev,
@@ -38,26 +37,22 @@ const AddressForm = ({ onBack, onSubmit }) => {
     const validateForm = () => {
         const newErrors = {}
 
-        // Pincode validation
         if (!formData.pincode.trim()) {
             newErrors.pincode = 'Pincode is required'
         } else if (!/^\d{6}$/.test(formData.pincode.trim())) {
             newErrors.pincode = 'Please enter a valid 6-digit pincode'
         }
 
-        // House number validation
         if (!formData.houseNumber.trim()) {
             newErrors.houseNumber = 'House/Flat/Office number is required'
         }
 
-        // Road name validation
         if (!formData.roadName.trim()) {
             newErrors.roadName = 'Road Name/Area/Colony is required'
         } else if (formData.roadName.trim().length < 3) {
             newErrors.roadName = 'Address must be at least 3 characters long'
         }
 
-        // Name validation
         if (!formData.name.trim()) {
             newErrors.name = 'Name is required'
         } else if (formData.name.trim().length < 2) {
@@ -66,14 +61,12 @@ const AddressForm = ({ onBack, onSubmit }) => {
             newErrors.name = 'Name should only contain letters and spaces'
         }
 
-        // Phone validation
         if (!formData.phone.trim()) {
             newErrors.phone = 'Phone number is required'
         } else if (!/^\d{10}$/.test(formData.phone.trim())) {
             newErrors.phone = 'Please enter a valid 10-digit phone number'
         }
 
-        // Email validation (optional but if provided should be valid)
         if (formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
             newErrors.email = 'Please enter a valid email address'
         }
@@ -103,7 +96,6 @@ const AddressForm = ({ onBack, onSubmit }) => {
 
             <div className="flex-1 overflow-auto p-6">
                 <div className="space-y-6">
-                    {/* Address Section */}
                     <div>
                         <h3 className="text-lg font-semibold text-gray-900 mb-4">Address</h3>
                         <div className="space-y-4">
@@ -145,7 +137,6 @@ const AddressForm = ({ onBack, onSubmit }) => {
                             </div>
                         </div>
 
-                        {/* Use as default address toggle */}
                         <div className="flex items-center justify-between mt-6">
                             <span className="text-gray-900 font-medium">Use as default address</span>
                             <Switch
@@ -156,7 +147,6 @@ const AddressForm = ({ onBack, onSubmit }) => {
                         </div>
                     </div>
 
-                    {/* Contact Info Section */}
                     <div>
                         <h3 className="text-lg font-semibold text-gray-900 mb-4">Contact Info</h3>
                         <div className="space-y-4">
@@ -202,7 +192,6 @@ const AddressForm = ({ onBack, onSubmit }) => {
                 </div>
             </div>
 
-            {/* Ship to this address button */}
             <div className="border-t bg-white p-6">
                 <Button
                     onClick={handleSubmit}
