@@ -13,19 +13,25 @@ const OrderConfirmationComponent = () => {
     const searchParams = useSearchParams()
     const [orderData, setOrderData] = useState(null)
     const [isLoading, setIsLoading] = useState(true)
+    const [isMounted, setIsMounted] = useState(false)
     const { clearCart } = useCartStore()
     const hasProcessed = useRef(false)
+
+    // First useEffect to handle mounting
+    useEffect(() => {
+        setIsMounted(true)
+    }, [])
 
     useEffect(() => {
         if (hasProcessed.current) {
             return
         }
 
-        let isMounted = true
+        let isComponentMounted = true
         const orderId = searchParams.get('orderId')
 
         const checkOrderData = () => {
-            if (!isMounted || hasProcessed.current) return false
+            if (!isComponentMounted || hasProcessed.current) return false
 
             let storedOrderData = localStorage.getItem('orderData')
 
@@ -77,17 +83,18 @@ const OrderConfirmationComponent = () => {
             }, 500)
 
             return () => {
-                isMounted = false
+                isComponentMounted = false
                 clearTimeout(timeoutId)
             }
         }
 
         return () => {
-            isMounted = false
+            isComponentMounted = false
         }
-    }, [])
+    }, [isMounted, searchParams, router, clearCart])
 
-    if (isLoading || !orderData) {
+    // Show loading state until component is mounted and data is loaded
+    if (!isMounted || isLoading || !orderData) {
         return (
             <div className="min-h-screen flex items-center justify-center">
                 <div className="flex flex-col items-center">
