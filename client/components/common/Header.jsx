@@ -79,7 +79,7 @@ const Header = () => {
                                 <input
                                     type="text"
                                     placeholder="Search.."
-                                    className="w-64 pl-4 pr-12 py-2 border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                                    className="w-64 pl-4 pr-12 py-2 border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#D4F2F4]0 focus:border-transparent"
                                 />
                                 <button className="absolute right-3 top-1/2 transform -translate-y-1/2">
                                     <Search className="h-5 w-5 text-gray-400" />
@@ -157,7 +157,7 @@ const Header = () => {
                             <input
                                 type="text"
                                 placeholder="Search.."
-                                className="w-full pl-4 pr-12 py-2 border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                                className="w-full pl-4 pr-12 py-2 border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#D4F2F4]0 focus:border-transparent"
                             />
                             <button className="absolute right-3 top-1/2 transform -translate-y-1/2">
                                 <Search className="h-5 w-5 text-gray-400" />
@@ -197,7 +197,7 @@ const Header = () => {
                         {navigationItems.map((item, index) => (
                             <button
                                 key={index}
-                                className=" w-full text-left px-4 py-3 text-gray-700 hover:text-teal-600 hover:bg-teal-50 rounded-md text-lg font-medium transition-colors duration-200 cursor-pointer flex items-center gap-2">
+                                className=" w-full text-left px-4 py-3 text-gray-700 hover:text-teal-600 hover:bg-[#D4F2F4] rounded-md text-lg font-medium transition-colors duration-200 cursor-pointer flex items-center gap-2">
                                 {item} <ChevronUp className="w-4 h-4 rotate-180 group-hover:rotate-0 transition-transform duration-200" />
                             </button>
                         ))}

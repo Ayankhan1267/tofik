@@ -47,7 +47,7 @@ const MySubscriptionPage = () => {
         <button
             onClick={onClick}
             className={`flex-1 py-3 px-4 text-sm font-medium rounded-lg transition-colors duration-200 ${
-                isActive ? 'bg-teal-100 text-teal-800 border border-teal-200' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+                isActive ? 'bg-[#D4F2F4] text-teal-800 border border-teal-200' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
             }`}>
             {children}
         </button>
@@ -56,7 +56,7 @@ const MySubscriptionPage = () => {
     return (
         <div>
             {/* Header */}
-            <div className="bg-teal-50 px-6 py-4 border-b border-gray-200">
+            <div className="bg-[#D4F2F4] px-6 py-4 border-b border-gray-200">
                 <h1 className="text-xl font-semibold text-gray-900">My Subscription</h1>
             </div>
 
@@ -65,7 +65,7 @@ const MySubscriptionPage = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Products Section - Left Side */}
                     <div className="lg:col-span-1">
-                        <div className="border border-teal-100 bg-teal-50 rounded-lg">
+                        <div className="border border-teal-100 bg-[#D4F2F4] rounded-lg">
                             <h2 className="text-lg font-medium text-gray-900 p-6">Products</h2>
                             <div className="space-y-0 bg-white rounded-b-lg">
                                 {subscriptionProducts.map((product, index) => (
@@ -103,7 +103,7 @@ const MySubscriptionPage = () => {
                                 <TabButton
                                     isActive={activeTab === 'upcoming'}
                                     onClick={() => setActiveTab('upcoming')}>
-                                    Upcoming orders
+                                    Upcoming Orders
                                 </TabButton>
                                 <TabButton
                                     isActive={activeTab === 'past'}

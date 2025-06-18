@@ -36,7 +36,7 @@ const SkinStylistPage = () => {
         <button
             onClick={onClick}
             className={`flex-1 py-3 px-4 text-sm font-medium rounded-lg transition-colors duration-200 ${
-                isActive ? 'bg-teal-100 text-teal-800 border border-teal-200' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+                isActive ? 'bg-[#D4F2F4] text-teal-800 border border-teal-200' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
             }`}>
             {children}
         </button>
@@ -45,7 +45,7 @@ const SkinStylistPage = () => {
     return (
         <div>
             {/* Header */}
-            <div className="bg-teal-50 px-6 py-4 border-b border-gray-200">
+            <div className="bg-[#D4F2F4] px-6 py-4 border-b border-gray-200">
                 <h1 className="text-xl font-semibold text-gray-900">Skin Stylist</h1>
             </div>
 

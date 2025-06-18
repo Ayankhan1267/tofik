@@ -10,7 +10,7 @@ const AboutUs = () => {
             id: 'description',
             title: 'Description',
             icon: FileText,
-            iconColor: 'text-teal-500',
+            iconColor: 'text-[#D4F2F4]0',
             content: (
                 <div className="space-y-3 text-gray-600">
                     <p>
@@ -24,7 +24,7 @@ const AboutUs = () => {
             id: 'reviews',
             title: 'Reviews',
             icon: Star,
-            iconColor: 'text-teal-500',
+            iconColor: 'text-[#D4F2F4]0',
             content: (
                 <div className="space-y-4">
                     <div className="bg-gray-50 p-4 rounded-lg">
@@ -43,7 +43,7 @@ const AboutUs = () => {
             id: 'ai-analysis',
             title: 'Ai Skin Analysis',
             icon: Brain,
-            iconColor: 'text-teal-500',
+            iconColor: 'text-[#D4F2F4]0',
             content: (
                 <div className="space-y-3 text-gray-600">
                     <p>
@@ -63,7 +63,7 @@ const AboutUs = () => {
             id: 'ingredients',
             title: 'Ingredient',
             icon: Leaf,
-            iconColor: 'text-teal-500',
+            iconColor: 'text-[#D4F2F4]0',
             content: (
                 <div className="space-y-3">
                     <div className="grid grid-cols-1 gap-3">

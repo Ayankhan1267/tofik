@@ -56,7 +56,7 @@ const SavedRoutinesPage = () => {
     return (
         <div>
             {/* Header */}
-            <div className="bg-teal-50 px-6 py-4 border-b border-gray-200">
+            <div className="bg-[#D4F2F4] px-6 py-4 border-b border-gray-200">
                 <h1 className="text-xl font-semibold text-gray-900">Saved Routine</h1>
             </div>
 
@@ -65,7 +65,7 @@ const SavedRoutinesPage = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     {/* Schedule */}
                     <div>
-                        <div className="border border-teal-100 bg-teal-50 rounded-lg">
+                        <div className="border border-teal-100 bg-[#D4F2F4] rounded-lg">
                             <h2 className="text-lg font-medium text-gray-900 p-6">Schedule</h2>
                             <div className="space-y-0 bg-white rounded-b-lg">
                                 {routines.map((routine, index) => {
@@ -94,7 +94,7 @@ const SavedRoutinesPage = () => {
 
                     {/* Recommended Products */}
                     <div>
-                        <div className="border border-teal-100 bg-teal-50 rounded-lg">
+                        <div className="border border-teal-100 bg-[#D4F2F4] rounded-lg">
                             <h2 className="text-lg font-medium text-gray-900 p-6">Recommended Products</h2>
                             <div className="space-y-0 bg-white rounded-b-lg">
                                 {routineSteps.map((step, index) => (

@@ -71,7 +71,7 @@ const UpdateReminderPage = () => {
             title: 'Stock Notifications',
             description: 'Alerts when out-of-stock products you want are back in inventory.',
             icon: Package,
-            iconColor: 'text-teal-500'
+            iconColor: 'text-[#D4F2F4]0'
         }
     ]
 
@@ -84,7 +84,7 @@ const UpdateReminderPage = () => {
     return (
         <div>
             {/* Header */}
-            <div className="bg-teal-50 px-6 py-4 border-b border-gray-200">
+            <div className="bg-[#D4F2F4] px-6 py-4 border-b border-gray-200">
                 <h1 className="text-xl font-semibold text-gray-900">Update Reminder</h1>
                 <p className="text-sm text-gray-600 mt-1">Manage your notification preferences</p>
             </div>
@@ -131,7 +131,7 @@ const UpdateReminderPage = () => {
                     </div>
 
                     {/* Additional Info */}
-                    <div className="mt-8 bg-teal-50 rounded-lg p-4 border border-teal-200">
+                    <div className="mt-8 bg-[#D4F2F4] rounded-lg p-4 border border-teal-200">
                         <div className="flex items-start space-x-3">
                             <Bell className="h-5 w-5 text-teal-600 mt-0.5" />
                             <div>

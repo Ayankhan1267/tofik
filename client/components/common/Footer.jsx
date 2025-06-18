@@ -39,7 +39,7 @@ const Footer = () => {
         <footer className="bg-[#003D40] text-white mt-80">
             <div className="relative">
                 <div className="absolute -top-50 left-1/2 transform -translate-x-1/2 w-full max-w-5xl mx-auto px-4">
-                    <div className="bg-teal-50 rounded-[10px] p-0 shadow-lg overflow-hidden">
+                    <div className="bg-[#D4F2F4] rounded-[10px] p-0 shadow-lg overflow-hidden">
                         <div className="flex flex-col lg:flex-row">
                             <div className="relative h-0 md:h-[250px] lg:h-auto lg:w-1/3 -ml-4">
                                 <Image
@@ -66,7 +66,7 @@ const Footer = () => {
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
                                             placeholder="Enter your email"
-                                            className="w-full pl-12 pr-32 py-2 rounded-full border-2 border-teal-200 focus:border-teal-500 focus:outline-none text-gray-700"
+                                            className="w-full pl-12 pr-32 py-2 rounded-full border-2 border-teal-200 focus:border-[#D4F2F4]0 focus:outline-none text-gray-700"
                                             required
                                         />
                                         <Button

@@ -32,7 +32,7 @@ const AccountDetailsPage = () => {
     return (
         <div>
             {/* Header */}
-            <div className="bg-teal-50 px-6 py-4 border-b border-gray-200">
+            <div className="bg-[#D4F2F4] px-6 py-4 border-b border-gray-200">
                 <h1 className="text-xl font-semibold text-gray-900">Account Details</h1>
             </div>
 
