@@ -1,13 +1,21 @@
 'use client'
 
 import { useState } from 'react'
-import { Search, ShoppingCart, User, Menu, X, ArrowDown, ChevronUp } from 'lucide-react'
+import { Search, ShoppingCart, User, Menu, X, ArrowDown, ChevronUp, Package, Settings, LogOut } from 'lucide-react'
 import useCartStore from '../../store/cartStore'
 import Image from 'next/image'
 import { Separator } from '@/components/ui/separator'
 import Link from 'next/link'
 import CartSidebar from '../cart/CartSidebar'
 import { usePathname, useRouter } from 'next/navigation'
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 
 const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -18,6 +26,23 @@ const Header = () => {
     const currentPath = usePathname()
 
     const navigationItems = ['Cleanser', 'Face Toner', 'Serum', 'Moisturiser', 'Sunscreen', 'Night cream', 'Body wash', 'Soap']
+
+    const handleProfileAction = (action) => {
+        switch (action) {
+            case 'orders':
+                router.push('/orders')
+                break
+            case 'profile':
+                router.push('/profile')
+                break
+            case 'logout':
+                // Handle logout logic here
+                console.log('Logout clicked')
+                break
+            default:
+                break
+        }
+    }
 
     return (
         <header className="bg-white shadow-sm relative">
@@ -54,7 +79,7 @@ const Header = () => {
                                 <input
                                     type="text"
                                     placeholder="Search.."
-                                    className="w-64 pl-4 pr-12 py-2 border border-gray-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                                    className="w-64 pl-4 pr-12 py-2 border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                                 />
                                 <button className="absolute right-3 top-1/2 transform -translate-y-1/2">
                                     <Search className="h-5 w-5 text-gray-400" />
@@ -81,9 +106,41 @@ const Header = () => {
                             )}
                         </button>
 
-                        <button className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200">
-                            <User className="h-6 w-6 text-gray-600" />
-                        </button>
+                        {/* Profile Dropdown */}
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <button className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200 focus:outline-none">
+                                    <User className="h-6 w-6 text-gray-600" />
+                                </button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent
+                                align="end"
+                                className="w-56">
+                                <DropdownMenuItem
+                                    onClick={() => handleProfileAction('profile')}
+                                    className="cursor-pointer">
+                                    <User className="mr-2 h-4 w-4" />
+                                    <span>Profile</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    onClick={() => handleProfileAction('orders')}
+                                    className="cursor-pointer">
+                                    <Package className="mr-2 h-4 w-4" />
+                                    <span>My Orders</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem className="cursor-pointer">
+                                    <Settings className="mr-2 h-4 w-4" />
+                                    <span>Settings</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                    onClick={() => handleProfileAction('logout')}
+                                    className="cursor-pointer text-red-600 focus:text-red-600">
+                                    <LogOut className="mr-2 h-4 w-4" />
+                                    <span>Logout</span>
+                                </DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
 
                         <button
                             className="md:hidden p-2"
@@ -100,7 +157,7 @@ const Header = () => {
                             <input
                                 type="text"
                                 placeholder="Search.."
-                                className="w-full pl-4 pr-12 py-2 border border-gray-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                                className="w-full pl-4 pr-12 py-2 border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                             />
                             <button className="absolute right-3 top-1/2 transform -translate-y-1/2">
                                 <Search className="h-5 w-5 text-gray-400" />
@@ -140,7 +197,7 @@ const Header = () => {
                         {navigationItems.map((item, index) => (
                             <button
                                 key={index}
-                                className=" w-full text-left px-4 py-3 text-gray-700 hover:text-teal-600 hover:bg-teal-50 rounded-lg text-lg font-medium transition-colors duration-200 cursor-pointer flex items-center gap-2">
+                                className=" w-full text-left px-4 py-3 text-gray-700 hover:text-teal-600 hover:bg-teal-50 rounded-md text-lg font-medium transition-colors duration-200 cursor-pointer flex items-center gap-2">
                                 {item} <ChevronUp className="w-4 h-4 rotate-180 group-hover:rotate-0 transition-transform duration-200" />
                             </button>
                         ))}

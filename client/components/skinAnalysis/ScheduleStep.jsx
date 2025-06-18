@@ -111,15 +111,6 @@ const ScheduleStep = ({ onNext, onBack, formData }) => {
                             ))}
                         </div>
                     </div>
-
-                    {/* Schedule Event Button */}
-                    <div className="mt-8">
-                        <Button
-                            onClick={handleNext}
-                            className="w-full bg-primary hover:bg-primary/90 text-white py-4 rounded-lg font-medium text-lg">
-                            Schedule Event
-                        </Button>
-                    </div>
                 </div>
 
                 {/* Navigation */}

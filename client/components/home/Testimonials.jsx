@@ -47,7 +47,7 @@ const Testimonials = () => {
                 </div>
             </div>
 
-            <div className="bg-[#D4F2F4] rounded-md p-8 pt-16 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
+            <div className="bg-teal-50 rounded-md p-8 pt-16 shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1">
                 <h3 className="font-semibold text-lg text-gray-900 text-center mb-2">{testimonial.name}</h3>
 
                 <div className="flex items-center justify-center gap-1 mb-4">
