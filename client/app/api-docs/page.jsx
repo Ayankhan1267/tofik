@@ -170,7 +170,6 @@ const ApiDocsPage = () => {
     }
 
     useEffect(() => {
-        // Set the current date on client-side only to avoid hydration mismatch
         setCurrentDate(new Date().toLocaleString())
 
         const checkAllServices = async () => {
@@ -278,14 +277,12 @@ const ApiDocsPage = () => {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-white via-[#95F6E3]/5 to-[#95F6E3]/10">
-            {/* Header */}
             <div className="relative">
                 <div className="max-w-7xl mx-auto px-6 py-16">
                     <motion.div
                         initial={{ opacity: 0, y: -20 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="text-center">
-                        {/* Logo Section */}
                         <div className="flex justify-center items-center mb-8">
                             <div className="flex items-center space-x-4">
                                 <div className="p-6 bg-[#95F6E3]/20 rounded-full backdrop-blur-sm border border-[#95F6E3]/30">
@@ -306,7 +303,6 @@ const ApiDocsPage = () => {
                         </h1>
                         <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">Real-time monitoring of our natural health platform services</p>
 
-                        {/* Overall Status */}
                         <motion.div
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
@@ -327,7 +323,6 @@ const ApiDocsPage = () => {
                 </div>
             </div>
 
-            {/* Summary Stats */}
             <div className="max-w-7xl mx-auto px-6 mb-12">
                 <motion.div
                     initial={{ opacity: 0, y: 40 }}
@@ -361,7 +356,6 @@ const ApiDocsPage = () => {
                 </motion.div>
             </div>
 
-            {/* Services Grid */}
             <div className="max-w-7xl mx-auto px-6 pb-20">
                 <div className="grid lg:grid-cols-2 gap-8">
                     {services.map((service, index) => {
@@ -375,7 +369,6 @@ const ApiDocsPage = () => {
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: index * 0.1 }}
                                 className="bg-white/80 backdrop-blur-sm rounded-3xl border border-[#95F6E3]/20 shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden">
-                                {/* Service Header */}
                                 <div className="p-8 border-b border-gray-100">
                                     <div className="flex items-start justify-between">
                                         <div className="flex items-center space-x-4">
@@ -397,7 +390,6 @@ const ApiDocsPage = () => {
                                     </div>
                                 </div>
 
-                                {/* Endpoints List */}
                                 <div className="p-8">
                                     <h4 className="text-lg font-semibold text-gray-900 mb-4">Available Endpoints:</h4>
                                     <div className="grid gap-3">
@@ -419,7 +411,6 @@ const ApiDocsPage = () => {
                     })}
                 </div>
 
-                {/* Footer Info */}
                 <motion.div
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
