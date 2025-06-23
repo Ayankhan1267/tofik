@@ -1,12 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Search, ShoppingCart, User, Menu, X, ArrowDown, ChevronUp, Package, Settings, LogOut } from 'lucide-react'
 import useCartStore from '../../store/cartStore'
 import Image from 'next/image'
 import { Separator } from '@/components/ui/separator'
 import Link from 'next/link'
 import CartSidebar from '../cart/CartSidebar'
+import { LoginModal } from '../auth'
 import { usePathname, useRouter } from 'next/navigation'
 import {
     DropdownMenu,
@@ -21,11 +22,26 @@ const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [isSearchOpen, setIsSearchOpen] = useState(false)
     const [isCartOpen, setIsCartOpen] = useState(false)
+    const [isLoginOpen, setIsLoginOpen] = useState(false)
+    const [user, setUser] = useState(null) // null means not logged in
     const totalItems = useCartStore((state) => state.totalItems)
     const router = useRouter()
     const currentPath = usePathname()
 
     const navigationItems = ['Cleanser', 'Face Toner', 'Serum', 'Moisturiser', 'Sunscreen', 'Night cream', 'Body wash', 'Soap']
+
+    // Load user data from localStorage on component mount
+    useEffect(() => {
+        const savedUser = localStorage.getItem('user')
+        if (savedUser) {
+            try {
+                setUser(JSON.parse(savedUser))
+            } catch (error) {
+                console.error('Error parsing saved user data:', error)
+                localStorage.removeItem('user')
+            }
+        }
+    }, [])
 
     const handleProfileAction = (action) => {
         switch (action) {
@@ -36,11 +52,30 @@ const Header = () => {
                 router.push('/profile')
                 break
             case 'logout':
-                // Handle logout logic here
-                console.log('Logout clicked')
+                setUser(null)
+                // Clear any stored user data
+                localStorage.removeItem('user')
+                console.log('User logged out')
                 break
             default:
                 break
+        }
+    }
+
+    const handleLogin = (userData) => {
+        setUser(userData)
+        // Store user data in localStorage for persistence
+        localStorage.setItem('user', JSON.stringify(userData))
+        console.log('User logged in:', userData)
+    }
+
+    const handleUserIconClick = () => {
+        if (user) {
+            // User is logged in, do nothing (dropdown will open)
+            return
+        } else {
+            // User is not logged in, open login modal
+            setIsLoginOpen(true)
         }
     }
 
@@ -107,40 +142,50 @@ const Header = () => {
                         </button>
 
                         {/* Profile Dropdown */}
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <button className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200 focus:outline-none">
-                                    <User className="h-6 w-6 text-gray-600" />
-                                </button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                                align="end"
-                                className="w-56">
-                                <DropdownMenuItem
-                                    onClick={() => handleProfileAction('profile')}
-                                    className="cursor-pointer">
-                                    <User className="mr-2 h-4 w-4" />
-                                    <span>Profile</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                    onClick={() => handleProfileAction('orders')}
-                                    className="cursor-pointer">
-                                    <Package className="mr-2 h-4 w-4" />
-                                    <span>My Orders</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem className="cursor-pointer">
-                                    <Settings className="mr-2 h-4 w-4" />
-                                    <span>Settings</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem
-                                    onClick={() => handleProfileAction('logout')}
-                                    className="cursor-pointer text-red-600 focus:text-red-600">
-                                    <LogOut className="mr-2 h-4 w-4" />
-                                    <span>Logout</span>
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                        {user ? (
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <button className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200 focus:outline-none">
+                                        <User className="h-6 w-6 text-gray-600" />
+                                    </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent
+                                    align="end"
+                                    className="w-56">
+                                    <DropdownMenuLabel>{user.phone ? `+91 ${user.phone}` : 'My Account'}</DropdownMenuLabel>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                        onClick={() => handleProfileAction('profile')}
+                                        className="cursor-pointer">
+                                        <User className="mr-2 h-4 w-4" />
+                                        <span>Profile</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        onClick={() => handleProfileAction('orders')}
+                                        className="cursor-pointer">
+                                        <Package className="mr-2 h-4 w-4" />
+                                        <span>My Orders</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem className="cursor-pointer">
+                                        <Settings className="mr-2 h-4 w-4" />
+                                        <span>Settings</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                        onClick={() => handleProfileAction('logout')}
+                                        className="cursor-pointer text-red-600 focus:text-red-600">
+                                        <LogOut className="mr-2 h-4 w-4" />
+                                        <span>Logout</span>
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        ) : (
+                            <button
+                                onClick={handleUserIconClick}
+                                className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200 focus:outline-none">
+                                <User className="h-6 w-6 text-gray-600" />
+                            </button>
+                        )}
 
                         <button
                             className="md:hidden p-2"
@@ -208,6 +253,12 @@ const Header = () => {
             <CartSidebar
                 isOpen={isCartOpen}
                 onClose={() => setIsCartOpen(false)}
+            />
+
+            <LoginModal
+                isOpen={isLoginOpen}
+                onClose={() => setIsLoginOpen(false)}
+                onLogin={handleLogin}
             />
         </header>
     )
