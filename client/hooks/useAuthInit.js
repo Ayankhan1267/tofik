@@ -1,6 +1,5 @@
 import { useEffect } from 'react'
 import useUserStore from '../store/userStore'
-import { tokenManager } from '../lib/api'
 
 export const useAuthInit = () => {
     const { initializeAuth, clearUser } = useUserStore()

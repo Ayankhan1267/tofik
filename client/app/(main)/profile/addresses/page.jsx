@@ -1,33 +1,196 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Plus, MapPin } from 'lucide-react'
+import { Plus, MapPin, Loader2, Edit2, Trash2 } from 'lucide-react'
+import useUserStore from '../../../../store/userStore'
+import { useGetProfile, useAddAddress, useUpdateAddress, useDeleteAddress } from '../../../../hooks/useAuth'
+import { toast } from 'sonner'
 
 const MyAddressesPage = () => {
+    const { user } = useUserStore()
+    const { data: profileData, isLoading: profileLoading, refetch } = useGetProfile()
+    const addAddressMutation = useAddAddress()
+    const updateAddressMutation = useUpdateAddress()
+    const deleteAddressMutation = useDeleteAddress()
+
     const [addresses, setAddresses] = useState([])
     const [showAddForm, setShowAddForm] = useState(false)
+    const [editingAddress, setEditingAddress] = useState(null)
     const [newAddress, setNewAddress] = useState({
         pincode: '',
         city: '',
         state: '',
-        streetAddress: ''
+        street: '',
+        type: 'home',
+        country: 'India',
+        isDefault: false
     })
 
+    // Initialize addresses when user data is available
+    useEffect(() => {
+        const userData = profileData?.data || user
+        if (userData?.addresses) {
+            setAddresses(userData.addresses)
+        }
+    }, [profileData, user])
+
     const handleInputChange = (e) => {
+        const { name, value, type, checked } = e.target
         setNewAddress({
             ...newAddress,
-            [e.target.name]: e.target.value
+            [name]: type === 'checkbox' ? checked : value
         })
     }
 
-    const handleAddAddress = () => {
-        if (newAddress.pincode && newAddress.city && newAddress.state && newAddress.streetAddress) {
-            setAddresses([...addresses, { ...newAddress, id: Date.now() }])
-            setNewAddress({ pincode: '', city: '', state: '', streetAddress: '' })
-            setShowAddForm(false)
+    const resetAddressForm = () => {
+        setNewAddress({
+            pincode: '',
+            city: '',
+            state: '',
+            street: '',
+            type: 'home',
+            country: 'India',
+            isDefault: false
+        })
+        setShowAddForm(false)
+        setEditingAddress(null)
+    }
+
+    const handleAddAddress = async () => {
+        // Validate required fields
+        if (!newAddress.pincode.trim()) {
+            toast.error('Pincode is required')
+            return
         }
+        if (!newAddress.city.trim()) {
+            toast.error('City is required')
+            return
+        }
+        if (!newAddress.state.trim()) {
+            toast.error('State is required')
+            return
+        }
+        if (!newAddress.street.trim()) {
+            toast.error('Street address is required')
+            return
+        }
+
+        // Validate pincode format (6 digits)
+        if (!/^\d{6}$/.test(newAddress.pincode)) {
+            toast.error('Pincode must be exactly 6 digits')
+            return
+        }
+
+        const addressData = {
+            type: newAddress.type,
+            street: newAddress.street.trim(),
+            city: newAddress.city.trim(),
+            state: newAddress.state.trim(),
+            pincode: newAddress.pincode.trim(),
+            country: newAddress.country,
+            isDefault: newAddress.isDefault
+        }
+
+        addAddressMutation.mutate(addressData, {
+            onSuccess: () => {
+                resetAddressForm()
+                refetch() // Refresh user data
+            }
+        })
+    }
+
+    const handleEditAddress = (address) => {
+        setNewAddress({
+            pincode: address.pincode,
+            city: address.city,
+            state: address.state,
+            street: address.street,
+            type: address.type,
+            country: address.country || 'India',
+            isDefault: address.isDefault
+        })
+        setEditingAddress(address._id)
+        setShowAddForm(true)
+    }
+
+    const handleUpdateAddress = async () => {
+        // Same validation as add address
+        if (!newAddress.pincode.trim()) {
+            toast.error('Pincode is required')
+            return
+        }
+        if (!newAddress.city.trim()) {
+            toast.error('City is required')
+            return
+        }
+        if (!newAddress.state.trim()) {
+            toast.error('State is required')
+            return
+        }
+        if (!newAddress.street.trim()) {
+            toast.error('Street address is required')
+            return
+        }
+
+        if (!/^\d{6}$/.test(newAddress.pincode)) {
+            toast.error('Pincode must be exactly 6 digits')
+            return
+        }
+
+        const addressData = {
+            type: newAddress.type,
+            street: newAddress.street.trim(),
+            city: newAddress.city.trim(),
+            state: newAddress.state.trim(),
+            pincode: newAddress.pincode.trim(),
+            country: newAddress.country,
+            isDefault: newAddress.isDefault
+        }
+
+        updateAddressMutation.mutate(
+            { addressId: editingAddress, addressData },
+            {
+                onSuccess: () => {
+                    resetAddressForm()
+                    refetch() // Refresh user data
+                }
+            }
+        )
+    }
+
+    const handleDeleteAddress = async (addressId) => {
+        if (addresses.length <= 1) {
+            toast.error('You must have at least one address')
+            return
+        }
+
+        if (window.confirm('Are you sure you want to delete this address?')) {
+            deleteAddressMutation.mutate(addressId, {
+                onSuccess: () => {
+                    refetch() // Refresh user data
+                }
+            })
+        }
+    }
+
+    if (profileLoading) {
+        return (
+            <div>
+                {/* Header */}
+                <div className="bg-[#D4F2F4] px-6 py-4 border-b border-gray-200">
+                    <h1 className="text-xl font-semibold text-gray-900">My Addresses</h1>
+                </div>
+                {/* Loading State */}
+                <div className="p-6 flex items-center justify-center min-h-[400px]">
+                    <div className="text-center">
+                        <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
+                        <p className="text-gray-600">Loading addresses...</p>
+                    </div>
+                </div>
+            </div>
+        )
     }
 
     return (
@@ -40,12 +203,24 @@ const MyAddressesPage = () => {
             {/* Content */}
             <div className="p-6">
                 <div className="max-w-4xl">
-                    {/* Add Address Form */}
+                    {/* Add/Edit Address Form */}
                     {showAddForm && (
                         <div className="bg-gray-50 rounded-lg p-6 mb-6 border border-gray-200">
-                            <h3 className="text-lg font-medium text-gray-900 mb-4">Add New Address</h3>
+                            <h3 className="text-lg font-medium text-gray-900 mb-4">{editingAddress ? 'Edit Address' : 'Add New Address'}</h3>
                             <div className="space-y-4">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">Address Type*</label>
+                                        <select
+                                            name="type"
+                                            value={newAddress.type}
+                                            onChange={handleInputChange}
+                                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                            <option value="home">Home</option>
+                                            <option value="work">Work</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                    </div>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-2">Pincode*</label>
                                         <Input
@@ -53,10 +228,13 @@ const MyAddressesPage = () => {
                                             name="pincode"
                                             value={newAddress.pincode}
                                             onChange={handleInputChange}
-                                            placeholder="Pincode"
+                                            placeholder="6-digit pincode"
+                                            maxLength={6}
                                             className="w-full"
                                         />
                                     </div>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-2">City*</label>
                                         <Input
@@ -68,46 +246,88 @@ const MyAddressesPage = () => {
                                             className="w-full"
                                         />
                                     </div>
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">Select a State</label>
-                                    <select
-                                        name="state"
-                                        value={newAddress.state}
-                                        onChange={handleInputChange}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
-                                        <option value="">Select a State</option>
-                                        <option value="Delhi">Delhi</option>
-                                        <option value="Maharashtra">Maharashtra</option>
-                                        <option value="Karnataka">Karnataka</option>
-                                        <option value="Tamil Nadu">Tamil Nadu</option>
-                                        <option value="Gujarat">Gujarat</option>
-                                        <option value="Rajasthan">Rajasthan</option>
-                                        {/* Add more states */}
-                                    </select>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">State*</label>
+                                        <select
+                                            name="state"
+                                            value={newAddress.state}
+                                            onChange={handleInputChange}
+                                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                            <option value="">Select a State</option>
+                                            <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                            <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                                            <option value="Assam">Assam</option>
+                                            <option value="Bihar">Bihar</option>
+                                            <option value="Chhattisgarh">Chhattisgarh</option>
+                                            <option value="Delhi">Delhi</option>
+                                            <option value="Goa">Goa</option>
+                                            <option value="Gujarat">Gujarat</option>
+                                            <option value="Haryana">Haryana</option>
+                                            <option value="Himachal Pradesh">Himachal Pradesh</option>
+                                            <option value="Karnataka">Karnataka</option>
+                                            <option value="Kerala">Kerala</option>
+                                            <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                            <option value="Maharashtra">Maharashtra</option>
+                                            <option value="Manipur">Manipur</option>
+                                            <option value="Meghalaya">Meghalaya</option>
+                                            <option value="Mizoram">Mizoram</option>
+                                            <option value="Nagaland">Nagaland</option>
+                                            <option value="Odisha">Odisha</option>
+                                            <option value="Punjab">Punjab</option>
+                                            <option value="Rajasthan">Rajasthan</option>
+                                            <option value="Sikkim">Sikkim</option>
+                                            <option value="Tamil Nadu">Tamil Nadu</option>
+                                            <option value="Telangana">Telangana</option>
+                                            <option value="Tripura">Tripura</option>
+                                            <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                            <option value="Uttarakhand">Uttarakhand</option>
+                                            <option value="West Bengal">West Bengal</option>
+                                        </select>
+                                    </div>
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-2">Street Address*</label>
                                     <Input
                                         type="text"
-                                        name="streetAddress"
-                                        value={newAddress.streetAddress}
+                                        name="street"
+                                        value={newAddress.street}
                                         onChange={handleInputChange}
-                                        placeholder="Street Address"
+                                        placeholder="Street Address, House/Building Number"
                                         className="w-full"
                                     />
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <input
+                                        type="checkbox"
+                                        name="isDefault"
+                                        checked={newAddress.isDefault}
+                                        onChange={handleInputChange}
+                                        className="w-4 h-4 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary focus:ring-2"
+                                    />
+                                    <label className="text-sm font-medium text-gray-700">Set as default address</label>
                                 </div>
                                 <div className="flex justify-center space-x-4 pt-4">
                                     <Button
                                         variant="outline"
-                                        onClick={() => setShowAddForm(false)}
-                                        className="px-6">
+                                        onClick={resetAddressForm}
+                                        className="px-6"
+                                        disabled={addAddressMutation.isPending || updateAddressMutation.isPending}>
                                         Cancel
                                     </Button>
                                     <Button
-                                        onClick={handleAddAddress}
-                                        className="bg-primary hover:bg-primary/90 text-white px-6">
-                                        Add Address
+                                        onClick={editingAddress ? handleUpdateAddress : handleAddAddress}
+                                        className="bg-primary hover:bg-primary/90 text-white px-6"
+                                        disabled={addAddressMutation.isPending || updateAddressMutation.isPending}>
+                                        {addAddressMutation.isPending || updateAddressMutation.isPending ? (
+                                            <>
+                                                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                                {editingAddress ? 'Updating...' : 'Adding...'}
+                                            </>
+                                        ) : editingAddress ? (
+                                            'Update Address'
+                                        ) : (
+                                            'Add Address'
+                                        )}
                                     </Button>
                                 </div>
                             </div>
@@ -119,29 +339,54 @@ const MyAddressesPage = () => {
                         <div className="space-y-4 mb-6">
                             {addresses.map((address) => (
                                 <div
-                                    key={address.id}
-                                    className="bg-white border border-gray-200 rounded-lg p-4">
+                                    key={address._id}
+                                    className={`bg-white border rounded-lg p-4 ${address.isDefault ? 'border-primary border-2' : 'border-gray-200'}`}>
                                     <div className="flex items-start justify-between">
                                         <div className="flex items-start space-x-3">
                                             <MapPin className="h-5 w-5 text-gray-400 mt-1" />
-                                            <div>
-                                                <p className="font-medium text-gray-900">{address.streetAddress}</p>
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-2 mb-1">
+                                                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 capitalize">
+                                                        {address.type}
+                                                    </span>
+                                                    {address.isDefault && (
+                                                        <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary text-white">
+                                                            Default
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <p className="font-medium text-gray-900 mb-1">{address.street}</p>
                                                 <p className="text-sm text-gray-600">
                                                     {address.city}, {address.state} - {address.pincode}
                                                 </p>
+                                                <p className="text-sm text-gray-500">{address.country}</p>
                                             </div>
                                         </div>
                                         <div className="flex space-x-2">
                                             <Button
                                                 variant="outline"
-                                                size="sm">
+                                                size="sm"
+                                                onClick={() => handleEditAddress(address)}
+                                                disabled={
+                                                    addAddressMutation.isPending || updateAddressMutation.isPending || deleteAddressMutation.isPending
+                                                }>
+                                                <Edit2 className="h-4 w-4 mr-1" />
                                                 Edit
                                             </Button>
                                             <Button
                                                 variant="outline"
                                                 size="sm"
-                                                className="text-red-600 hover:bg-red-50">
-                                                Delete
+                                                onClick={() => handleDeleteAddress(address._id)}
+                                                className="text-red-600 hover:bg-red-50"
+                                                disabled={addresses.length <= 1 || deleteAddressMutation.isPending}>
+                                                {deleteAddressMutation.isPending ? (
+                                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                                ) : (
+                                                    <>
+                                                        <Trash2 className="h-4 w-4 mr-1" />
+                                                        Delete
+                                                    </>
+                                                )}
                                             </Button>
                                         </div>
                                     </div>
@@ -155,7 +400,8 @@ const MyAddressesPage = () => {
                         <div className="text-center">
                             <Button
                                 onClick={() => setShowAddForm(true)}
-                                className="bg-primary hover:bg-primary/90 text-white px-6">
+                                className="bg-primary hover:bg-primary/90 text-white px-6"
+                                disabled={addAddressMutation.isPending || updateAddressMutation.isPending || deleteAddressMutation.isPending}>
                                 <Plus className="h-4 w-4 mr-2" />
                                 Add Address
                             </Button>

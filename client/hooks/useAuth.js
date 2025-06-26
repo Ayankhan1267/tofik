@@ -83,6 +83,7 @@ export const useUpdateProfile = () => {
 // Add address mutation
 export const useAddAddress = () => {
     const queryClient = useQueryClient()
+    const { updateUser } = useUserStore()
 
     return useMutation({
         mutationFn: authService.addAddress,
@@ -97,6 +98,7 @@ export const useAddAddress = () => {
 // Update address mutation
 export const useUpdateAddress = () => {
     const queryClient = useQueryClient()
+    const { updateUser } = useUserStore()
 
     return useMutation({
         mutationFn: ({ addressId, addressData }) => authService.updateAddress(addressId, addressData),
@@ -111,6 +113,7 @@ export const useUpdateAddress = () => {
 // Delete address mutation
 export const useDeleteAddress = () => {
     const queryClient = useQueryClient()
+    const { updateUser } = useUserStore()
 
     return useMutation({
         mutationFn: authService.deleteAddress,
