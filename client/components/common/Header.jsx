@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Search, ShoppingCart, User, Menu, X, ArrowDown, ChevronUp, Package, Settings, LogOut } from 'lucide-react'
 import useCartStore from '../../store/cartStore'
 import Image from 'next/image'
@@ -17,45 +17,33 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { useLogout } from '../../hooks/useAuth'
+import useUserStore from '../../store/userStore'
 
 const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [isSearchOpen, setIsSearchOpen] = useState(false)
     const [isCartOpen, setIsCartOpen] = useState(false)
     const [isLoginOpen, setIsLoginOpen] = useState(false)
-    const [user, setUser] = useState(null) // null means not logged in
     const totalItems = useCartStore((state) => state.totalItems)
     const router = useRouter()
     const currentPath = usePathname()
 
-    const navigationItems = ['Cleanser', 'Face Toner', 'Serum', 'Moisturiser', 'Sunscreen', 'Night cream', 'Body wash', 'Soap']
+    const { user, isAuthenticated, isLoading } = useUserStore()
+    const logoutMutation = useLogout()
 
-    // Load user data from localStorage on component mount
-    useEffect(() => {
-        const savedUser = localStorage.getItem('user')
-        if (savedUser) {
-            try {
-                setUser(JSON.parse(savedUser))
-            } catch (error) {
-                console.error('Error parsing saved user data:', error)
-                localStorage.removeItem('user')
-            }
-        }
-    }, [])
+    const navigationItems = ['Cleanser', 'Face Toner', 'Serum', 'Moisturiser', 'Sunscreen', 'Night cream', 'Body wash', 'Soap']
 
     const handleProfileAction = (action) => {
         switch (action) {
             case 'orders':
-                router.push('/orders')
+                router.push('/profile/orders')
                 break
             case 'profile':
                 router.push('/profile')
                 break
             case 'logout':
-                setUser(null)
-                // Clear any stored user data
-                localStorage.removeItem('user')
-                console.log('User logged out')
+                logoutMutation.mutate()
                 break
             default:
                 break
@@ -63,14 +51,12 @@ const Header = () => {
     }
 
     const handleLogin = (userData) => {
-        setUser(userData)
-        // Store user data in localStorage for persistence
-        localStorage.setItem('user', JSON.stringify(userData))
+        // Login is handled by the authentication hooks
         console.log('User logged in:', userData)
     }
 
     const handleUserIconClick = () => {
-        if (user) {
+        if (isAuthenticated) {
             // User is logged in, do nothing (dropdown will open)
             return
         } else {
@@ -142,7 +128,7 @@ const Header = () => {
                         </button>
 
                         {/* Profile Dropdown */}
-                        {user ? (
+                        {isAuthenticated ? (
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                     <button className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200 focus:outline-none">
@@ -152,7 +138,7 @@ const Header = () => {
                                 <DropdownMenuContent
                                     align="end"
                                     className="w-56">
-                                    <DropdownMenuLabel>{user.phone ? `+91 ${user.phone}` : 'My Account'}</DropdownMenuLabel>
+                                    <DropdownMenuLabel>{user?.phoneNumber || user?.firstName || 'My Account'}</DropdownMenuLabel>
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem
                                         onClick={() => handleProfileAction('profile')}
@@ -173,16 +159,18 @@ const Header = () => {
                                     <DropdownMenuSeparator />
                                     <DropdownMenuItem
                                         onClick={() => handleProfileAction('logout')}
-                                        className="cursor-pointer text-red-600 focus:text-red-600">
+                                        className="cursor-pointer text-red-600 focus:text-red-600"
+                                        disabled={logoutMutation.isPending}>
                                         <LogOut className="mr-2 h-4 w-4" />
-                                        <span>Logout</span>
+                                        <span>{logoutMutation.isPending ? 'Logging out...' : 'Logout'}</span>
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         ) : (
                             <button
                                 onClick={handleUserIconClick}
-                                className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200 focus:outline-none">
+                                className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200 focus:outline-none"
+                                disabled={isLoading}>
                                 <User className="h-6 w-6 text-gray-600" />
                             </button>
                         )}

@@ -7,13 +7,16 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp'
 import { ArrowLeft } from 'lucide-react'
+import { useLogin, useVerifyOtp } from '../../hooks/useAuth'
 
 const LoginModal = ({ isOpen, onClose, onLogin }) => {
     const [step, setStep] = useState('phone') // 'phone' or 'otp'
     const [phoneNumber, setPhoneNumber] = useState('')
     const [otp, setOtp] = useState('')
     const [notifyUpdates, setNotifyUpdates] = useState(false)
-    const [isLoading, setIsLoading] = useState(false)
+
+    const loginMutation = useLogin()
+    const verifyOtpMutation = useVerifyOtp()
 
     const handlePhoneSubmit = async (e) => {
         e.preventDefault()
@@ -21,11 +24,13 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
             return
         }
 
-        setIsLoading(true)
-        // Simulate API call for sending OTP
-        await new Promise((resolve) => setTimeout(resolve, 1000))
-        setIsLoading(false)
-        setStep('otp')
+        const formattedPhone = phoneNumber.startsWith('+91') ? phoneNumber : `+91${phoneNumber}`
+
+        loginMutation.mutate(formattedPhone, {
+            onSuccess: () => {
+                setStep('otp')
+            }
+        })
     }
 
     const handleOtpSubmit = async (e) => {
@@ -34,19 +39,24 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
             return
         }
 
-        setIsLoading(true)
-        // Simulate API call for OTP verification
-        await new Promise((resolve) => setTimeout(resolve, 1000))
-        setIsLoading(false)
+        const formattedPhone = phoneNumber.startsWith('+91') ? phoneNumber : `+91${phoneNumber}`
 
-        // Call onLogin callback to update header state
-        onLogin({
-            phone: phoneNumber,
-            notifyUpdates
-        })
+        verifyOtpMutation.mutate(
+            { phoneNumber: formattedPhone, otp },
+            {
+                onSuccess: (data) => {
+                    // Call onLogin callback to update header state
+                    onLogin({
+                        phone: phoneNumber,
+                        notifyUpdates,
+                        user: data.data
+                    })
 
-        // Reset form and close modal
-        handleClose()
+                    // Reset form and close modal
+                    handleClose()
+                }
+            }
+        )
     }
 
     const handleClose = () => {
@@ -165,10 +175,10 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
 
                                         <Button
                                             type="submit"
-                                            disabled={!phoneNumber || phoneNumber.length < 10 || isLoading}
+                                            disabled={!phoneNumber || phoneNumber.length < 10 || loginMutation.isPending}
                                             className="w-full h-10 sm:h-11 text-sm sm:text-base font-medium rounded-lg 
                                                       bg-primary hover:bg-primary/90 disabled:opacity-50">
-                                            {isLoading ? 'Sending OTP...' : 'Submit'}
+                                            {loginMutation.isPending ? 'Sending OTP...' : 'Submit'}
                                         </Button>
                                     </div>
 
@@ -228,10 +238,10 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
 
                                         <Button
                                             type="submit"
-                                            disabled={otp.length !== 6 || isLoading}
+                                            disabled={otp.length !== 6 || verifyOtpMutation.isPending}
                                             className="w-full h-10 sm:h-11 text-sm sm:text-base font-medium rounded-lg 
                                                       bg-primary hover:bg-primary/90 disabled:opacity-50">
-                                            {isLoading ? 'Verifying...' : 'Verify OTP'}
+                                            {verifyOtpMutation.isPending ? 'Verifying...' : 'Verify OTP'}
                                         </Button>
 
                                         <div className="text-center">

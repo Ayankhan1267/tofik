@@ -2,6 +2,7 @@ import { Montserrat } from 'next/font/google'
 import './globals.css'
 
 import { Toaster } from 'sonner'
+import QueryProvider from '../providers/QueryProvider'
 
 const montserrat = Montserrat({
     weight: ['400', '500', '600', '700'],
@@ -17,7 +18,7 @@ export default function RootLayout({ children }) {
     return (
         <html lang="en">
             <body className={`${montserrat.className} antialiased`}>
-                {children}
+                <QueryProvider>{children}</QueryProvider>
 
                 <Toaster
                     position="bottom-right"
