@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/v1'
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
 
 // Token management
 export const tokenManager = {
@@ -31,7 +31,7 @@ class ApiClient {
     }
 
     async request(endpoint, options = {}) {
-        const url = `${this.baseURL}${endpoint}`
+        const url = `${this.baseURL}/v1${endpoint}`
         const token = tokenManager.getToken()
 
         const config = {
