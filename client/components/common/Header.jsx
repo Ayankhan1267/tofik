@@ -7,6 +7,7 @@ import Image from 'next/image'
 import { Separator } from '@/components/ui/separator'
 import Link from 'next/link'
 import CartSidebar from '../cart/CartSidebar'
+import { LoginModal } from '../auth'
 import { usePathname, useRouter } from 'next/navigation'
 import {
     DropdownMenu,
@@ -16,31 +17,51 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { useLogout } from '../../hooks/useAuth'
+import useUserStore from '../../store/userStore'
 
 const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [isSearchOpen, setIsSearchOpen] = useState(false)
     const [isCartOpen, setIsCartOpen] = useState(false)
+    const [isLoginOpen, setIsLoginOpen] = useState(false)
     const totalItems = useCartStore((state) => state.totalItems)
     const router = useRouter()
     const currentPath = usePathname()
+
+    const { user, isAuthenticated, isLoading } = useUserStore()
+    const logoutMutation = useLogout()
 
     const navigationItems = ['Cleanser', 'Face Toner', 'Serum', 'Moisturiser', 'Sunscreen', 'Night cream', 'Body wash', 'Soap']
 
     const handleProfileAction = (action) => {
         switch (action) {
             case 'orders':
-                router.push('/orders')
+                router.push('/profile/orders')
                 break
             case 'profile':
                 router.push('/profile')
                 break
             case 'logout':
-                // Handle logout logic here
-                console.log('Logout clicked')
+                logoutMutation.mutate()
                 break
             default:
                 break
+        }
+    }
+
+    const handleLogin = (userData) => {
+        // Login is handled by the authentication hooks
+        console.log('User logged in:', userData)
+    }
+
+    const handleUserIconClick = () => {
+        if (isAuthenticated) {
+            // User is logged in, do nothing (dropdown will open)
+            return
+        } else {
+            // User is not logged in, open login modal
+            setIsLoginOpen(true)
         }
     }
 
@@ -107,40 +128,52 @@ const Header = () => {
                         </button>
 
                         {/* Profile Dropdown */}
-                        <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <button className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200 focus:outline-none">
-                                    <User className="h-6 w-6 text-gray-600" />
-                                </button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent
-                                align="end"
-                                className="w-56">
-                                <DropdownMenuItem
-                                    onClick={() => handleProfileAction('profile')}
-                                    className="cursor-pointer">
-                                    <User className="mr-2 h-4 w-4" />
-                                    <span>Profile</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                    onClick={() => handleProfileAction('orders')}
-                                    className="cursor-pointer">
-                                    <Package className="mr-2 h-4 w-4" />
-                                    <span>My Orders</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem className="cursor-pointer">
-                                    <Settings className="mr-2 h-4 w-4" />
-                                    <span>Settings</span>
-                                </DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem
-                                    onClick={() => handleProfileAction('logout')}
-                                    className="cursor-pointer text-red-600 focus:text-red-600">
-                                    <LogOut className="mr-2 h-4 w-4" />
-                                    <span>Logout</span>
-                                </DropdownMenuItem>
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                        {isAuthenticated ? (
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <button className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200 focus:outline-none">
+                                        <User className="h-6 w-6 text-gray-600" />
+                                    </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent
+                                    align="end"
+                                    className="w-56">
+                                    <DropdownMenuLabel>{user?.phoneNumber || user?.firstName || 'My Account'}</DropdownMenuLabel>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                        onClick={() => handleProfileAction('profile')}
+                                        className="cursor-pointer">
+                                        <User className="mr-2 h-4 w-4" />
+                                        <span>Profile</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                        onClick={() => handleProfileAction('orders')}
+                                        className="cursor-pointer">
+                                        <Package className="mr-2 h-4 w-4" />
+                                        <span>My Orders</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem className="cursor-pointer">
+                                        <Settings className="mr-2 h-4 w-4" />
+                                        <span>Settings</span>
+                                    </DropdownMenuItem>
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem
+                                        onClick={() => handleProfileAction('logout')}
+                                        className="cursor-pointer text-red-600 focus:text-red-600"
+                                        disabled={logoutMutation.isPending}>
+                                        <LogOut className="mr-2 h-4 w-4" />
+                                        <span>{logoutMutation.isPending ? 'Logging out...' : 'Logout'}</span>
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        ) : (
+                            <button
+                                onClick={handleUserIconClick}
+                                className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200 focus:outline-none"
+                                disabled={isLoading}>
+                                <User className="h-6 w-6 text-gray-600" />
+                            </button>
+                        )}
 
                         <button
                             className="md:hidden p-2"
@@ -208,6 +241,12 @@ const Header = () => {
             <CartSidebar
                 isOpen={isCartOpen}
                 onClose={() => setIsCartOpen(false)}
+            />
+
+            <LoginModal
+                isOpen={isLoginOpen}
+                onClose={() => setIsLoginOpen(false)}
+                onLogin={handleLogin}
             />
         </header>
     )

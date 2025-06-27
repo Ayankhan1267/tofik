@@ -4,9 +4,15 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Package, History, User, MapPin, UserCheck, Heart, Calendar, Stethoscope, Bell, LogOut, ChevronRight } from 'lucide-react'
+import { useLogout } from '@/hooks/useAuth'
 
 const ProfileLayout = ({ children }) => {
     const pathname = usePathname()
+    const logoutMutation = useLogout()
+
+    const handleLogout = () => {
+        logoutMutation.mutate()
+    }
 
     const navigationItems = [
         {
@@ -101,7 +107,9 @@ const ProfileLayout = ({ children }) => {
                                 })}
 
                                 {/* Logout */}
-                                <button className="w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-colors duration-200 mt-4">
+                                <button
+                                    onClick={handleLogout}
+                                    className="cursor-pointer w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-colors duration-200 mt-4">
                                     <div className="flex items-center space-x-3">
                                         <LogOut className="h-5 w-5" />
                                         <span>Logout</span>

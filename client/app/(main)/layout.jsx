@@ -1,15 +1,17 @@
-import Header from "@/components/common/Header";
-import Footer from "@/components/common/Footer";
+'use client'
 
+import Header from '@/components/common/Header'
+import Footer from '@/components/common/Footer'
+import { useAuthInit } from '../../hooks/useAuthInit'
 
 export default function RootLayout({ children }) {
-  return (
-    <div>
-   
-        <Header />
-        {children}
-        <Footer />
-   
-    </div>
-  );
+    useAuthInit()
+
+    return (
+        <div>
+            <Header />
+            {children}
+            <Footer />
+        </div>
+    )
 }
