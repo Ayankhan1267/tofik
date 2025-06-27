@@ -13,6 +13,7 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
     const [step, setStep] = useState('phone') // 'phone' or 'otp'
     const [phoneNumber, setPhoneNumber] = useState('')
     const [otp, setOtp] = useState('')
+    const [receivedOtp, setReceivedOtp] = useState('') // Store received OTP for development
     const [notifyUpdates, setNotifyUpdates] = useState(false)
 
     const loginMutation = useLogin()
@@ -27,8 +28,12 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
         const formattedPhone = phoneNumber.startsWith('+91') ? phoneNumber : `+91${phoneNumber}`
 
         loginMutation.mutate(formattedPhone, {
-            onSuccess: () => {
+            onSuccess: (data) => {
                 setStep('otp')
+                // Store received OTP for development display
+                if (data?.data?.otp) {
+                    setReceivedOtp(data.data.otp)
+                }
             }
         })
     }
@@ -63,6 +68,7 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
         setStep('phone')
         setPhoneNumber('')
         setOtp('')
+        setReceivedOtp('')
         setNotifyUpdates(false)
         onClose()
     }
@@ -70,6 +76,7 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
     const handleBack = () => {
         setStep('phone')
         setOtp('')
+        setReceivedOtp('')
     }
 
     return (
@@ -244,6 +251,16 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
                                             {verifyOtpMutation.isPending ? 'Verifying...' : 'Verify OTP'}
                                         </Button>
 
+                                        {/* Development OTP Display */}
+                                        {receivedOtp && (
+                                            <div className="text-center p-3 bg-gray-50 border border-gray-200 rounded-lg">
+                                                <p className="text-xs text-gray-500 mb-1">Development Only</p>
+                                                <p className="text-sm font-mono text-gray-700">
+                                                    Received OTP: <span className="font-bold text-primary">{receivedOtp}</span>
+                                                </p>
+                                            </div>
+                                        )}
+
                                         <div className="text-center">
                                             <button
                                                 type="button"
@@ -295,3 +312,4 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
 }
 
 export default LoginModal
+
