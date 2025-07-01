@@ -1,7 +1,7 @@
 export const validateRequest = (schema, target = 'body') => {
     return async (req, res, next) => {
         let dataToValidate;
-        
+
         switch (target) {
             case 'query':
                 dataToValidate = req.query;
@@ -14,9 +14,9 @@ export const validateRequest = (schema, target = 'body') => {
                 dataToValidate = req.body;
                 break;
         }
-        
+
         const result = schema.safeParse(dataToValidate);
-        
+
         if (!result.success) {
             const formattedErrors = Object.entries(result.error.format())
                 .filter(([key]) => key !== "_errors")
@@ -24,28 +24,28 @@ export const validateRequest = (schema, target = 'body') => {
                     field,
                     message: Array.isArray(error) ? error.join(", ") : error._errors?.join(", ") || "Invalid input"
                 }));
-                
-            res.status(400).json({
+
+            return res.status(400).json({
                 success: false,
                 message: "Validation Failed.",
                 errors: formattedErrors
             });
-            return;
         }
-        
+
+        // ✅ Use Object.assign to avoid reassigning req.query/body/params
         switch (target) {
             case 'query':
-                req.query = result.data;
+                Object.assign(req.query, result.data);
                 break;
             case 'params':
-                req.params = result.data;
+                Object.assign(req.params, result.data);
                 break;
             case 'body':
             default:
-                req.body = result.data;
+                Object.assign(req.body, result.data);
                 break;
         }
-        
+
         next();
     };
 };
