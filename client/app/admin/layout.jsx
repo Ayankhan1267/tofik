@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
     Sidebar,
     SidebarContent,
@@ -22,10 +22,9 @@ import {
 import { AdminBreadcrumb } from '@/components/admin/AdminBreadcrumb'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { ToasterProvider } from '@/providers/ToasterProvider'
 import AdminGuard from '@/components/admin/AdminGuard'
 import useUserStore from '@/store/userStore'
-import { useLogout } from '@/hooks/useAuth'
+import { useLogout, useIsAuthenticated } from '@/hooks/useAuth'
 import {
     LayoutDashboard,
     Package,
@@ -42,8 +41,9 @@ import {
     Edit
 } from 'lucide-react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { cn } from '@/lib/utils'
+import { toast } from 'sonner'
 
 const sidebarItems = [
     {
@@ -89,9 +89,41 @@ const sidebarItems = [
 ]
 
 export default function AdminLayout({ children }) {
+    const router = useRouter()
     const pathname = usePathname()
-    const { user } = useUserStore()
+    const { isAuthenticated, user, isLoading } = useIsAuthenticated()
+    const { isAdmin } = useUserStore()
     const logoutMutation = useLogout()
+
+    useEffect(() => {
+        // If not loading and not authenticated, redirect to home
+        if (!isLoading && !isAuthenticated) {
+            toast.error('Please login to access admin panel')
+            router.push('/')
+            return
+        }
+
+        // If authenticated but not admin, redirect to home
+        if (!isLoading && isAuthenticated && user && !isAdmin()) {
+            toast.error('Access denied. Admin privileges required.')
+            router.push('/')
+            return
+        }
+    }, [isAuthenticated, user, isLoading, router, isAdmin])
+
+    // Show loading while checking authentication
+    if (isLoading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-teal-600"></div>
+            </div>
+        )
+    }
+
+    // Don't render admin content if not authenticated or not admin
+    if (!isAuthenticated || !isAdmin()) {
+        return null
+    }
 
     const handleLogout = () => {
         logoutMutation.mutate()
@@ -238,7 +270,6 @@ export default function AdminLayout({ children }) {
                         <main className="flex-1 overflow-auto bg-gray-50/50 p-6">{children}</main>
                     </div>
                 </div>
-                <ToasterProvider />
             </SidebarProvider>
         </AdminGuard>
     )

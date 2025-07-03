@@ -101,3 +101,4 @@ export const handleApiError = (error) => {
     toast.error(message)
     console.error('API Error:', error)
 }
+

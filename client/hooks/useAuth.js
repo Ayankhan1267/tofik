@@ -26,7 +26,7 @@ export const useGetProfile = () => {
             }
         },
         onError: (error) => {
-            if (error.message.includes('Unauthorized') || error.message.includes('Invalid token')) {
+            if (error.message.includes('Unauthorized') || error.message.includes('Invalid token') || error.message.includes('Token expired')) {
                 clearUser()
             }
             setLoading(false)
@@ -148,7 +148,7 @@ export const useLogout = () => {
 
 // Custom hook to check if user is authenticated
 export const useIsAuthenticated = () => {
-    const { user, isAuthenticated, isLoading, initializeAuth } = useUserStore()
+    const { user, isAuthenticated, isLoading, initializeAuth, checkAuth } = useUserStore()
     const { data: profile, isLoading: profileLoading } = useGetProfile()
 
     // Initialize auth state on first load
@@ -158,9 +158,19 @@ export const useIsAuthenticated = () => {
         }
     }, [isAuthenticated, initializeAuth])
 
+    // Periodically check auth state
+    React.useEffect(() => {
+        const interval = setInterval(() => {
+            checkAuth()
+        }, 60000) // Check every minute
+
+        return () => clearInterval(interval)
+    }, [checkAuth])
+
     return {
-        isAuthenticated: isAuthenticated && !!tokenManager.getToken(),
+        isAuthenticated: checkAuth(),
         user: user || profile?.data,
         isLoading: isLoading || profileLoading
     }
 }
+
