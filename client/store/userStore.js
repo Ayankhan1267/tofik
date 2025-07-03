@@ -58,6 +58,24 @@ const useUserStore = create(
 
             handleLogout: () => {
                 get().clearUser()
+            },
+
+            // Check if user is admin
+            isAdmin: () => {
+                const { user } = get()
+                return user?.role === 'admin' || user?.isAdmin === true
+            },
+
+            // Check if user has specific permission
+            hasPermission: (permission) => {
+                const { user } = get()
+                return user?.permissions?.includes(permission) || get().isAdmin()
+            },
+
+            // Check if user is authenticated
+            checkAuth: () => {
+                const { isAuthenticated } = get()
+                return isAuthenticated && tokenManager.getToken()
             }
         }),
         {
@@ -71,3 +89,4 @@ const useUserStore = create(
 )
 
 export default useUserStore
+

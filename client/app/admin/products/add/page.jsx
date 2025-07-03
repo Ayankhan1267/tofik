@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -8,16 +9,24 @@ import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Upload, X, Plus, ArrowLeft, ImageIcon, Save, Eye } from 'lucide-react'
+import { Upload, X, Plus, ArrowLeft, ImageIcon, Save, Eye, Loader2 } from 'lucide-react'
 import Link from 'next/link'
 import { toast } from 'sonner'
+import { useCreateProduct } from '@/hooks/useAdminProducts'
+import { useUploadMultipleFiles } from '@/hooks/useUpload'
 
 export default function AddProductPage() {
+    const router = useRouter()
+    const createProductMutation = useCreateProduct()
+    const uploadFilesMutation = useUploadMultipleFiles()
+
     const [formData, setFormData] = useState({
         name: '',
         slug: '',
-        shortDescription: '',
-        longDescription: '',
+        description: {
+            short: '',
+            long: ''
+        },
         category: '',
         subcategory: '',
         skinType: [],
@@ -68,6 +77,7 @@ export default function AddProductPage() {
     })
 
     const [images, setImages] = useState([])
+    const [isSubmitting, setIsSubmitting] = useState(false)
 
     const handleInputChange = (field, value) => {
         setFormData((prev) => ({
@@ -109,14 +119,22 @@ export default function AddProductPage() {
 
     const handleImageUpload = (e) => {
         const files = Array.from(e.target.files)
-        const newImages = files.map((file) => ({
-            id: Date.now() + Math.random(),
-            file,
-            url: URL.createObjectURL(file),
-            alt: '',
-            isPrimary: images.length === 0,
-            order: images.length + 1
-        }))
+
+        if (files.length === 0) {
+            return
+        }
+
+        const newImages = files.map((file) => {
+            return {
+                id: Date.now() + Math.random(),
+                file,
+                url: URL.createObjectURL(file),
+                alt: '',
+                isPrimary: images.length === 0,
+                order: images.length + 1
+            }
+        })
+
         setImages((prev) => [...prev, ...newImages])
     }
 
@@ -149,12 +167,86 @@ export default function AddProductPage() {
         }
     }
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault()
-        // Here you would normally send the data to your API
-        console.log('Form Data:', formData)
-        console.log('Images:', images)
-        toast.success('Product saved successfully!')
+        setIsSubmitting(true)
+
+        try {
+            // Validate required fields
+            if (!formData.name || !formData.category || !formData.basePrice) {
+                toast.error('Please fill in all required fields')
+                setIsSubmitting(false)
+                return
+            }
+
+            // Upload images first if any
+            let uploadedImages = []
+            if (images.length > 0) {
+                toast.info('Uploading images...')
+                const imageFiles = images.map((img) => img.file)
+                const uploadResult = await uploadFilesMutation.mutateAsync({
+                    files: imageFiles,
+                    category: 'products'
+                })
+
+                // Map uploaded images to the expected format
+                uploadedImages = uploadResult.successful.map((upload, index) => ({
+                    url: upload.url,
+                    alt: images[upload.index]?.alt || formData.name,
+                    isPrimary: upload.index === 0,
+                    order: upload.index + 1
+                }))
+            }
+
+            // Calculate variant prices
+            const updatedVariants = formData.variants.map((variant) => ({
+                ...variant,
+                price: {
+                    ...variant.price,
+                    original: parseInt(variant.price.original) || parseInt(formData.basePrice),
+                    discounted: variant.price.discounted
+                        ? parseInt(variant.price.discounted)
+                        : parseInt(formData.basePrice) - (parseInt(formData.basePrice) * parseInt(formData.discountPercentage)) / 100
+                },
+                stock: parseInt(variant.stock) || 0,
+                weight: parseInt(variant.weight) || 0
+            }))
+
+            // Prepare the product data according to the API schema
+            const productData = {
+                ...formData,
+                basePrice: parseInt(formData.basePrice),
+                discountPercentage: parseInt(formData.discountPercentage),
+                variants: updatedVariants,
+                images: uploadedImages,
+                keyIngredients: formData.ingredients.filter((ing) => ing.featured && ing.name).map((ing) => ing.name),
+                shipping: {
+                    ...formData.shipping,
+                    freeShippingThreshold: parseInt(formData.shipping.freeShippingThreshold),
+                    weight: parseInt(formData.shipping.weight) || 0,
+                    dimensions: {
+                        length: parseInt(formData.shipping.dimensions.length) || 0,
+                        width: parseInt(formData.shipping.dimensions.width) || 0,
+                        height: parseInt(formData.shipping.dimensions.height) || 0
+                    }
+                },
+                inventory: {
+                    ...formData.inventory,
+                    lowStockThreshold: parseInt(formData.inventory.lowStockThreshold)
+                }
+            }
+
+            // Create the product
+            await createProductMutation.mutateAsync(productData)
+
+            // Redirect to products list on success
+            toast.success('Product created successfully!')
+            router.push('/admin/products')
+        } catch (error) {
+            toast.error('Failed to create product. Please try again.')
+        } finally {
+            setIsSubmitting(false)
+        }
     }
 
     const skinTypes = ['oily', 'dry', 'combination', 'sensitive', 'normal', 'mature']
@@ -216,8 +308,8 @@ export default function AddProductPage() {
                         <div>
                             <label className="text-sm font-medium text-gray-700 mb-2 block">Short Description *</label>
                             <Input
-                                value={formData.shortDescription}
-                                onChange={(e) => handleInputChange('shortDescription', e.target.value)}
+                                value={formData.description.short}
+                                onChange={(e) => handleNestedInputChange('description', 'short', e.target.value)}
                                 placeholder="Brief product description"
                                 required
                             />
@@ -227,8 +319,8 @@ export default function AddProductPage() {
                             <label className="text-sm font-medium text-gray-700 mb-2 block">Long Description</label>
                             <textarea
                                 className="w-full p-3 border border-gray-300 rounded-md min-h-[100px]"
-                                value={formData.longDescription}
-                                onChange={(e) => handleInputChange('longDescription', e.target.value)}
+                                value={formData.description.long}
+                                onChange={(e) => handleNestedInputChange('description', 'long', e.target.value)}
                                 placeholder="Detailed product description"
                             />
                         </div>
@@ -739,6 +831,7 @@ export default function AddProductPage() {
                     <Button
                         type="button"
                         variant="outline"
+                        disabled={isSubmitting}
                         asChild>
                         <Link href="/admin/products">Cancel</Link>
                     </Button>
@@ -746,15 +839,20 @@ export default function AddProductPage() {
                         <Button
                             type="button"
                             variant="outline"
-                            onClick={() => handleInputChange('status', 'draft')}>
-                            <Save className="w-4 h-4 mr-2" />
+                            disabled={isSubmitting}
+                            onClick={() => {
+                                handleInputChange('status', 'draft')
+                                handleSubmit(new Event('submit'))
+                            }}>
+                            {isSubmitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
                             Save as Draft
                         </Button>
                         <Button
                             type="submit"
+                            disabled={isSubmitting}
                             className="bg-teal-600 hover:bg-teal-700"
                             onClick={() => handleInputChange('status', 'active')}>
-                            <Eye className="w-4 h-4 mr-2" />
+                            {isSubmitting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Eye className="w-4 h-4 mr-2" />}
                             Publish Product
                         </Button>
                     </div>
@@ -763,3 +861,4 @@ export default function AddProductPage() {
         </div>
     )
 }
+

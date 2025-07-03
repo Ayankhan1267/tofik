@@ -36,14 +36,15 @@ class ApiClient {
 
         const config = {
             headers: {
-                'Content-Type': 'application/json',
                 ...(token && { Authorization: `Bearer ${token}` }),
                 ...options.headers
             },
             ...options
         }
 
-        if (config.body && typeof config.body === 'object') {
+        // Only set Content-Type and stringify for non-FormData requests
+        if (config.body && typeof config.body === 'object' && !(config.body instanceof FormData)) {
+            config.headers['Content-Type'] = 'application/json'
             config.body = JSON.stringify(config.body)
         }
 

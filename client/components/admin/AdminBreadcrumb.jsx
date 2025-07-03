@@ -94,8 +94,8 @@ export function AdminBreadcrumb() {
         <Breadcrumb>
             <BreadcrumbList>
                 {breadcrumbs.map((crumb, index) => (
-                    <>
-                        <BreadcrumbItem key={crumb.href || crumb.label}>
+                    <div key={crumb.href || crumb.label}>
+                        <BreadcrumbItem>
                             {crumb.isLast ? (
                                 <BreadcrumbPage className="flex items-center gap-2">
                                     {crumb.icon && <crumb.icon className="w-4 h-4" />}
@@ -111,7 +111,7 @@ export function AdminBreadcrumb() {
                             )}
                         </BreadcrumbItem>
                         {!crumb.isLast && <BreadcrumbSeparator key={`separator-${index}`} />}
-                    </>
+                    </div>
                 ))}
             </BreadcrumbList>
         </Breadcrumb>
