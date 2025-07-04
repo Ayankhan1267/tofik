@@ -41,9 +41,7 @@ export function AdminBreadcrumb() {
             currentPath += `/${pathSegments[i]}`
             const isLast = i === pathSegments.length - 1
 
-            // Check if this is an ID segment (typically the last segment if it's not in our map)
             if (!breadcrumbMap[currentPath] && isLast && breadcrumbMap[currentPath.substring(0, currentPath.lastIndexOf('/'))]) {
-                // This looks like an ID, skip it for breadcrumb display
                 continue
             }
 
@@ -94,8 +92,10 @@ export function AdminBreadcrumb() {
         <Breadcrumb>
             <BreadcrumbList>
                 {breadcrumbs.map((crumb, index) => (
-                    <>
-                        <BreadcrumbItem key={crumb.href || crumb.label}>
+                    <div
+                        className="flex items-center gap-2"
+                        key={crumb.href || crumb.label}>
+                        <BreadcrumbItem>
                             {crumb.isLast ? (
                                 <BreadcrumbPage className="flex items-center gap-2">
                                     {crumb.icon && <crumb.icon className="w-4 h-4" />}
@@ -111,7 +111,7 @@ export function AdminBreadcrumb() {
                             )}
                         </BreadcrumbItem>
                         {!crumb.isLast && <BreadcrumbSeparator key={`separator-${index}`} />}
-                    </>
+                    </div>
                 ))}
             </BreadcrumbList>
         </Breadcrumb>

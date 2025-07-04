@@ -58,6 +58,41 @@ const useUserStore = create(
 
             handleLogout: () => {
                 get().clearUser()
+            },
+
+            // Check if user is admin
+            isAdmin: () => {
+                const { user } = get()
+                return user?.role === 'admin' || user?.isAdmin === true
+            },
+
+            // Check if user has specific permission
+            hasPermission: (permission) => {
+                const { user } = get()
+                return user?.permissions?.includes(permission) || get().isAdmin()
+            },
+
+            // Check if user is authenticated
+            checkAuth: () => {
+                const { isAuthenticated } = get()
+                const token = tokenManager.getToken()
+
+                // If we think we're authenticated but token is expired, clear state
+                if (isAuthenticated && !token) {
+                    get().clearUser()
+                    return false
+                }
+
+                return isAuthenticated && token
+            },
+
+            // Handle token expiration
+            handleTokenExpiration: () => {
+                get().clearUser()
+                // Redirect to login if we're on an admin page
+                if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
+                    window.location.href = '/'
+                }
             }
         }),
         {
@@ -70,4 +105,12 @@ const useUserStore = create(
     )
 )
 
+// Listen for token expiration events
+if (typeof window !== 'undefined') {
+    window.addEventListener('token-expired', () => {
+        useUserStore.getState().handleTokenExpiration()
+    })
+}
+
 export default useUserStore
+

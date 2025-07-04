@@ -44,3 +44,4 @@ export default async (request, _res, next) => {
         httpError(next, err, request, 500)
     }
 }
+
