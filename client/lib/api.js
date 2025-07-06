@@ -50,20 +50,30 @@ class ApiClient {
 
         try {
             const response = await fetch(url, config)
-            const data = await response.json()
+            // Gracefully handle non-JSON responses or empty body
+            const data = await response.text().then((text) => (text ? JSON.parse(text) : {}))
 
             if (!response.ok) {
+                // Special handling for unauthorized requests
+                if (response.status === 401) {
+                    tokenManager.removeToken()
+                    if (typeof window !== 'undefined') {
+                        window.dispatchEvent(new Event('token-expired'))
+                    }
+                }
                 throw new Error(data.message || `HTTP error! status: ${response.status}`)
             }
 
             return data
         } catch (error) {
             // Handle network errors
-            if (!navigator.onLine) {
-                throw new Error('No internet connection')
+            if (typeof window !== 'undefined' && !window.navigator.onLine) {
+                toast.error('No internet connection. Please check your network.')
+                // Don't re-throw network errors if a toast is already shown
+                return Promise.reject(new Error('No internet connection'))
             }
 
-            // Re-throw the error for handling in the calling function
+            // Re-throw the error for handling in react-query, etc.
             throw error
         }
     }

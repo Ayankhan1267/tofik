@@ -26,10 +26,12 @@ export const useGetProfile = () => {
             }
         },
         onError: (error) => {
-            if (error.message.includes('Unauthorized') || error.message.includes('Invalid token') || error.message.includes('Token expired')) {
-                clearUser()
-            }
+            // If getProfile fails, it likely means the token is invalid or the server is unreachable.
+            // The ApiClient interceptor handles token removal. Here, we ensure the local state is cleared.
+            clearUser()
             setLoading(false)
+            // The global error handler (handleApiError) will show a toast message.
+            console.error('Get profile failed:', error)
         }
     })
 }
