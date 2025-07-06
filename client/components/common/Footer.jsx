@@ -36,9 +36,9 @@ const Footer = () => {
     ]
 
     return (
-        <footer className="bg-[#003D40] text-white mt-80 pb-16 md:pb-0">
+        <footer className="bg-[#003D40] text-white mt-20 md:mt-80 pb-16 md:pb-0">
             <div className="relative">
-                <div className="absolute -top-50 left-1/2 transform -translate-x-1/2 w-full max-w-5xl mx-auto px-4">
+                <div className="absolute -top-50 left-1/2 transform -translate-x-1/2 w-full max-w-5xl mx-auto px-4 hidden md:block">
                     <div className="bg-[#D4F2F4] rounded-[10px] p-0 shadow-lg overflow-hidden">
                         <div className="flex flex-col lg:flex-row">
                             <div className="relative h-0 md:h-[250px] lg:h-auto lg:w-1/3 -ml-4">
@@ -82,7 +82,7 @@ const Footer = () => {
                 </div>
             </div>
 
-            <div className="pt-32 pb-12">
+            <div className="md:pt-32 pb-12">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
                         <div className="lg:col-span-1">

@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { Badge } from '../ui/badge'
 import Link from 'next/link'
+import Image from 'next/image'
 
 export const ProductCard = ({ product }) => {
     const addToCart = useCartStore((state) => state.addToCart)
@@ -44,19 +45,21 @@ export const ProductCard = ({ product }) => {
     }
 
     return (
-        <div className="cursor-pointer group bg-white rounded-md shadow-sm hover:shadow-2xl transition-all duration-300 overflow-hidden border border-gray-100 hover:border-teal-200 hover:-translate-y-1">
+        <div className="cursor-pointer group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100/80 hover:border-primary/30 hover:-translate-y-1 mb-4">
             <div className="relative">
-                <div className="aspect-square bg-gradient-to-br from-gray-50 to-gray-100 p-6">
-                    <div className="w-full h-full bg-gray-200 rounded-xl flex items-center justify-center">
-                        <span className="text-gray-400 text-sm">Product Image</span>
-                    </div>
-                </div>
+                <Link
+                    href={`/products/${product.id}`}
+                    className="block aspect-square w-full overflow-hidden bg-gray-50">
+                    <Image
+                        src={product.image || '/images/product1.png'}
+                        alt={product.name}
+                        fill
+                        sizes="(max-width: 640px) 80vw, (max-width: 1024px) 40vw, 25vw"
+                        className="object-contain transition-transform duration-300 group-hover:scale-105"
+                    />
+                </Link>
 
-                {product.bestseller ? (
-                    <Badge className="absolute top-3 left-3  ">BESTSELLER</Badge>
-                ) : product.new ? (
-                    <Badge className="absolute top-3 left-3  ">NEW</Badge>
-                ) : null}
+                {product.bestseller && <Badge className="absolute top-3 left-3 bg-red-500 text-white hover:bg-red-600">BESTSELLER</Badge>}
 
                 <button
                     onClick={() => toggleFavorite(product.id)}
@@ -69,7 +72,9 @@ export const ProductCard = ({ product }) => {
                     />
                 </button>
 
-                <button className="absolute inset-0 bg-black/0 hover:bg-black/5 transition-all duration-300 opacity-0 group-hover:opacity-100 flex items-center justify-center">
+                <Link
+                    href={`/products/${product.id}`}
+                    className="absolute inset-0 bg-black/0 hover:bg-black/5 transition-all duration-300 opacity-0 group-hover:opacity-100 flex items-center justify-center">
                     <div className="bg-white/90 backdrop-blur-sm rounded-full p-3 shadow-lg transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
                         <svg
                             className="w-5 h-5 text-gray-600"
@@ -84,56 +89,54 @@ export const ProductCard = ({ product }) => {
                             />
                         </svg>
                     </div>
-                </button>
+                </Link>
             </div>
 
-            <div className="p-3">
+            <div className="p-4">
                 <div className="space-y-4">
                     <Link
                         href={`/products/${product.id}`}
-                        className="font-semibold text-gray-900 text-lg leading-tight group-hover:text-primary transition-colors duration-200 line-clamp-2">
+                        className="font-semibold text-gray-900 text-base leading-tight group-hover:text-primary transition-colors duration-200 line-clamp-2 h-10">
                         {product.name}
                     </Link>
 
                     <div>
-                        <p className="text-gray-600 text-sm font-medium mb-2">Skin Type : {product.category}</p>
+                        <p className="text-gray-500 text-xs font-medium mb-2">{product.category}</p>
 
-                        <div className="flex items-center gap-2 mb-4">
+                        <div className="flex items-center gap-2 mb-3">
                             <div className="flex items-center">
                                 <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                                 <span className="text-sm font-medium text-gray-700 ml-1">{product.rating}</span>
                             </div>
-                            <span className="text-sm text-gray-500">({product.reviewCount})</span>
+                            <span className="text-xs text-gray-500">({product.reviewCount} reviews)</span>
                         </div>
                     </div>
 
-                    <div className="space-y-2">
-                        <div className="flex gap-2">
-                            {product.sizes.map((size) => (
-                                <Button
-                                    key={size}
-                                    onClick={() => setSelectedSize(size)}
-                                    variant="outline"
-                                    size="sm"
-                                    className={cn(
-                                        'h-8 px-3 text-xs border-2 transition-all duration-200 z-100',
-                                        selectedSize === size
-                                            ? 'bg-primary text-white border-primary shadow-md'
-                                            : 'bg-white text-gray-700 border-gray-200 hover:border-primary'
-                                    )}>
-                                    {size}
-                                </Button>
-                            ))}
-                        </div>
+                    <div className="flex gap-2">
+                        {product.sizes.map((size) => (
+                            <Button
+                                key={size}
+                                onClick={() => setSelectedSize(size)}
+                                variant="outline"
+                                size="sm"
+                                className={cn(
+                                    'h-8 px-3 text-xs border transition-all duration-200 z-10',
+                                    selectedSize === size
+                                        ? 'bg-primary text-white border-primary shadow-sm'
+                                        : 'bg-white text-gray-600 border-gray-200 hover:border-primary/50 hover:bg-gray-50'
+                                )}>
+                                {size}
+                            </Button>
+                        ))}
                     </div>
 
-                    <div className="flex items-center gap-2 mb-4">
-                        <span className="text-xl font-bold text-gray-900">₹ {product.price}</span>
-                        {product.originalPrice && (
-                            <>
-                                <span className="text-sm text-gray-500 line-through">₹ {product.originalPrice}</span>
-                                <span className="text-xs bg-teal-100 text-teal-700 px-2 py-1 rounded-full font-medium">{product.discount}</span>
-                            </>
+                    <div className="flex items-baseline justify-between">
+                        <div className="flex items-baseline gap-2">
+                            <span className="text-xl font-bold text-gray-900">₹{product.price}</span>
+                            {product.originalPrice && <span className="text-sm text-gray-400 line-through">₹{product.originalPrice}</span>}
+                        </div>
+                        {product.discount && (
+                            <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-medium">{product.discount}</span>
                         )}
                     </div>
 
