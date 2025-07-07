@@ -10,7 +10,6 @@ export class RazorpayService {
       key_secret: this.keySecret
     });
   }
-
   async createOrder(params) {
     try {
       const options = {
@@ -21,6 +20,9 @@ export class RazorpayService {
       };
       
       const order = await this.razorpay.orders.create(options);
+
+      console.log(order);
+      
       return {
         success: true,
         order,

@@ -15,7 +15,8 @@ const allowedOrigins = [
     config.security.corsOrigin,
     'http://localhost:3000',
     'https://rabtnaturals.com',
-    'https://qa.rabtnaturals.com:8443'
+    'https://qa.rabtnaturals.com:8443',
+    'http://127.0.0.1:5500'
 ]
 
 app.use(

@@ -3,11 +3,11 @@
 
 @adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NDkxNDkxMzIsImV4cCI6MTc0OTIzNTUzMn0.EMXxd_KJGJCtP6oj54yonb7VtLNeWI6xz2vS79B82gM
 @userToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWYiLCJpYXQiOjE3NDkxNDkxMzIsImV4cCI6MTc0OTIzNTUzMn0.EMXxd_KJGJCtP6oj54yonb7VtLNeWI6xz2vS79B82gM
-@orderId = 507f1f77bcf86cd799439015
+@orderId = 686bae19bce6d772f86608a7
 @subscriptionId = 507f1f77bcf86cd799439016
-@productId = 507f1f77bcf86cd799439011
-@variantId = 507f1f77bcf86cd799439012
-@addressId = 507f1f77bcf86cd799439017
+@productId = 6866a2bb2b229cad66d80419
+@variantId = 6866a2bb2b229cad66d8041b
+@addressId = 686ba61ebd55a1f437ff22af
 @couponCode = WELCOME10
 
 ### USER ORDER ENDPOINTS ###
@@ -24,11 +24,6 @@ Authorization: Bearer {{userToken}}
             "productId": "{{productId}}",
             "variantId": "{{variantId}}",
             "quantity": 2
-        },
-        {
-            "productId": "507f1f77bcf86cd799439013",
-            "variantId": "507f1f77bcf86cd799439014",
-            "quantity": 1
         }
     ],
     "type": "one_time",
@@ -44,7 +39,7 @@ Authorization: Bearer {{userToken}}
         "deliveryInstructions": "Ring doorbell twice",
         "landmark": "Near blue gate"
     },
-    "couponCode": "{{couponCode}}",
+    
     "paymentMethod": "razorpay",
     "notes": {
         "customer": "Please handle with care"

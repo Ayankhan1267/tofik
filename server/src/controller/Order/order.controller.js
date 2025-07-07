@@ -6,7 +6,7 @@ import productModel from '../../models/product.model.js'
 import couponModel from '../../models/coupon.model.js'
 import userModel from '../../models/user.model.js'
 import { EOrderStatus, EPaymentStatus, EPaymentMethod } from '../../constant/application.js'
-import { RazorpayService } from '../../service/razorpay.js';
+import { razorpayService } from '../../config/initRazorpay.js';
 
 export default {
     self: (req, res, next) => {
@@ -170,8 +170,8 @@ export default {
             await order.save()
 
             if (paymentMethod === EPaymentMethod.RAZORPAY || !paymentMethod) {
-                const orderResult = await RazorpayService.createOrder({
-                    amount: total * 100,
+                const orderResult = await razorpayService.createOrder({
+                    amount: total,
                     currency: 'INR',
                     receipt: `receipt_${new Date().getTime()}`,
                     notes: {
@@ -181,7 +181,15 @@ export default {
                     }
                 })
 
-                order.payment.razorpay.orderId = orderResult.id
+                console.log(orderResult);
+                
+
+                if (!orderResult.success) {
+                    console.error('Razorpay order creation failed:', orderResult.error)
+                    return httpError(next, new Error(`Razorpay order creation failed: ${orderResult.error}`), req, 500)
+                }
+
+                order.payment.razorpay.orderId = orderResult.order.id
                 await order.save()
 
                 httpResponse(req, res, 201, responseMessage.CREATED, {
@@ -211,13 +219,13 @@ export default {
                 return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Order')), req, 404)
             }
 
-            const isValidSignature = razorpayService.verifySignature(
-                order.payment.razorpay.orderId,
-                razorpayPaymentId,
-                razorpaySignature
-            )
+            const verificationResult = razorpayService.verifyPaymentSignature({
+                razorpayOrderId: order.payment.razorpay.orderId,
+                razorpayPaymentId: razorpayPaymentId,
+                razorpaySignature: razorpaySignature
+            })
 
-            if (!isValidSignature) {
+            if (!verificationResult.success || !verificationResult.valid) {
                 return httpError(next, new Error(responseMessage.AUTH.INVALID_TOKEN), req, 400)
             }
 
