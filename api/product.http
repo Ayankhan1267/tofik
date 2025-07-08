@@ -1,8 +1,8 @@
 @baseUrl = http://localhost:5000/v1
 @contentType = application/json
 
-@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODVhNjZlZmU0ZmIzMTI1OGUwNjk3ZTAiLCJpYXQiOjE3NTE1NjE0NTQsImV4cCI6MTc1MTY0Nzg1NH0.aXQCoGKgeIBpV0GFQwK4klaJj95iZY9tn-zGC0jDW9o
-@productId = 507f1f77bcf86cd799439011
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODVhNjZlZmU0ZmIzMTI1OGUwNjk3ZTAiLCJpYXQiOjE3NTE5NjEzNjUsImV4cCI6MTc1MjA0Nzc2NX0.iQQsmgQ-XQ03nsWHfGAstHLPUahTN4bnhJ6_ndDLtJo
+@productId = 686cd1dad0c1ac64290cb407
 @variantId = 507f1f77bcf86cd799439012
 @productSlug = pure-radiance-oil
 
@@ -27,7 +27,7 @@ Content-Type: {{contentType}}
 
 ###
 # 4. Get Products by Category
-GET {{baseUrl}}/products/category/face-oil?page=1&limit=10
+GET {{baseUrl}}/products/category/sunscreen?page=1&limit=10
 Content-Type: {{contentType}}
 
 ###

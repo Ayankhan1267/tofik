@@ -1,95 +1,66 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'
 import { ProductCard } from '../common/ProductCard'
 import { Heading } from '../ui/heading'
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel'
+import { useProductsByCategory, transformProductData } from '@/hooks/useProducts'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const Bestsellers = () => {
     const [activeTab, setActiveTab] = useState('sunscreen')
 
+    // Available categories based on the API constants
     const categories = [
         { id: 'sunscreen', label: 'Sunscreen' },
         { id: 'moisturizer', label: 'Moisturizer' },
         { id: 'serum', label: 'Serum' },
-        { id: 'face-wash', label: 'Face wash' },
+        { id: 'cleanser', label: 'Cleanser' },
         { id: 'toner', label: 'Toner' },
-        { id: 'night-cream', label: 'Night Cream' }
+        { id: 'face-oil', label: 'Face Oil' }
     ]
 
-    const products = {
-        sunscreen: [
-            {
-                id: 1,
-                name: 'Bello Sunscreen Lotion SPF 50+',
-                category: 'All Skin Types',
-                image: '/images/product1.png',
-                rating: 4.9,
-                reviewCount: 179,
-                price: 499,
-                originalPrice: 624,
-                discount: '20% OFF',
-                sizes: ['100g', '80g', '50g'],
-                defaultSize: '100g',
-                bestseller: true
-            },
-            {
-                id: 2,
-                name: 'Japanese Sunscreen Gel SPF 70 PA+',
-                category: 'All Skin Types',
-                image: '/images/product2.png',
-                rating: 4.8,
-                reviewCount: 212,
-                price: 599,
-                originalPrice: 750,
-                discount: '20% OFF',
-                sizes: ['100g', '80g', '50g'],
-                defaultSize: '100g',
-                bestseller: true
-            }
-        ],
-        moisturizer: [
-            {
-                id: 3,
-                name: 'Hydrating Day Moisturizer',
-                category: 'Dry to Normal Skin',
-                image: '/images/product-img.png',
-                rating: 4.7,
-                reviewCount: 165,
-                price: 399,
-                originalPrice: 499,
-                discount: '20% OFF',
-                sizes: ['100g', '50g'],
-                defaultSize: '100g',
-                bestseller: true
-            }
-        ],
-        serum: [
-            {
-                id: 5,
-                name: '10% Niacinamide Serum with Vitamin C',
-                category: 'Oily & Acne-Prone Skin',
-                image: '/images/product-img.png',
-                rating: 4.9,
-                reviewCount: 302,
-                price: 549,
-                originalPrice: 699,
-                discount: '21% OFF',
-                sizes: ['30ml', '15ml'],
-                defaultSize: '30ml',
-                bestseller: true
-            }
-        ],
-        'face-wash': [],
-        toner: [],
-        'night-cream': []
-    }
+    // Fetch products for the active category
+    const {
+        data: apiResponse,
+        isLoading,
+        error
+    } = useProductsByCategory(activeTab, {
+        page: 1,
+        limit: 10
+    })
+
+    // Transform API products to match ProductCard format
+    const products = apiResponse?.data?.products?.map(transformProductData) || []
 
     const handleTabChange = (value) => {
         setActiveTab(value)
     }
+
+    // Loading skeleton component
+    const ProductSkeleton = () => (
+        <div className="basis-[80%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100/80 overflow-hidden">
+                <Skeleton className="aspect-square w-full" />
+                <div className="p-4 space-y-4">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-3 w-1/2" />
+                    <div className="flex gap-2">
+                        <Skeleton className="h-8 w-16" />
+                        <Skeleton className="h-8 w-16" />
+                        <Skeleton className="h-8 w-16" />
+                    </div>
+                    <div className="flex justify-between items-center">
+                        <Skeleton className="h-6 w-20" />
+                        <Skeleton className="h-4 w-16" />
+                    </div>
+                    <Skeleton className="h-12 w-full" />
+                </div>
+            </div>
+        </div>
+    )
 
     return (
         <section className="py-12 sm:py-16 lg:py-20 bg-white">
@@ -149,7 +120,8 @@ const Bestsellers = () => {
                             key={category.id}
                             value={category.id}
                             className="mt-0">
-                            {products[category.id]?.length > 0 ? (
+                            {isLoading && activeTab === category.id ? (
+                                // Loading state
                                 <Carousel
                                     opts={{
                                         align: 'start',
@@ -157,7 +129,29 @@ const Bestsellers = () => {
                                     }}
                                     className="w-full">
                                     <CarouselContent className="-ml-4 px-4 sm:px-6 lg:px-8">
-                                        {products[category.id].map((product) => (
+                                        {[...Array(5)].map((_, index) => (
+                                            <CarouselItem key={index}>
+                                                <ProductSkeleton />
+                                            </CarouselItem>
+                                        ))}
+                                    </CarouselContent>
+                                </Carousel>
+                            ) : error && activeTab === category.id ? (
+                                // Error state
+                                <div className="col-span-full text-center py-10 sm:py-20 text-gray-500">
+                                    <p className="text-lg font-semibold text-red-600">Something went wrong!</p>
+                                    <p className="mt-1 text-sm">Unable to load products. Please try again later.</p>
+                                </div>
+                            ) : activeTab === category.id && products?.length > 0 ? (
+                                // Products display
+                                <Carousel
+                                    opts={{
+                                        align: 'start',
+                                        dragFree: true
+                                    }}
+                                    className="w-full">
+                                    <CarouselContent className="-ml-4 px-4 sm:px-6 lg:px-8">
+                                        {products.map((product) => (
                                             <CarouselItem
                                                 key={product.id}
                                                 className="basis-[80%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4">
@@ -170,12 +164,13 @@ const Bestsellers = () => {
                                         <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2" />
                                     </div>
                                 </Carousel>
-                            ) : (
+                            ) : activeTab === category.id ? (
+                                // Empty state
                                 <div className="col-span-full text-center py-10 sm:py-20 text-gray-500">
                                     <p className="text-lg font-semibold">Coming Soon!</p>
                                     <p className="mt-1 text-sm">Exciting new products are on the way for our {category.label} collection.</p>
                                 </div>
-                            )}
+                            ) : null}
                         </TabsContent>
                     ))}
                 </Tabs>
@@ -185,3 +180,4 @@ const Bestsellers = () => {
 }
 
 export default Bestsellers
+

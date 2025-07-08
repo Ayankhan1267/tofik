@@ -3,94 +3,48 @@
 import { ProductCard } from '../common/ProductCard'
 import { Heading } from '../ui/heading'
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel'
+import { useProducts, transformProductData } from '@/hooks/useProducts'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const NewArrivals = () => {
-    const newProducts = [
-        {
-            id: 9,
-            name: 'Vitamin E Nourishing Night Cream',
-            category: 'All Skins Type',
-            image: '/images/product-img.png',
-            rating: 4.8,
-            reviewCount: 89,
-            price: 699,
-            originalPrice: 899,
-            discount: '22% OFF',
-            sizes: ['50g', '30g'],
-            defaultSize: '50g',
-            isNew: true
-        },
-        {
-            id: 10,
-            name: 'Hyaluronic Acid Hydrating Serum',
-            category: 'Dry & Sensitive Skin',
-            image: '/images/product1.png',
-            rating: 4.9,
-            reviewCount: 124,
-            price: 799,
-            originalPrice: 999,
-            discount: '20% OFF',
-            sizes: ['30ml', '15ml'],
-            defaultSize: '30ml',
-            isNew: true
-        },
-        {
-            id: 11,
-            name: 'Green Tea Antioxidant Face Mask',
-            category: 'Oily & Combination Skin',
-            image: '/images/product2.png',
-            rating: 4.7,
-            reviewCount: 67,
-            price: 549,
-            originalPrice: 699,
-            discount: '21% OFF',
-            sizes: ['100g', '50g'],
-            defaultSize: '100g',
-            isNew: true
-        },
-        {
-            id: 13,
-            name: 'Rosehip Oil Repair Serum',
-            category: 'Mature Skin',
-            image: '/images/product-img.png',
-            rating: 4.6,
-            reviewCount: 156,
-            price: 899,
-            originalPrice: 1199,
-            discount: '25% OFF',
-            sizes: ['30ml'],
-            defaultSize: '30ml',
-            isNew: true
-        },
-        {
-            id: 14,
-            name: 'Rosehip Oil Repair Serum',
-            category: 'Mature Skin',
-            image: '/images/product-img.png',
-            rating: 4.6,
-            reviewCount: 156,
-            price: 899,
-            originalPrice: 1199,
-            discount: '25% OFF',
-            sizes: ['30ml'],
-            defaultSize: '30ml',
-            isNew: true
-        },
-        {
-            id: 15,
-            name: 'Rosehip Oil Repair Serum',
-            category: 'Mature Skin',
-            image: '/images/product-img.png',
-            rating: 4.6,
-            reviewCount: 156,
-            price: 899,
-            originalPrice: 1199,
-            discount: '25% OFF',
-            sizes: ['30ml'],
-            defaultSize: '30ml',
-            isNew: true
-        }
-    ]
+    // Fetch products with "new-arrival" badge
+    const {
+        data: apiResponse,
+        isLoading,
+        error
+    } = useProducts({
+        page: 1,
+        limit: 10,
+        badges: 'new-arrival',
+        sortBy: 'createdAt',
+        sortOrder: 'desc'
+    })
+
+    // Transform API products to match ProductCard format
+    const newProducts = apiResponse?.data?.products?.map(transformProductData) || []
+
+    // Loading skeleton component
+    const ProductSkeleton = () => (
+        <div className="basis-[80%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100/80 overflow-hidden">
+                <Skeleton className="aspect-square w-full" />
+                <div className="p-4 space-y-4">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-3 w-1/2" />
+                    <div className="flex gap-2">
+                        <Skeleton className="h-8 w-16" />
+                        <Skeleton className="h-8 w-16" />
+                        <Skeleton className="h-8 w-16" />
+                    </div>
+                    <div className="flex justify-between items-center">
+                        <Skeleton className="h-6 w-20" />
+                        <Skeleton className="h-4 w-16" />
+                    </div>
+                    <Skeleton className="h-12 w-full" />
+                </div>
+            </div>
+        </div>
+    )
 
     return (
         <section className="py-12 sm:py-16 lg:py-20 bg-white">
@@ -99,29 +53,61 @@ const NewArrivals = () => {
                     <Heading title="New Arrivals" />
                 </div>
 
-                <Carousel
-                    opts={{
-                        align: 'start',
-                        dragFree: true
-                    }}
-                    className="w-full">
-                    <CarouselContent className="-ml-4 px-4 sm:px-6 lg:px-8">
-                        {newProducts.map((product) => (
-                            <CarouselItem
-                                key={product.id}
-                                className="basis-[80%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4">
-                                <ProductCard product={product} />
-                            </CarouselItem>
-                        ))}
-                    </CarouselContent>
-                    <div className="hidden md:block">
-                        <CarouselPrevious className="absolute left-2 top-1/2 -translate-y-1/2" />
-                        <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2" />
+                {isLoading ? (
+                    // Loading state
+                    <Carousel
+                        opts={{
+                            align: 'start',
+                            dragFree: true
+                        }}
+                        className="w-full">
+                        <CarouselContent className="-ml-4 px-4 sm:px-6 lg:px-8">
+                            {[...Array(5)].map((_, index) => (
+                                <CarouselItem key={index}>
+                                    <ProductSkeleton />
+                                </CarouselItem>
+                            ))}
+                        </CarouselContent>
+                    </Carousel>
+                ) : error ? (
+                    // Error state
+                    <div className="text-center py-10 sm:py-20 text-gray-500">
+                        <p className="text-lg font-semibold text-red-600">Something went wrong!</p>
+                        <p className="mt-1 text-sm">Unable to load new arrivals. Please try again later.</p>
                     </div>
-                </Carousel>
+                ) : newProducts?.length > 0 ? (
+                    // Products display
+                    <Carousel
+                        opts={{
+                            align: 'start',
+                            dragFree: true
+                        }}
+                        className="w-full">
+                        <CarouselContent className="-ml-4 px-4 sm:px-6 lg:px-8">
+                            {newProducts.map((product) => (
+                                <CarouselItem
+                                    key={product.id}
+                                    className="basis-[80%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4">
+                                    <ProductCard product={product} />
+                                </CarouselItem>
+                            ))}
+                        </CarouselContent>
+                        <div className="hidden md:block">
+                            <CarouselPrevious className="absolute left-2 top-1/2 -translate-y-1/2" />
+                            <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2" />
+                        </div>
+                    </Carousel>
+                ) : (
+                    // Empty state
+                    <div className="text-center py-10 sm:py-20 text-gray-500">
+                        <p className="text-lg font-semibold">No New Arrivals Yet!</p>
+                        <p className="mt-1 text-sm">Check back soon for our latest skincare innovations.</p>
+                    </div>
+                )}
             </div>
         </section>
     )
 }
 
 export default NewArrivals
+
