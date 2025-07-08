@@ -98,6 +98,14 @@ class ApiClient {
         })
     }
 
+    patch(endpoint, data, options = {}) {
+        return this.request(endpoint, {
+            method: 'PATCH',
+            body: data,
+            ...options
+        })
+    }
+
     delete(endpoint, options = {}) {
         return this.request(endpoint, { method: 'DELETE', ...options })
     }

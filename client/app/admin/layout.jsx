@@ -63,12 +63,6 @@ const sidebarItems = [
         ]
     },
     {
-        title: 'Categories',
-        icon: FolderTree,
-        href: '/admin/categories',
-        isActive: (path) => path.startsWith('/admin/categories')
-    },
-    {
         title: 'Orders',
         icon: ShoppingCart,
         href: '/admin/orders',
