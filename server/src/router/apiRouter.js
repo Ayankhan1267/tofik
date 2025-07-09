@@ -42,7 +42,8 @@ import {
     getAnalyticsQuerySchema,
     getAdminSubscriptionsQuerySchema,
     getDueSubscriptionsQuerySchema,
-    subscriptionIdSchema
+    subscriptionIdSchema,
+    trackOrderSchema
 } from '../schema/order.schema.js'
 
 import orderController from '../controller/Order/order.controller.js'
@@ -107,6 +108,7 @@ router.patch('/admin/coupons/bulk-update', authentication, authorization([EUserR
 
 router.get('/orders/health', orderController.self)
 router.post('/orders', authentication, authorization([EUserRole.USER]), validateRequest(createOrderSchema), orderController.createOrder)
+router.get('/orders/:orderId/track', authentication, authorization([EUserRole.USER]), validateRequest(trackOrderSchema, 'params'), orderController.trackOrder);
 router.post('/orders/verify-payment', authorization([EUserRole.USER]), authentication, validateRequest(verifyPaymentSchema), orderController.verifyPayment)
 router.get('/orders', authentication, authorization([EUserRole.USER]), validateRequest(getOrdersQuerySchema, 'query'), orderController.getUserOrders)
 router.get('/orders/:id', authentication, authorization([EUserRole.USER]), validateRequest(orderIdSchema, 'params'), orderController.getOrderById)

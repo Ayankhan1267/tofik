@@ -3,7 +3,7 @@
 
 @adminToken =eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NTE4ODUzMTQsImV4cCI6MTc1MTk3MTcxNH0.yK30r7hBp_oKJYz5AIdzh3m4QkA2l1GjcgFiTtQywMU
 @userToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODZjZjE2ZTE3MDkxNzRkZWNlNjc1NjEiLCJpYXQiOjE3NTE5NzAxNjgsImV4cCI6MTc1MjA1NjU2OH0.PJuH-HORX-2-w36xwPjJoxoZ3k0G57A87hSwLGbc6oU
-@orderId = 686bae19bce6d772f86608a7
+@orderId = 686e543d9f0a783a4883db39
 @subscriptionId = 507f1f77bcf86cd799439016
 @productId = 6866a2bb2b229cad66d80419
 @variantId = 6866a2bb2b229cad66d8041b
@@ -185,16 +185,16 @@ Authorization: Bearer {{adminToken}}
 }
 
 ###
-# 17. Update Shipping Details (Admin)
-PATCH {{baseUrl}}/admin/orders/{{orderId}}/shipping
-Content-Type: {{contentType}}
-Authorization: Bearer {{adminToken}}
+# 17. Update Shipping Details (Admin)  (DONT USE , USes ShipRocket)
+# PATCH {{baseUrl}}/admin/orders/{{orderId}}/shipping
+# Content-Type: {{contentType}}
+# Authorization: Bearer {{adminToken}}
 
-{
-    "trackingNumber": "BD123456789IN",
-    "carrier": "Blue Dart",
-    "estimatedDeliveryDate": "2024-06-20T18:00:00.000Z"
-}
+# {
+#     "trackingNumber": "BD123456789IN",
+#     "carrier": "Blue Dart",
+#     "estimatedDeliveryDate": "2024-06-20T18:00:00.000Z"
+# }
 
 ###
 # 18. Cancel Order (Admin)
@@ -285,3 +285,8 @@ POST {{baseUrl}}/admin/subscriptions/{{subscriptionId}}/create-delivery
 Content-Type: {{contentType}}
 Authorization: Bearer {{adminToken}}
 
+###
+# 29. Track User Order
+GET {{baseUrl}}/orders/{{orderId}}/track 
+Content-Type: {{contentType}} 
+Authorization: Bearer {{userToken}}
