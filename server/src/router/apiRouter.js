@@ -58,12 +58,16 @@ import { uploadFiles } from '../middleware/multerHandler.js'
 import { createReviewSchema, getProductReviewsSchema, getReviewsQuerySchema, reviewIdSchema, updateReviewSchema } from '../schema/review.schema.js'
 import reviewController from '../controller/Review/review.controller.js'
 import adminReviewController from '../controller/Review/adminReview.controller.js'
+import rocketshipwebhookController from '../controller/WebHook/rocketshipwebhook.controller.js'
 
 const router = Router()
 
 router.route('/self').get(healthController.self)
 router.route('/health').get(healthController.health)
 router.route('/upload-file').post(uploadFiles, uploadController.uploadFile);
+
+router.route('/webhook/shiprocket').post(rocketshipwebhookController.handleShiprocketWebhook);
+
 
 router.route('/auth/self').get(authController.self)
 router.post('/auth/login', validateRequest(loginSchema), authController.login)
