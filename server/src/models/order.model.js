@@ -209,8 +209,7 @@ const paymentDetailsSchema = new mongoose.Schema({
 const orderSchema = new mongoose.Schema({
     orderNumber: {
         type: String,
-        unique: true,
-        required: true
+        unique: true
     },
     user: {
         type: mongoose.Schema.Types.ObjectId,
@@ -267,9 +266,32 @@ const orderSchema = new mongoose.Schema({
     estimatedDeliveryDate: Date,
     actualDeliveryDate: Date,
     trackingDetails: {
-        trackingNumber: String,
-        carrier: String,
-        trackingUrl: String,
+        order_id: {
+            type: Number,
+        },
+        channel_order_id: {
+            type: String,
+        },
+        shipment_id: {
+            type: Number,
+        },
+        status: {
+            type: String,
+            default: "NEW"
+        },
+        status_code: Number,
+        onboarding_completed_now: {
+            type: Boolean,
+        },
+        awb_code: {
+            type: String,
+        },
+        courier_company_id: {
+            type: String,
+        },
+        courier_name: {
+            type: String,
+        },
         shippedAt: Date,
         deliveredAt: Date
     },
@@ -308,29 +330,29 @@ orderSchema.index({ 'payment.status': 1 })
 orderSchema.index({ 'subscription.nextDeliveryDate': 1, 'subscription.isActive': 1 })
 orderSchema.index({ createdAt: -1 })
 
-orderSchema.virtual('totalSavings').get(function() {
+orderSchema.virtual('totalSavings').get(function () {
     return (this.pricing.subscriptionDiscount || 0) + (this.pricing.couponDiscount || 0)
 })
 
-orderSchema.virtual('isSubscription').get(function() {
+orderSchema.virtual('isSubscription').get(function () {
     return this.type === 'subscription'
 })
 
-orderSchema.virtual('canBeCancelled').get(function() {
+orderSchema.virtual('canBeCancelled').get(function () {
     return ['pending', 'confirmed', 'processing'].includes(this.status.toLowerCase())
 })
 
-orderSchema.virtual('isPaid').get(function() {
+orderSchema.virtual('isPaid').get(function () {
     return this.payment.status === EPaymentStatus.SUCCESS
 })
 
-orderSchema.pre('save', function(next) {
+orderSchema.pre('save', function (next) {
     if (!this.orderNumber) {
         const timestamp = Date.now().toString()
         const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0')
         this.orderNumber = `ORD${timestamp}${random}`
     }
-    
+
     if (this.type === 'subscription' && this.subscription && !this.subscription.nextDeliveryDate) {
         const intervalDays = {
             [ESubscriptionInterval.WEEKLY]: 7,
@@ -338,40 +360,40 @@ orderSchema.pre('save', function(next) {
             [ESubscriptionInterval.MONTHLY]: 30,
             [ESubscriptionInterval.QUARTERLY]: 90
         }
-        
+
         const days = intervalDays[this.subscription.interval] || 30
         this.subscription.nextDeliveryDate = new Date(Date.now() + days * 24 * 60 * 60 * 1000)
     }
-    
+
     next()
 })
 
-orderSchema.methods.calculateNextDeliveryDate = function() {
+orderSchema.methods.calculateNextDeliveryDate = function () {
     if (this.type !== 'subscription' || !this.subscription) return null
-    
+
     const intervalDays = {
         [ESubscriptionInterval.WEEKLY]: 7,
         [ESubscriptionInterval.BIWEEKLY]: 14,
         [ESubscriptionInterval.MONTHLY]: 30,
         [ESubscriptionInterval.QUARTERLY]: 90
     }
-    
+
     const days = intervalDays[this.subscription.interval] || 30
     const nextDate = new Date(this.subscription.nextDeliveryDate)
     nextDate.setDate(nextDate.getDate() + days)
-    
+
     return nextDate
 }
 
-orderSchema.methods.pauseSubscription = function(reason) {
+orderSchema.methods.pauseSubscription = function (reason) {
     if (this.type !== 'subscription') {
         throw new Error('Cannot pause non-subscription order')
     }
-    
+
     this.subscription.isActive = false
     this.subscription.pausedAt = new Date()
     this.subscription.pauseReason = reason
-    
+
     this.subscription.modificationHistory.push({
         action: 'pause',
         reason: reason,
@@ -379,25 +401,25 @@ orderSchema.methods.pauseSubscription = function(reason) {
     })
 }
 
-orderSchema.methods.resumeSubscription = function() {
+orderSchema.methods.resumeSubscription = function () {
     if (this.type !== 'subscription') {
         throw new Error('Cannot resume non-subscription order')
     }
-    
+
     this.subscription.isActive = true
     this.subscription.pausedAt = null
     this.subscription.pauseReason = null
     this.subscription.nextDeliveryDate = this.calculateNextDeliveryDate()
-    
+
     this.subscription.modificationHistory.push({
         action: 'resume',
         details: { resumedAt: new Date(), nextDeliveryDate: this.subscription.nextDeliveryDate }
     })
 }
 
-orderSchema.methods.updatePaymentStatus = function(status, details = {}) {
+orderSchema.methods.updatePaymentStatus = function (status, details = {}) {
     this.payment.status = status
-    
+
     if (status === EPaymentStatus.SUCCESS) {
         this.payment.paidAt = new Date()
         if (details.razorpay) {
@@ -411,11 +433,11 @@ orderSchema.methods.updatePaymentStatus = function(status, details = {}) {
     }
 }
 
-orderSchema.methods.cancelOrder = function(reason, cancelledBy = 'customer') {
+orderSchema.methods.cancelOrder = function (reason, cancelledBy = 'customer') {
     if (!this.canBeCancelled) {
         throw new Error('Order cannot be cancelled in current status')
     }
-    
+
     this.status = EOrderStatus.CANCELLED
     this.cancellation = {
         cancelledAt: new Date(),
@@ -423,7 +445,7 @@ orderSchema.methods.cancelOrder = function(reason, cancelledBy = 'customer') {
         cancelledBy: cancelledBy,
         refundStatus: this.isPaid ? 'pending' : 'not_applicable'
     }
-    
+
     if (this.type === 'subscription') {
         this.subscription.isActive = false
         this.subscription.modificationHistory.push({
@@ -434,7 +456,7 @@ orderSchema.methods.cancelOrder = function(reason, cancelledBy = 'customer') {
     }
 }
 
-orderSchema.statics.getActiveSubscriptions = function() {
+orderSchema.statics.getActiveSubscriptions = function () {
     return this.find({
         type: 'subscription',
         'subscription.isActive': true,
@@ -442,7 +464,7 @@ orderSchema.statics.getActiveSubscriptions = function() {
     })
 }
 
-orderSchema.statics.getSubscriptionsDueForDelivery = function(date = new Date()) {
+orderSchema.statics.getSubscriptionsDueForDelivery = function (date = new Date()) {
     return this.find({
         type: 'subscription',
         'subscription.isActive': true,
@@ -451,7 +473,7 @@ orderSchema.statics.getSubscriptionsDueForDelivery = function(date = new Date())
     })
 }
 
-orderSchema.statics.createShippingAddressFromUserAddress = function(userAddress, user, additionalInfo = {}) {
+orderSchema.statics.createShippingAddressFromUserAddress = function (userAddress, user, additionalInfo = {}) {
     return {
         userAddressId: userAddress._id,
         type: userAddress.type,

@@ -2,14 +2,14 @@ import { Router } from 'express'
 import healthController from '../controller/Health/health.controller.js'
 import validateRequest from '../middleware/validateRequest.js'
 import authController from '../controller/Auth/auth.controller.js'
-import { 
+import {
     loginSchema,
     verifyOtpSchema,
     updateProfileSchema,
     addAddressSchema
 } from '../schema/auth.schema.js'
 import authentication from '../middleware/authentication.js'
-import { 
+import {
     createProductSchema,
     updateProductSchema,
     getProductsQuerySchema,
@@ -42,7 +42,8 @@ import {
     getAnalyticsQuerySchema,
     getAdminSubscriptionsQuerySchema,
     getDueSubscriptionsQuerySchema,
-    subscriptionIdSchema
+    subscriptionIdSchema,
+    trackOrderSchema
 } from '../schema/order.schema.js'
 
 import orderController from '../controller/Order/order.controller.js'
@@ -54,12 +55,19 @@ import { EUserRole } from '../constant/application.js'
 import adminOrderController from '../controller/Order/admin.order.controller.js'
 import uploadController from '../controller/Upload/upload.controller.js'
 import { uploadFiles } from '../middleware/multerHandler.js'
+import { createReviewSchema, getProductReviewsSchema, getReviewsQuerySchema, reviewIdSchema, updateReviewSchema } from '../schema/review.schema.js'
+import reviewController from '../controller/Review/review.controller.js'
+import adminReviewController from '../controller/Review/adminReview.controller.js'
+import rocketshipwebhookController from '../controller/WebHook/rocketshipwebhook.controller.js'
 
 const router = Router()
 
 router.route('/self').get(healthController.self)
 router.route('/health').get(healthController.health)
 router.route('/upload-file').post(uploadFiles, uploadController.uploadFile);
+
+router.route('/webhook/shiprocket').post(rocketshipwebhookController.handleShiprocketWebhook);
+
 
 router.route('/auth/self').get(authController.self)
 router.post('/auth/login', validateRequest(loginSchema), authController.login)
@@ -103,15 +111,16 @@ router.delete('/admin/coupons/:id', authentication, authorization([EUserRole.ADM
 router.patch('/admin/coupons/bulk-update', authentication, authorization([EUserRole.ADMIN]), validateRequest(bulkUpdateCouponsSchema), couponController.bulkUpdateCoupons)
 
 router.get('/orders/health', orderController.self)
-router.post('/orders', authentication,authorization([EUserRole.USER]), validateRequest(createOrderSchema), orderController.createOrder)
-router.post('/orders/verify-payment',authorization([EUserRole.USER]), authentication, validateRequest(verifyPaymentSchema), orderController.verifyPayment)
-router.get('/orders', authentication,authorization([EUserRole.USER]), validateRequest(getOrdersQuerySchema, 'query'), orderController.getUserOrders)
-router.get('/orders/:id', authentication,authorization([EUserRole.USER]), validateRequest(orderIdSchema, 'params'), orderController.getOrderById)
-router.patch('/orders/:id/cancel', authentication,authorization([EUserRole.USER]), validateRequest(orderIdSchema, 'params'), validateRequest(cancelOrderSchema), orderController.cancelOrder)
+router.post('/orders', authentication, authorization([EUserRole.USER]), validateRequest(createOrderSchema), orderController.createOrder)
+router.get('/orders/:orderId/track', authentication, authorization([EUserRole.USER]), validateRequest(trackOrderSchema, 'params'), orderController.trackOrder);
+router.post('/orders/verify-payment', authorization([EUserRole.USER]), authentication, validateRequest(verifyPaymentSchema), orderController.verifyPayment)
+router.get('/orders', authentication, authorization([EUserRole.USER]), validateRequest(getOrdersQuerySchema, 'query'), orderController.getUserOrders)
+router.get('/orders/:id', authentication, authorization([EUserRole.USER]), validateRequest(orderIdSchema, 'params'), orderController.getOrderById)
+router.patch('/orders/:id/cancel', authentication, authorization([EUserRole.USER]), validateRequest(orderIdSchema, 'params'), validateRequest(cancelOrderSchema), orderController.cancelOrder)
 
-router.get('/subscriptions', authentication,authorization([EUserRole.USER]), validateRequest(getSubscriptionsQuerySchema, 'query'), orderController.getSubscriptions)
-router.patch('/subscriptions/:id/pause',authorization([EUserRole.USER]), authentication, validateRequest(orderIdSchema, 'params'), validateRequest(pauseSubscriptionSchema), orderController.pauseSubscription)
-router.patch('/subscriptions/:id/resume',authorization([EUserRole.USER]), authentication, validateRequest(orderIdSchema, 'params'), orderController.resumeSubscription)
+router.get('/subscriptions', authentication, authorization([EUserRole.USER]), validateRequest(getSubscriptionsQuerySchema, 'query'), orderController.getSubscriptions)
+router.patch('/subscriptions/:id/pause', authorization([EUserRole.USER]), authentication, validateRequest(orderIdSchema, 'params'), validateRequest(pauseSubscriptionSchema), orderController.pauseSubscription)
+router.patch('/subscriptions/:id/resume', authorization([EUserRole.USER]), authentication, validateRequest(orderIdSchema, 'params'), orderController.resumeSubscription)
 
 router.get('/admin/orders/health', adminOrderController.self)
 router.get('/admin/orders', authentication, authorization([EUserRole.ADMIN]), validateRequest(getAdminOrdersQuerySchema, 'query'), adminOrderController.getAllOrders)
@@ -127,4 +136,14 @@ router.get('/admin/subscriptions', authentication, authorization([EUserRole.ADMI
 router.get('/admin/subscriptions/due', authentication, authorization([EUserRole.ADMIN]), validateRequest(getDueSubscriptionsQuerySchema, 'query'), adminOrderController.getDueSubscriptions)
 router.post('/admin/subscriptions/:subscriptionId/create-delivery', authentication, authorization([EUserRole.ADMIN]), validateRequest(subscriptionIdSchema, 'params'), adminOrderController.createSubscriptionDelivery)
 
+
+// USer Review Routes
+router.post('/reviews', authentication, authorization([EUserRole.USER]), validateRequest(createReviewSchema), reviewController.createReview);
+router.get('/reviews', authentication, authorization([EUserRole.USER]), validateRequest(getReviewsQuerySchema, 'query'), reviewController.getUserReviews);
+router.get('/reviews/product/:productId', validateRequest(getProductReviewsSchema, 'params'), validateRequest(getReviewsQuerySchema, 'query'), reviewController.getProductReviews);
+router.put('/reviews/:reviewId', authentication, authorization([EUserRole.USER]), validateRequest(reviewIdSchema, 'params'), validateRequest(updateReviewSchema), reviewController.updateReview);
+router.delete('/reviews/:reviewId', authentication, authorization([EUserRole.USER]), validateRequest(reviewIdSchema, 'params'), reviewController.deleteReview);
+// admin Review Routes
+router.get('/admin/reviews/', authentication, authorization([EUserRole.ADMIN]), validateRequest(getReviewsQuerySchema, 'query'), adminReviewController.getAllReviews);
+router.delete('/admin/reviews/:reviewId', authentication, authorization([EUserRole.ADMIN]), validateRequest(reviewIdSchema, 'params'), adminReviewController.deleteReview);
 export default router

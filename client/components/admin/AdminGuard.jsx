@@ -1,6 +1,5 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import useUserStore from '@/store/userStore'
 import { useGetProfile } from '@/hooks/useAuth'
@@ -10,45 +9,13 @@ import { ShieldX, Home, Loader2 } from 'lucide-react'
 
 const AdminGuard = ({ children }) => {
     const router = useRouter()
-    const { user, isAuthenticated, isAdmin, checkAuth, isLoading, setUser } = useUserStore()
-    const [authChecked, setAuthChecked] = useState(false)
-    const [adminCheckAttempts, setAdminCheckAttempts] = useState(0)
+    const { user, isAdmin } = useUserStore()
 
-    // Fetch user profile to ensure we have complete user data
-    const { data: profileData, isLoading: profileLoading, isSuccess: profileSuccess } = useGetProfile()
+    // useGetProfile will only run if a token exists and provides the validation status.
+    const { isLoading, isSuccess, isError } = useGetProfile()
 
-    // Update user store when profile is fetched
-    useEffect(() => {
-        if (profileSuccess && profileData?.data) {
-            setUser(profileData.data)
-        }
-    }, [profileSuccess, profileData, setUser])
-
-    // Check authentication and admin privileges
-    useEffect(() => {
-        const checkAuthentication = async () => {
-            const isAuth = checkAuth()
-
-            if (!isAuth) {
-                router.replace('/')
-                return
-            }
-
-            // Wait for user data to load
-            if (!user && adminCheckAttempts < 10) {
-                setAdminCheckAttempts((prev) => prev + 1)
-                setTimeout(() => checkAuthentication(), 500)
-                return
-            }
-
-            setAuthChecked(true)
-        }
-
-        checkAuthentication()
-    }, [checkAuth, router, user, adminCheckAttempts])
-
-    // Show loading state while checking authentication or loading profile
-    if (isLoading || profileLoading || !authChecked) {
+    // While the token is being validated, show a loading indicator.
+    if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50">
                 <div className="flex items-center gap-3">
@@ -59,18 +26,32 @@ const AdminGuard = ({ children }) => {
         )
     }
 
-    // Redirect unauthenticated users
-    if (!isAuthenticated) {
+    // After validation, if the profile was fetched successfully and the user is an admin.
+    if (isSuccess && isAdmin()) {
+        return children
+    }
+
+    // If the user is authenticated but not an admin.
+    if (isSuccess && !isAdmin()) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50">
                 <Card className="w-full max-w-md">
                     <CardContent className="pt-6">
                         <div className="text-center space-y-4">
                             <ShieldX className="h-12 w-12 text-red-500 mx-auto" />
-                            <h2 className="text-xl font-semibold text-gray-900">Authentication Required</h2>
-                            <p className="text-gray-600">You need to be logged in to access this page.</p>
+                            <h2 className="text-xl font-semibold text-gray-900">Access Denied</h2>
+                            <p className="text-gray-600">You don't have permission to access the admin panel.</p>
+                            <div className="space-y-2">
+                                <p className="text-sm text-gray-500">
+                                    Logged in as: <span className="font-medium">{user?.phoneNumber || 'N/A'}</span>
+                                </p>
+                                <p className="text-sm text-gray-500">
+                                    Current Role: <span className="font-medium capitalize">{user?.role || 'user'}</span>
+                                </p>
+                            </div>
                             <Button
                                 onClick={() => router.push('/')}
+                                variant="outline"
                                 className="w-full">
                                 <Home className="h-4 w-4 mr-2" />
                                 Go to Home
@@ -82,47 +63,28 @@ const AdminGuard = ({ children }) => {
         )
     }
 
-    // Show access denied for non-admin users
-    if (isAuthenticated && user && !isAdmin()) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-50">
-                <Card className="w-full max-w-md">
-                    <CardContent className="pt-6">
-                        <div className="text-center space-y-4">
-                            <ShieldX className="h-12 w-12 text-red-500 mx-auto" />
-                            <h2 className="text-xl font-semibold text-gray-900">Access Denied</h2>
-                            <p className="text-gray-600">You don't have permission to access the admin panel. Admin privileges are required.</p>
-                            <div className="space-y-2">
-                                <p className="text-sm text-gray-500">
-                                    Currently logged in as: <span className="font-medium">{user?.phoneNumber || user?.email}</span>
-                                </p>
-                                <p className="text-sm text-gray-500">
-                                    Role: <span className="font-medium">{user?.role || 'User'}</span>
-                                </p>
-                            </div>
-                            <div className="flex gap-2">
-                                <Button
-                                    onClick={() => router.push('/')}
-                                    variant="outline"
-                                    className="flex-1">
-                                    <Home className="h-4 w-4 mr-2" />
-                                    Go to Home
-                                </Button>
-                                <Button
-                                    onClick={() => router.push('/profile')}
-                                    className="flex-1">
-                                    Go to Profile
-                                </Button>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-        )
-    }
-
-    // Render admin content for authorized users
-    return children
+    // This case covers users who are not authenticated (no token) or whose token is invalid (isError is true).
+    // The API interceptor ensures the token and state are cleared on error.
+    return (
+        <div className="min-h-screen flex items-center justify-center bg-gray-50">
+            <Card className="w-full max-w-md">
+                <CardContent className="pt-6">
+                    <div className="text-center space-y-4">
+                        <ShieldX className="h-12 w-12 text-red-500 mx-auto" />
+                        <h2 className="text-xl font-semibold text-gray-900">Authentication Required</h2>
+                        <p className="text-gray-600">You must be logged in as an administrator to view this page.</p>
+                        <Button
+                            onClick={() => router.push('/')}
+                            className="w-full">
+                            <Home className="h-4 w-4 mr-2" />
+                            Go to Home & Login
+                        </Button>
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    )
 }
 
 export default AdminGuard
+

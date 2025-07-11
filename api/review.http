@@ -1,0 +1,59 @@
+@baseUrl = http://localhost:5000/v1
+@contentType = application/json
+@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NTIwNDU2OTQsImV4cCI6MTc1MjEzMjA5NH0.wWCOtdNju4fSy19y2804IfPMGWeDfkMPfijudz7mpYw
+@reviewId = 686e19eaf39af57434ebb280
+@productId = 6866a2bb2b229cad66d80419
+@orderId = 686d039a89fcf14fb86575b2
+
+###
+# Create Review
+POST {{baseUrl}}/reviews
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+    "productId": "{{productId}}",
+    "orderId": "{{orderId}}",
+    "review": "Great product, really satisfied!",
+    "rating": 5
+}
+
+###
+# Update Review
+PUT {{baseUrl}}/reviews/{{reviewId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+    "review": "Updated review: Even better than expected!",
+    "rating": 4
+}
+
+###
+# Delete Review
+DELETE {{baseUrl}}/reviews/{{reviewId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+###
+# Get User Reviews
+GET {{baseUrl}}/reviews?page=1&limit=10&sortBy=createdAt&sortOrder=desc&productId={{productId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+###
+# Get Product Reviews
+GET {{baseUrl}}/reviews/product/{{productId}}?page=1&limit=10&sortBy=rating&sortOrder=desc
+Content-Type: {{contentType}}
+
+###
+# Admin Get All Reviews
+GET {{baseUrl}}/admin/reviews?page=1&limit=10&sortBy=rating&sortOrder=desc&productId={{productId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+###
+# Admin Delete Review
+DELETE {{baseUrl}}/admin/reviews/{{reviewId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}

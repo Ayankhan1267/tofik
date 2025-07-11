@@ -14,10 +14,21 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle
+} from '@/components/ui/alert-dialog'
 import { Search, Plus, Filter, MoreHorizontal, Edit, Eye, Trash2, Package, Star, TrendingUp, TrendingDown, Loader2, AlertCircle } from 'lucide-react'
 import Link from 'next/link'
 import { useAdminProducts, useDeleteProduct, useUpdateProductStatus } from '@/hooks/useAdminProducts'
 import { toast } from 'sonner'
+import { EProductStatus } from '@/lib/validators/product-validator'
 
 export default function ProductsPage() {
     const [searchTerm, setSearchTerm] = useState('')
@@ -26,6 +37,7 @@ export default function ProductsPage() {
     const [categoryFilter, setCategoryFilter] = useState('all')
     const [page, setPage] = useState(1)
     const [limit] = useState(20)
+    const [productToDelete, setProductToDelete] = useState(null)
 
     useEffect(() => {
         const handler = setTimeout(() => {
@@ -38,7 +50,6 @@ export default function ProductsPage() {
         }
     }, [searchTerm])
 
-    // Build query parameters
     const queryParams = useMemo(() => {
         const params = { page, limit }
         if (debouncedSearchTerm) params.search = debouncedSearchTerm
@@ -47,49 +58,58 @@ export default function ProductsPage() {
         return params
     }, [debouncedSearchTerm, statusFilter, categoryFilter, page, limit])
 
-    // Fetch products using the hook
     const { data: productsData, isLoading, isError, error, refetch } = useAdminProducts(queryParams)
-
-    // Delete product mutation
     const deleteProductMutation = useDeleteProduct()
-
-    // Update product status mutation
     const updateStatusMutation = useUpdateProductStatus()
 
     const products = productsData?.data?.products || []
     const pagination = productsData?.data?.pagination || {}
 
-    // Handle product deletion
-    const handleDeleteProduct = async (productId, productName) => {
-        if (window.confirm(`Are you sure you want to delete "${productName}"? This action cannot be undone.`)) {
+    const confirmDelete = async () => {
+        if (productToDelete) {
             try {
-                await deleteProductMutation.mutateAsync(productId)
-                refetch() // Refresh the list
+                await deleteProductMutation.mutateAsync(productToDelete._id)
+                setProductToDelete(null)
             } catch (error) {
                 console.error('Error deleting product:', error)
             }
         }
     }
 
-    // Handle status toggle
-    const handleStatusToggle = async (productId, currentStatus) => {
-        const newStatus = currentStatus === 'active' ? 'inactive' : 'active'
+    const handleStatusUpdate = async (productId, newStatus) => {
         try {
             await updateStatusMutation.mutateAsync({ id: productId, status: newStatus })
-            refetch() // Refresh the list
+            toast.success(`Product status updated to ${newStatus}`)
         } catch (error) {
             console.error('Error updating product status:', error)
+            toast.error('Failed to update status')
         }
     }
 
     const getStatusBadge = (status) => {
         switch (status) {
             case 'active':
-                return <Badge className="bg-green-100 text-green-700">Active</Badge>
+                return <Badge className="bg-green-100 text-green-700 hover:bg-green-200">Active</Badge>
             case 'draft':
-                return <Badge className="bg-yellow-100 text-yellow-700">Draft</Badge>
+                return <Badge className="bg-yellow-100 text-yellow-700 hover:bg-yellow-200">Draft</Badge>
             case 'inactive':
-                return <Badge className="bg-red-100 text-red-700">Inactive</Badge>
+                return <Badge className="bg-red-100 text-red-700 hover:bg-red-200">Inactive</Badge>
+            case 'discontinued':
+                return (
+                    <Badge
+                        variant="secondary"
+                        className="bg-gray-200 text-gray-700">
+                        Discontinued
+                    </Badge>
+                )
+            case 'coming-soon':
+                return (
+                    <Badge
+                        variant="secondary"
+                        className="bg-blue-100 text-blue-700">
+                        Coming Soon
+                    </Badge>
+                )
             default:
                 return <Badge variant="secondary">{status}</Badge>
         }
@@ -319,7 +339,31 @@ export default function ProductsPage() {
                                                         )}
                                                     </div>
                                                 </TableCell>
-                                                <TableCell>{getStatusBadge(product.status)}</TableCell>
+                                                <TableCell>
+                                                    <DropdownMenu>
+                                                        <DropdownMenuTrigger asChild>
+                                                            <Button
+                                                                variant="ghost"
+                                                                className="p-0 h-auto font-medium"
+                                                                disabled={updateStatusMutation.isPending}>
+                                                                {getStatusBadge(product.status)}
+                                                            </Button>
+                                                        </DropdownMenuTrigger>
+                                                        <DropdownMenuContent>
+                                                            <DropdownMenuLabel>Change Status</DropdownMenuLabel>
+                                                            <DropdownMenuSeparator />
+                                                            {Object.values(EProductStatus).map((status) => (
+                                                                <DropdownMenuItem
+                                                                    key={status}
+                                                                    onClick={() => handleStatusUpdate(product._id, status)}
+                                                                    disabled={product.status === status}
+                                                                    className="capitalize">
+                                                                    {status.replace('-', ' ')}
+                                                                </DropdownMenuItem>
+                                                            ))}
+                                                        </DropdownMenuContent>
+                                                    </DropdownMenu>
+                                                </TableCell>
                                                 <TableCell className="text-right">
                                                     <DropdownMenu>
                                                         <DropdownMenuTrigger asChild>
@@ -345,16 +389,10 @@ export default function ProductsPage() {
                                                                     Edit Product
                                                                 </Link>
                                                             </DropdownMenuItem>
-                                                            <DropdownMenuItem
-                                                                onClick={() => handleStatusToggle(product._id || product.id, product.status)}
-                                                                disabled={updateStatusMutation.isPending}>
-                                                                <Eye className="w-4 h-4 mr-2" />
-                                                                {product.status === 'active' ? 'Deactivate' : 'Activate'}
-                                                            </DropdownMenuItem>
                                                             <DropdownMenuSeparator />
                                                             <DropdownMenuItem
                                                                 className="text-red-600"
-                                                                onClick={() => handleDeleteProduct(product._id || product.id, product.name)}
+                                                                onClick={() => setProductToDelete(product)}
                                                                 disabled={deleteProductMutation.isPending}>
                                                                 <Trash2 className="w-4 h-4 mr-2" />
                                                                 Delete Product
@@ -388,7 +426,6 @@ export default function ProductsPage() {
                                 </div>
                             )}
 
-                            {/* Pagination */}
                             {pagination.total > 1 && (
                                 <div className="flex items-center justify-between pt-4">
                                     <div className="text-sm text-gray-700">
@@ -420,6 +457,28 @@ export default function ProductsPage() {
                     )}
                 </CardContent>
             </Card>
+
+            <AlertDialog
+                open={!!productToDelete}
+                onOpenChange={(open) => !open && setProductToDelete(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            This action cannot be undone. This will permanently delete the product "{productToDelete?.name}".
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel onClick={() => setProductToDelete(null)}>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                            onClick={confirmDelete}
+                            className="bg-red-600 hover:bg-red-700"
+                            disabled={deleteProductMutation.isPending}>
+                            {deleteProductMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Delete'}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     )
 }

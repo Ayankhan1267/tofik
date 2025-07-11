@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import useUserStore from '@/store/userStore'
+import { useIsAuthenticated } from '@/hooks/useAuth'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ShieldX, Home, Loader2, LogIn } from 'lucide-react'
@@ -10,30 +10,11 @@ import { LoginModal } from '@/components/auth'
 
 const AuthGuard = ({ children }) => {
     const router = useRouter()
-    const { isAuthenticated, checkAuth, isLoading } = useUserStore()
-    const [authChecked, setAuthChecked] = useState(false)
+    const { isAuthenticated, isLoading } = useIsAuthenticated()
     const [showLoginModal, setShowLoginModal] = useState(false)
 
-    useEffect(() => {
-        const checkAuthentication = () => {
-            // Check if user is authenticated
-            const isAuth = checkAuth()
-
-            if (!isAuth) {
-                setAuthChecked(true)
-                return
-            }
-
-            setAuthChecked(true)
-        }
-
-        // Add a small delay to prevent flash
-        const timer = setTimeout(checkAuthentication, 100)
-        return () => clearTimeout(timer)
-    }, [checkAuth])
-
-    // Show loading spinner while checking authentication
-    if (isLoading || !authChecked) {
+    // Show a loader while the auth state is being determined.
+    if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50">
                 <div className="flex items-center gap-3">
@@ -44,7 +25,7 @@ const AuthGuard = ({ children }) => {
         )
     }
 
-    // User is not authenticated
+    // If not authenticated, show a login prompt.
     if (!isAuthenticated) {
         return (
             <>
@@ -84,7 +65,7 @@ const AuthGuard = ({ children }) => {
         )
     }
 
-    // User is authenticated, render protected content
+    // If authenticated, render the protected content.
     return children
 }
 

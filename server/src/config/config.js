@@ -33,15 +33,22 @@ const config = {
     client: {
         url: process.env.CLIENT_URL || 'http://localhost:3000'
     },
-    payment:{
-        razorpay_key_id : process.env.RAZORPAY_KEY_ID,
-        razorpay_key_secret : process.env.RAZORPAY_KEY_SECRET
+    payment: {
+        razorpay_key_id: process.env.RAZORPAY_KEY_ID,
+        razorpay_key_secret: process.env.RAZORPAY_KEY_SECRET
     },
     imageKit: {
         IMAGEKIT_PUBLIC_KEY: process.env.IMAGEKIT_PUBLIC_KEY,
         IMAGEKIT_PRIVATE_KEY: process.env.IMAGEKIT_PRIVATE_KEY,
         IMAGEKIT_URL_ENDPOINT: process.env.IMAGEKIT_URL_ENDPOINT
-    }
+    },
+    shiprocket: {
+        apiUrl: 'https://apiv2.shiprocket.in/v1/external',
+        email: process.env.SHIPROCKET_EMAIL || 'your_shiprocket_email',
+        password: process.env.SHIPROCKET_PASSWORD || 'your_shiprocket_password',
+    },
 }
+
+console.log(config);
 
 export default config

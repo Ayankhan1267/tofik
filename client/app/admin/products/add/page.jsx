@@ -1042,6 +1042,7 @@ export default function AddProductPage() {
                                         ))}
                                     </SelectContent>
                                 </Select>
+                                {errors.status && <p className="text-red-500 text-sm">{errors.status.message}</p>}
                             </div>
                             <div>
                                 <label className="text-sm font-medium text-gray-700 mb-2 block">Badges</label>

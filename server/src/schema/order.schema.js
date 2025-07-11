@@ -285,3 +285,10 @@ export const subscriptionIdSchema = z.object({
   subscriptionId: z.string()
     .regex(/^[0-9a-fA-F]{24}$/, "Invalid subscription ID format")
 });
+
+
+export const trackOrderSchema = z.object({
+  orderId: z.string().refine((val) => /^[0-9a-fA-F]{24}$/.test(val), {
+    message: 'Invalid order ID format',
+  }),
+});
