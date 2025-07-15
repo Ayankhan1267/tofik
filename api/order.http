@@ -1,12 +1,12 @@
 @baseUrl = http://localhost:5000/v1
 @contentType = application/json
 
-@adminToken =eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NTE4ODUzMTQsImV4cCI6MTc1MTk3MTcxNH0.yK30r7hBp_oKJYz5AIdzh3m4QkA2l1GjcgFiTtQywMU
-@userToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODZjZjE2ZTE3MDkxNzRkZWNlNjc1NjEiLCJpYXQiOjE3NTE5NzAxNjgsImV4cCI6MTc1MjA1NjU2OH0.PJuH-HORX-2-w36xwPjJoxoZ3k0G57A87hSwLGbc6oU
+@adminToken =eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NTI1ODc2MDksImV4cCI6MTc1MjY3NDAwOX0.ltBnhxHrLWPtFtrCpPxVUvHfxBdQcywet3rR7yQt2U0
+@userToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NTI1ODc2MDksImV4cCI6MTc1MjY3NDAwOX0.ltBnhxHrLWPtFtrCpPxVUvHfxBdQcywet3rR7yQt2U0
 @orderId = 686e543d9f0a783a4883db39
 @subscriptionId = 507f1f77bcf86cd799439016
-@productId = 6866a2bb2b229cad66d80419
-@variantId = 6866a2bb2b229cad66d8041b
+@productId = 686cff76631d1a85ef00fd3f
+@variantId = 686e736167b8e40341241ae0
 @addressId = 686ba61ebd55a1f437ff22af
 @couponCode = WELCOME10
 
@@ -80,6 +80,8 @@ Authorization: Bearer {{userToken}}
 }
 
 ###
+
+
 # 3. Verify Payment
 POST {{baseUrl}}/orders/verify-payment
 Content-Type: {{contentType}}
@@ -93,6 +95,8 @@ Authorization: Bearer {{userToken}}
 
 ###
 # 4. Get User Orders
+
+
 GET {{baseUrl}}/orders
 Content-Type: {{contentType}}
 Authorization: Bearer {{userToken}}

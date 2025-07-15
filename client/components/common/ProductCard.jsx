@@ -51,7 +51,7 @@ export const ProductCard = ({ product }) => {
                     href={`/products/${product.id}`}
                     className="block aspect-square w-full overflow-hidden bg-gray-50">
                     <Image
-                        src={product.image || '/images/product1.png'}
+                        src={product.image}
                         alt={product.name}
                         fill
                         sizes="(max-width: 640px) 80vw, (max-width: 1024px) 40vw, 25vw"

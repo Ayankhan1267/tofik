@@ -31,8 +31,8 @@ export const ProductImageCarousel = ({ images = [] }) => {
                             src={displayImages[currentImage]}
                             alt={`Product image ${currentImage + 1}`}
                             fill
+                            quality={100}
                             className="object-cover"
-                            priority
                         />
                     ) : (
                         <div className="w-full h-full bg-gradient-to-br from-purple-200 to-purple-300 flex items-center justify-center">
