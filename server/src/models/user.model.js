@@ -31,6 +31,10 @@ const addressSchema = new mongoose.Schema({
         default: 'India',
         trim: true
     },
+    landmark: {
+        type: String,
+        trim: true
+    },
     isDefault: {
         type: Boolean,
         default: false
@@ -75,7 +79,7 @@ const userSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
-    
+
     firstName: {
         type: String,
         trim: true,
@@ -95,7 +99,7 @@ const userSchema = new mongoose.Schema({
         match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please enter a valid email'],
         sparse: true,
         default: '',
-        unique : true
+        unique: true
     },
     isEmailVerified: {
         type: Boolean,
@@ -106,17 +110,17 @@ const userSchema = new mongoose.Schema({
         trim: true,
         default: null
     },
-    role:{
+    role: {
         type: String,
         enum: Object.values(EUserRole),
         default: EUserRole.USER
     },
-    
+
     addresses: [addressSchema],
-    
+
     otp: otpSchema,
-    
-    
+
+
     isActive: {
         type: Boolean,
         default: true
@@ -125,7 +129,7 @@ const userSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
-    
+
     lastLoginAt: {
         type: Date
     },
@@ -136,7 +140,7 @@ const userSchema = new mongoose.Schema({
 }, {
     timestamps: true,
     toJSON: {
-        transform: function(doc, ret) {
+        transform: function (doc, ret) {
             delete ret.otp
             delete ret.refreshTokens
             delete ret.__v
@@ -144,7 +148,7 @@ const userSchema = new mongoose.Schema({
         }
     },
     toObject: {
-        transform: function(doc, ret) {
+        transform: function (doc, ret) {
             delete ret.otp
             delete ret.refreshTokens
             delete ret.__v
@@ -157,11 +161,11 @@ const userSchema = new mongoose.Schema({
 userSchema.index({ createdAt: -1 })
 userSchema.index({ 'addresses.pincode': 1 })
 
-userSchema.pre('save', function(next) {
+userSchema.pre('save', function (next) {
     if (this.addresses && this.addresses.length > 0) {
         const defaultAddresses = this.addresses.filter(addr => addr.isDefault)
         if (defaultAddresses.length > 1) {
-            
+
             this.addresses.forEach((addr, index) => {
                 if (index > 0 && addr.isDefault) {
                     addr.isDefault = false
@@ -172,7 +176,7 @@ userSchema.pre('save', function(next) {
     next()
 })
 
-userSchema.methods.generateOTP = function() {
+userSchema.methods.generateOTP = function () {
     const otp = Math.floor(100000 + Math.random() * 900000).toString()
     this.otp = {
         code: otp,
@@ -183,52 +187,52 @@ userSchema.methods.generateOTP = function() {
     return otp
 }
 
-userSchema.methods.verifyOTP = function(inputOtp) {
+userSchema.methods.verifyOTP = function (inputOtp) {
     if (!this.otp || !this.otp.code) {
         return { success: false, message: 'No OTP found' }
     }
-    
+
     if (this.otp.expiresAt < new Date()) {
         return { success: false, message: 'OTP has expired' }
     }
-    
+
     if (this.otp.attempts >= 3) {
         return { success: false, message: 'Maximum OTP attempts exceeded' }
     }
-    
+
     this.otp.attempts += 1
-    
+
     if (this.otp.code === inputOtp) {
         this.otp.isVerified = true
         this.isPhoneVerified = true
         return { success: true, message: 'OTP verified successfully' }
     }
-    
+
     return { success: false, message: 'Invalid OTP' }
 }
 
 
-userSchema.methods.addAddress = function(addressData) {
+userSchema.methods.addAddress = function (addressData) {
     if (this.addresses.length === 0 || addressData.isDefault) {
         this.addresses.forEach(addr => {
             addr.isDefault = false
         })
         addressData.isDefault = true
     }
-    
+
     this.addresses.push(addressData)
 }
 
-userSchema.methods.updateLoginInfo = function() {
+userSchema.methods.updateLoginInfo = function () {
     this.lastLoginAt = new Date()
     this.loginCount += 1
 }
 
-userSchema.methods.getFullName = function() {
+userSchema.methods.getFullName = function () {
     return `${this.firstName || ''} ${this.lastName || ''}`.trim()
 }
 
-userSchema.methods.getDefaultAddress = function() {
+userSchema.methods.getDefaultAddress = function () {
     return this.addresses.find(addr => addr.isDefault) || this.addresses[0]
 }
 

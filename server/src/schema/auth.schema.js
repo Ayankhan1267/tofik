@@ -40,6 +40,7 @@ export const addAddressSchema = z.object({
         .length(6, "Pincode must be 6 digits")
         .regex(/^\d{6}$/, "Pincode must contain only digits"),
     country: z.string().default('India'),
+    landmark: z.string().optional(),
     isDefault: z.boolean().default(false)
 })
 
@@ -53,5 +54,6 @@ export const updateAddressSchema = z.object({
         .regex(/^\d{6}$/, "Pincode must contain only digits")
         .optional(),
     country: z.string().optional(),
+    landmark: z.string().optional(),
     isDefault: z.boolean().optional()
 })
