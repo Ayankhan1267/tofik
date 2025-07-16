@@ -6,17 +6,22 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
-import { ArrowLeft, Minus, Plus, Trash2, ArrowRight, ShieldX, LogIn } from 'lucide-react'
+import { ArrowLeft, Minus, Plus, Trash2, ArrowRight, ShieldX, LogIn, Loader2 } from 'lucide-react'
 import useCartStore from '@/store/cartStore'
 import useUserStore from '@/store/userStore'
 import Image from 'next/image'
 import AddressSelection from './AddressSelection'
 import { LoginModal } from '@/components/auth'
+import { useCreateOrder } from '@/hooks/useOrders'
 
 const CartSidebar = ({ isOpen, onClose }) => {
     const router = useRouter()
+    const { user } = useUserStore()
     const { items, totalPrice, updateQuantity, removeFromCart, clearCart } = useCartStore()
+
     const { isAuthenticated, isLoading } = useUserStore()
+    const createOrderMutation = useCreateOrder()
+
     const [currentStep, setCurrentStep] = useState('cart')
     const [couponCode, setCouponCode] = useState('')
     const [discount, setDiscount] = useState(40)
@@ -26,12 +31,12 @@ const CartSidebar = ({ isOpen, onClose }) => {
     const shipping = 70
     const finalTotal = subtotal - discount + (subtotal >= 500 ? 0 : shipping)
 
-    const handleQuantityChange = (productId, selectedSize, newQuantity) => {
-        updateQuantity(productId, selectedSize, newQuantity)
+    const handleQuantityChange = (productId, selectedSize, variantId, newQuantity) => {
+        updateQuantity(productId, selectedSize, variantId, newQuantity)
     }
 
-    const handleRemoveItem = (productId, selectedSize) => {
-        removeFromCart(productId, selectedSize)
+    const handleRemoveItem = (productId, selectedSize, variantId) => {
+        removeFromCart(productId, selectedSize, variantId)
     }
 
     const handleProceed = () => {
@@ -54,6 +59,52 @@ const CartSidebar = ({ isOpen, onClose }) => {
         }, 100)
     }
 
+    const handleAddressSubmit = async (addressData) => {
+        try {
+            // Prepare order data
+            const orderData = {
+                items: items,
+                type: 'one_time', // or 'subscription' based on user selection
+                shippingAddress: {
+                    // Map the address fields to match API expectations
+                    street: addressData.street,
+                    city: addressData.city,
+                    state: addressData.state,
+                    pincode: addressData.pincode,
+                    country: addressData.country || 'India',
+                    name: addressData.name, // This will be mapped to contactName in transformOrderData
+                    phone: user.phoneNumber, // This will be mapped to contactPhone in transformOrderData
+                    email: addressData.email,
+                    landmark: addressData.landmark || '',
+                    deliveryInstructions: '' // Optional field
+                },
+                paymentMethod: 'razorpay',
+                notes: {
+                    customer: '' // Optional field
+                }
+            }
+
+            // Create order
+            const response = await createOrderMutation.mutateAsync(orderData)
+
+            // Clear cart after successful order
+            clearCart()
+
+            // Close cart sidebar
+            onClose()
+
+            // Redirect to order confirmation or payment page
+            if (response.data?.orderId) {
+                router.push(`/order-confirmation?orderId=${response.data.orderId}`)
+            } else {
+                router.push('/order-confirmation')
+            }
+        } catch (error) {
+            // Error is already handled by the mutation hook
+            console.error('Order creation failed:', error)
+        }
+    }
+
     // Reset to cart step when modal is closed
     const handleClose = () => {
         setCurrentStep('cart')
@@ -66,37 +117,6 @@ const CartSidebar = ({ isOpen, onClose }) => {
             setCurrentStep('address')
         }
     }, [isAuthenticated, currentStep])
-
-    const handleAddressSubmit = (addressData) => {
-        const order = {
-            id: Date.now().toString(),
-            items: [...items],
-            subtotal: subtotal,
-            discount: discount,
-            shipping: subtotal >= 500 ? 0 : shipping,
-            total: finalTotal,
-            address: addressData,
-            createdAt: new Date()
-        }
-
-        try {
-            const orderKey = `orderData_${order.id}`
-            localStorage.setItem('orderData', JSON.stringify(order))
-            localStorage.setItem(orderKey, JSON.stringify(order))
-
-            onClose()
-
-            setTimeout(() => {
-                router.push(`/order-confirmation?orderId=${order.id}`)
-            }, 100)
-        } catch (error) {
-            alert('There was an error processing your order. Please try again.')
-        }
-    }
-
-    const handleBackToCart = () => {
-        setCurrentStep('cart')
-    }
 
     const applyCoupon = () => {
         if (couponCode.toLowerCase() === 'save40') {
@@ -143,6 +163,10 @@ const CartSidebar = ({ isOpen, onClose }) => {
         </>
     )
 
+    const handleBackToCart = () => {
+        setCurrentStep('cart')
+    }
+
     return (
         <>
             <Sheet
@@ -185,7 +209,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                                         <div className="flex justify-between items-start mb-2">
                                                             <h3 className="font-semibold text-gray-900 text-sm leading-tight">{item.name}</h3>
                                                             <button
-                                                                onClick={() => handleRemoveItem(item.id, item.selectedSize)}
+                                                                onClick={() => handleRemoveItem(item.id, item.selectedSize, item.variantId)}
                                                                 className="text-gray-400 hover:text-gray-600 ml-2">
                                                                 <Trash2 className="w-4 h-4" />
                                                             </button>
@@ -195,7 +219,12 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                                             <div className="flex items-center border border-gray-200 rounded-md">
                                                                 <button
                                                                     onClick={() =>
-                                                                        handleQuantityChange(item.id, item.selectedSize, item.quantity - 1)
+                                                                        handleQuantityChange(
+                                                                            item.id,
+                                                                            item.selectedSize,
+                                                                            item.variantId,
+                                                                            item.quantity - 1
+                                                                        )
                                                                     }
                                                                     className="p-2 hover:bg-gray-50 text-gray-600"
                                                                     disabled={item.quantity <= 1}>
@@ -206,7 +235,12 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                                                 </span>
                                                                 <button
                                                                     onClick={() =>
-                                                                        handleQuantityChange(item.id, item.selectedSize, item.quantity + 1)
+                                                                        handleQuantityChange(
+                                                                            item.id,
+                                                                            item.selectedSize,
+                                                                            item.variantId,
+                                                                            item.quantity + 1
+                                                                        )
                                                                     }
                                                                     className="p-2 hover:bg-gray-50 text-gray-600">
                                                                     <Plus className="w-3 h-3" />
@@ -272,9 +306,19 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                         </div>
                                         <Button
                                             onClick={handleProceed}
+                                            disabled={createOrderMutation.isPending}
                                             className="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-lg font-semibold flex items-center gap-2 w-64">
-                                            Proceed
-                                            <ArrowRight className="w-4 h-4" />
+                                            {createOrderMutation.isPending ? (
+                                                <>
+                                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                                    Processing...
+                                                </>
+                                            ) : (
+                                                <>
+                                                    Proceed
+                                                    <ArrowRight className="w-4 h-4" />
+                                                </>
+                                            )}
                                         </Button>
                                     </div>
                                 </div>
@@ -304,3 +348,4 @@ const CartSidebar = ({ isOpen, onClose }) => {
 }
 
 export default CartSidebar
+

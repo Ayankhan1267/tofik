@@ -30,7 +30,6 @@ const AddressSelection = ({ onBack, onSubmit }) => {
         country: 'India',
         isDefault: false,
         name: '',
-        phone: '',
         email: ''
     })
     const [errors, setErrors] = useState({})
@@ -52,7 +51,6 @@ const AddressSelection = ({ onBack, onSubmit }) => {
             setFormData((prev) => ({
                 ...prev,
                 name: userData.firstName || userData.name || '',
-                phone: userData.phoneNumber || userData.phone || '',
                 email: userData.email || ''
             }))
         }
@@ -101,12 +99,6 @@ const AddressSelection = ({ onBack, onSubmit }) => {
             newErrors.name = 'Name is required'
         }
 
-        if (!formData.phone.trim()) {
-            newErrors.phone = 'Phone number is required'
-        } else if (!/^\d{10}$/.test(formData.phone.trim())) {
-            newErrors.phone = 'Please enter a valid 10-digit phone number'
-        }
-
         if (formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
             newErrors.email = 'Please enter a valid email address'
         }
@@ -127,7 +119,6 @@ const AddressSelection = ({ onBack, onSubmit }) => {
             country: 'India',
             isDefault: false,
             name: userData?.firstName || userData?.name || '',
-            phone: userData?.phoneNumber || userData?.phone || '',
             email: userData?.email || ''
         })
         setShowAddForm(false)
@@ -195,7 +186,6 @@ const AddressSelection = ({ onBack, onSubmit }) => {
             country: address.country || 'India',
             isDefault: address.isDefault,
             name: formData.name, // Keep existing user data
-            phone: formData.phone,
             email: formData.email
         })
         setEditingAddress(address._id)
@@ -213,11 +203,14 @@ const AddressSelection = ({ onBack, onSubmit }) => {
         const submissionData = {
             // Address data
             pincode: selectedAddress.pincode,
-            houseNumber: selectedAddress.street.split(',')[0] || selectedAddress.street,
-            roadName: selectedAddress.street,
+            city: selectedAddress.city,
+            state: selectedAddress.state,
+            street: selectedAddress.street,
+            landmark: selectedAddress.landmark || '',
+            country: selectedAddress.country || 'India',
             // User data
             name: formData.name,
-            phone: formData.phone,
+
             email: formData.email,
             isDefault: selectedAddress.isDefault
         }
@@ -275,20 +268,7 @@ const AddressSelection = ({ onBack, onSubmit }) => {
                                         className="w-full"
                                     />
                                 </div>
-                                <div>
-                                    <Input
-                                        placeholder="Phone"
-                                        type="tel"
-                                        value={formData.phone}
-                                        onChange={(e) => {
-                                            // Allow only numbers and limit to 10 digits
-                                            const value = e.target.value.replace(/\D/g, '').slice(0, 10)
-                                            handleInputChange('phone', value)
-                                        }}
-                                        className="w-full"
-                                        maxLength={10}
-                                    />
-                                </div>
+
                                 <div>
                                     <Input
                                         placeholder="Email (Optional)"
@@ -520,7 +500,7 @@ const AddressSelection = ({ onBack, onSubmit }) => {
                 <div className="border-t bg-white p-6">
                     <Button
                         onClick={handleSubmitWithAddress}
-                        disabled={!selectedAddressId || !formData.name || !formData.phone}
+                        disabled={!selectedAddressId || !formData.name}
                         className="w-full bg-primary hover:bg-primary/90 text-white py-4 rounded-lg font-medium text-md">
                         CONTINUE TO PAYMENT
                     </Button>
@@ -531,3 +511,4 @@ const AddressSelection = ({ onBack, onSubmit }) => {
 }
 
 export default AddressSelection
+

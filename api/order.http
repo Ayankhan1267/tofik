@@ -2,7 +2,7 @@
 @contentType = application/json
 
 @adminToken =eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NTI1ODc2MDksImV4cCI6MTc1MjY3NDAwOX0.ltBnhxHrLWPtFtrCpPxVUvHfxBdQcywet3rR7yQt2U0
-@userToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NTI1ODc2MDksImV4cCI6MTc1MjY3NDAwOX0.ltBnhxHrLWPtFtrCpPxVUvHfxBdQcywet3rR7yQt2U0
+@userToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODVhNjZlZmU0ZmIzMTI1OGUwNjk3ZTAiLCJpYXQiOjE3NTI1OTk0ODEsImV4cCI6MTc1MjY4NTg4MX0.XZ1VD3pVex_nW0MUTGVQh8W-B7g6qfY9rJVmjndqJ7c
 @orderId = 686e543d9f0a783a4883db39
 @subscriptionId = 507f1f77bcf86cd799439016
 @productId = 686cff76631d1a85ef00fd3f
@@ -42,7 +42,7 @@ Authorization: Bearer {{userToken}}
     
     "paymentMethod": "razorpay",
     "notes": {
-        "customer": "Please handle with care"
+        "customer": ""
     }
 }
 

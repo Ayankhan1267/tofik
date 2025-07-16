@@ -11,12 +11,16 @@ const useCartStore = create(
 
             addToCart: (product) => {
                 const { items } = get()
-                const existingItem = items.find((item) => item.id === product.id && item.selectedSize === product.selectedSize)
+                const existingItem = items.find(
+                    (item) => item.id === product.id && item.selectedSize === product.selectedSize && item.variantId === product.variantId
+                )
 
                 if (existingItem) {
                     set((state) => ({
                         items: state.items.map((item) =>
-                            item.id === product.id && item.selectedSize === product.selectedSize ? { ...item, quantity: item.quantity + 1 } : item
+                            item.id === product.id && item.selectedSize === product.selectedSize && item.variantId === product.variantId
+                                ? { ...item, quantity: item.quantity + 1 }
+                                : item
                         )
                     }))
                 } else {
@@ -30,7 +34,6 @@ const useCartStore = create(
             },
 
             buyNow: (product) => {
-                // Clear cart and add only this product
                 set({
                     items: [{ ...product, quantity: 1 }],
                     isCartOpen: true
@@ -42,21 +45,25 @@ const useCartStore = create(
                 set({ isCartOpen: isOpen })
             },
 
-            removeFromCart: (productId, selectedSize) => {
+            removeFromCart: (productId, selectedSize, variantId) => {
                 set((state) => ({
-                    items: state.items.filter((item) => !(item.id === productId && item.selectedSize === selectedSize))
+                    items: state.items.filter(
+                        (item) => !(item.id === productId && item.selectedSize === selectedSize && item.variantId === variantId)
+                    )
                 }))
                 get().calculateTotals()
             },
 
-            updateQuantity: (productId, selectedSize, quantity) => {
+            updateQuantity: (productId, selectedSize, variantId, quantity) => {
                 if (quantity <= 0) {
-                    get().removeFromCart(productId, selectedSize)
+                    get().removeFromCart(productId, selectedSize, variantId)
                     return
                 }
 
                 set((state) => ({
-                    items: state.items.map((item) => (item.id === productId && item.selectedSize === selectedSize ? { ...item, quantity } : item))
+                    items: state.items.map((item) =>
+                        item.id === productId && item.selectedSize === selectedSize && item.variantId === variantId ? { ...item, quantity } : item
+                    )
                 }))
                 get().calculateTotals()
             },
@@ -79,3 +86,4 @@ const useCartStore = create(
 )
 
 export default useCartStore
+

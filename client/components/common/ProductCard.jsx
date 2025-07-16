@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button'
 import useCartStore from '@/store/cartStore'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Heart, Star, ShoppingCart } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
@@ -14,7 +14,15 @@ import Image from 'next/image'
 export const ProductCard = ({ product }) => {
     const addToCart = useCartStore((state) => state.addToCart)
     const [favorites, setFavorites] = useState(new Set())
-    const [selectedSize, setSelectedSize] = useState(product.defaultSize)
+    const [selectedVariant, setSelectedVariant] = useState(null)
+
+    // Initialize selected variant with default variant
+    useEffect(() => {
+        if (product.variants && product.variants.length > 0) {
+            const defaultVariant = product.variants.find((v) => v.isDefault) || product.variants[0]
+            setSelectedVariant(defaultVariant)
+        }
+    }, [product.variants])
 
     const toggleFavorite = (productId) => {
         setFavorites((prev) => {
@@ -30,18 +38,33 @@ export const ProductCard = ({ product }) => {
         })
     }
 
+    const handleVariantChange = (variant) => {
+        setSelectedVariant(variant)
+    }
+
     const handleAddToCart = () => {
+        if (!selectedVariant) {
+            toast.error('Please select a variant')
+            return
+        }
+
         addToCart({
             id: product.id,
             name: product.name,
-            price: product.price,
+            price: selectedVariant.price,
             image: product.image,
-            selectedSize
+            variantId: selectedVariant.id,
+            selectedSize: selectedVariant.size
         })
 
-        toast.success(`Added ${product.name} (${selectedSize}) to cart!`, {
-            description: `₹${product.price} • Size: ${selectedSize}`
+        toast.success(`Added ${product.name} (${selectedVariant.size}) to cart!`, {
+            description: `₹${selectedVariant.price} • Size: ${selectedVariant.size}`
         })
+    }
+
+    // Don't render if no selected variant
+    if (!selectedVariant) {
+        return null
     }
 
     return (
@@ -113,27 +136,29 @@ export const ProductCard = ({ product }) => {
                     </div>
 
                     <div className="flex gap-2">
-                        {product.sizes.map((size) => (
+                        {product.variants.map((variant) => (
                             <Button
-                                key={size}
-                                onClick={() => setSelectedSize(size)}
+                                key={variant.id}
+                                onClick={() => handleVariantChange(variant)}
                                 variant="outline"
                                 size="sm"
                                 className={cn(
                                     'h-8 px-3 text-xs border transition-all duration-200 z-10',
-                                    selectedSize === size
+                                    selectedVariant.id === variant.id
                                         ? 'bg-primary text-white border-primary shadow-sm'
                                         : 'bg-white text-gray-600 border-gray-200 hover:border-primary/50 hover:bg-gray-50'
                                 )}>
-                                {size}
+                                {variant.size}
                             </Button>
                         ))}
                     </div>
 
                     <div className="flex items-baseline justify-between">
                         <div className="flex items-baseline gap-2">
-                            <span className="text-xl font-bold text-gray-900">₹{product.price}</span>
-                            {product.originalPrice && <span className="text-sm text-gray-400 line-through">₹{product.originalPrice}</span>}
+                            <span className="text-xl font-bold text-gray-900">₹{selectedVariant.price}</span>
+                            {selectedVariant.originalPrice && selectedVariant.originalPrice !== selectedVariant.price && (
+                                <span className="text-sm text-gray-400 line-through">₹{selectedVariant.originalPrice}</span>
+                            )}
                         </div>
                         {product.discount && (
                             <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-medium">{product.discount}</span>

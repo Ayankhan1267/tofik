@@ -87,6 +87,7 @@ function ProductDetails() {
             price: Math.round(finalPrice),
             image: transformedProduct.images[0],
             selectedSize: selectedVariant.size,
+            variantId: selectedVariant._id, // Add actual variant ID
             quantity
         })
 
@@ -109,6 +110,7 @@ function ProductDetails() {
             price: Math.round(finalPrice),
             image: transformedProduct.images[0],
             selectedSize: selectedVariant.size,
+            variantId: selectedVariant._id, // Add actual variant ID
             quantity
         })
 

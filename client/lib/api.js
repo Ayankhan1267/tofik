@@ -48,12 +48,33 @@ class ApiClient {
             config.body = JSON.stringify(config.body)
         }
 
+        // Debug logging for order creation requests
+        if (endpoint === '/orders') {
+            console.log('🔍 Order Request Debug:', {
+                url,
+                method: config.method,
+                hasToken: !!token,
+                tokenPreview: token ? `${token.substring(0, 20)}...` : 'No token',
+                headers: config.headers,
+                body: config.body
+            })
+        }
+
         try {
             const response = await fetch(url, config)
             // Gracefully handle non-JSON responses or empty body
             const data = await response.text().then((text) => (text ? JSON.parse(text) : {}))
 
             if (!response.ok) {
+                // Debug logging for order creation errors
+                if (endpoint === '/orders') {
+                    console.error('❌ Order Request Failed:', {
+                        status: response.status,
+                        statusText: response.statusText,
+                        responseData: data
+                    })
+                }
+
                 // Special handling for unauthorized requests
                 if (response.status === 401) {
                     tokenManager.removeToken()
