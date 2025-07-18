@@ -8,7 +8,6 @@ export const orderService = {
 
     // Verify payment
     verifyPayment: async (paymentData) => {
-        console.log('🔍 Verifying payment with data:', paymentData)
         return apiClient.post('/orders/verify-payment', paymentData)
     },
 

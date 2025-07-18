@@ -2,11 +2,11 @@
 @contentType = application/json
 
 @adminToken =eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NTI1ODc2MDksImV4cCI6MTc1MjY3NDAwOX0.ltBnhxHrLWPtFtrCpPxVUvHfxBdQcywet3rR7yQt2U0
-@userToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODVhNjZlZmU0ZmIzMTI1OGUwNjk3ZTAiLCJpYXQiOjE3NTI1OTk0ODEsImV4cCI6MTc1MjY4NTg4MX0.XZ1VD3pVex_nW0MUTGVQh8W-B7g6qfY9rJVmjndqJ7c
+@userToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODc3NjAyOWFmMTY0YzM2ZmFmNGQ0YmMiLCJpYXQiOjE3NTI4NDA5OTMsImV4cCI6MTc1MjkyNzM5M30.YLwcq2YHz46VaHGbvndS7vY8HWvEWFYAtSH8sMhhEp0
 @orderId = 686e543d9f0a783a4883db39
 @subscriptionId = 507f1f77bcf86cd799439016
 @productId = 686cff76631d1a85ef00fd3f
-@variantId = 686e736167b8e40341241ae0
+@variantId = 686e736167b8e40341241adf
 @addressId = 686ba61ebd55a1f437ff22af
 @couponCode = WELCOME10
 
@@ -23,7 +23,7 @@ Authorization: Bearer {{userToken}}
         {
             "productId": "{{productId}}",
             "variantId": "{{variantId}}",
-            "quantity": 2
+            "quantity": 1
         }
     ],
     "type": "one_time",

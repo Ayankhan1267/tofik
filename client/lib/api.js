@@ -48,18 +48,6 @@ class ApiClient {
             config.body = JSON.stringify(config.body)
         }
 
-        // Debug logging for order and payment verification requests
-        if (endpoint === '/orders' || endpoint === '/orders/verify-payment') {
-            console.log(`🔍 ${endpoint} Request Debug:`, {
-                url,
-                method: config.method,
-                hasToken: !!token,
-                tokenPreview: token ? `${token.substring(0, 20)}...` : 'No token',
-                headers: config.headers,
-                body: config.body
-            })
-        }
-
         try {
             const response = await fetch(url, config)
             // Gracefully handle non-JSON responses or empty body

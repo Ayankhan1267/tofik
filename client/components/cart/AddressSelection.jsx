@@ -51,13 +51,6 @@ const AddressSelection = ({ onBack, onSubmit }) => {
             const fullName =
                 userData.firstName && userData.lastName ? `${userData.firstName} ${userData.lastName}` : userData.firstName || userData.name || ''
 
-            console.log('📍 AddressSelection: Updating contact info with user data:', {
-                firstName: userData.firstName,
-                lastName: userData.lastName,
-                email: userData.email,
-                fullName
-            })
-
             // Always update contact info when user data changes
             setFormData((prev) => ({
                 ...prev,
@@ -117,13 +110,6 @@ const AddressSelection = ({ onBack, onSubmit }) => {
         const fullName =
             userData?.firstName && userData?.lastName ? `${userData.firstName} ${userData.lastName}` : userData?.firstName || userData?.name || ''
 
-        console.log('📍 AddressSelection: Resetting form with user data:', {
-            firstName: userData?.firstName,
-            lastName: userData?.lastName,
-            email: userData?.email,
-            fullName
-        })
-
         setFormData({
             pincode: '',
             city: '',
@@ -142,14 +128,11 @@ const AddressSelection = ({ onBack, onSubmit }) => {
     }
 
     const handleAddAddress = async () => {
-        console.log('🚀 Add address button clicked')
-
         if (!validateForm()) {
             console.log('❌ Form validation failed')
             return
         }
 
-        console.log('✅ Form validation passed, creating address...')
         const addressData = {
             type: formData.type,
             street: formData.street.trim(),
@@ -163,8 +146,6 @@ const AddressSelection = ({ onBack, onSubmit }) => {
 
         addAddressMutation.mutate(addressData, {
             onSuccess: (response) => {
-                console.log('✅ Address added successfully:', response)
-
                 // Refetch profile to get updated addresses
                 refetch()
 
@@ -181,14 +162,11 @@ const AddressSelection = ({ onBack, onSubmit }) => {
     }
 
     const handleUpdateAddress = async () => {
-        console.log('🚀 Update address button clicked')
-
         if (!validateForm()) {
             console.log('❌ Form validation failed')
             return
         }
 
-        console.log('✅ Form validation passed, updating address...')
         const addressData = {
             type: formData.type,
             street: formData.street.trim(),
@@ -240,8 +218,6 @@ const AddressSelection = ({ onBack, onSubmit }) => {
     }
 
     const handleSubmitWithAddress = () => {
-        console.log('🚀 Continue to Payment clicked, selectedAddressId:', selectedAddressId)
-
         const selectedAddress = addresses.find((addr) => addr._id === selectedAddressId)
         if (!selectedAddress) {
             toast.error('Please select an address')
@@ -264,7 +240,6 @@ const AddressSelection = ({ onBack, onSubmit }) => {
             isDefault: selectedAddress.isDefault
         }
 
-        console.log('📤 Calling onSubmit with data:', submissionData)
         onSubmit(submissionData)
     }
 

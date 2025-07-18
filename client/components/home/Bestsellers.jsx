@@ -35,8 +35,6 @@ const Bestsellers = () => {
     // Transform API products to match ProductCard format
     const products = apiResponse?.data?.products?.map(transformProductData) || []
 
-    console.log('categoryproducts', products)
-
     const handleTabChange = (value) => {
         setActiveTab(value)
     }

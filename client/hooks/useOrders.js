@@ -98,8 +98,6 @@ export const useCreateOrder = () => {
             return orderService.createOrder(transformedData)
         },
         onSuccess: (data) => {
-            console.log('✅ Order created successfully:', data)
-
             // Invalidate order lists to refresh data
             queryClient.invalidateQueries({ queryKey: orderKeys.lists() })
 

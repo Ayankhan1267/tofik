@@ -92,7 +92,6 @@ const CartSidebar = ({ isOpen, onClose }) => {
     }
 
     const handleAddressSubmit = async (addressData) => {
-        console.log('🚀 Address submitted, starting payment flow:', addressData)
         try {
             // Prepare order data
             const orderData = {
@@ -117,13 +116,8 @@ const CartSidebar = ({ isOpen, onClose }) => {
                 }
             }
 
-            // Process payment (creates order + opens Razorpay + handles verification)
-            console.log('💳 Calling processPayment with order data:', orderData)
-
             await processPayment(orderData)
 
-            // If we reach here, payment was successful
-            console.log('✅ Payment completed successfully')
             clearCart()
             onClose()
         } catch (error) {

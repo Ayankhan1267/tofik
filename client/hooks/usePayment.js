@@ -32,8 +32,6 @@ export const usePayment = () => {
         try {
             setIsProcessing(true)
 
-            // Step 1: Create order
-            console.log('🚀 Creating order...')
             const orderResponse = await createOrderMutation.mutateAsync(orderData)
 
             if (!orderResponse?.data) {
@@ -42,10 +40,6 @@ export const usePayment = () => {
 
             const { order, razorpayOrder } = orderResponse.data
             setCurrentOrder(order)
-
-            console.log('user', user)
-
-            console.log('🚀 Razorpay order:', razorpayOrder)
 
             if (!razorpayOrder?.order) {
                 throw new Error('Razorpay order not found in response')
@@ -58,8 +52,6 @@ export const usePayment = () => {
                 contact: user?.phoneNumber || ''
             }
 
-            // Step 3: Initiate Razorpay payment
-            console.log('💳 Initiating payment...')
             await razorpayService.initiatePayment({
                 orderId: razorpayOrder.order.id,
                 amount: razorpayOrder.order.amount,
@@ -98,8 +90,6 @@ export const usePayment = () => {
      */
     const handlePaymentSuccess = async (orderId, paymentResponse) => {
         try {
-            console.log('✅ Payment successful, verifying...')
-
             // Verify payment on backend
             const verificationData = {
                 orderId: orderId,

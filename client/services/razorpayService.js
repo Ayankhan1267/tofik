@@ -42,7 +42,6 @@ export const razorpayService = {
         try {
             // Store current auth token to preserve it during payment
             const currentToken = tokenManager.getToken()
-            console.log('🔐 Preserving auth token for payment:', currentToken ? 'Present' : 'Missing')
 
             // Load Razorpay script
             const isLoaded = await loadRazorpayScript()
@@ -83,10 +82,8 @@ export const razorpayService = {
                 },
                 modal: {
                     ondismiss: () => {
-                        console.log('💳 Payment modal dismissed')
                         // Ensure token is preserved after modal dismissal
                         if (currentToken && !tokenManager.getToken()) {
-                            console.log('🔐 Restoring auth token after modal dismissal')
                             tokenManager.setToken(currentToken)
                         }
                         if (options.onDismiss) {
@@ -95,10 +92,8 @@ export const razorpayService = {
                     }
                 },
                 handler: (response) => {
-                    console.log('✅ Payment successful:', response)
                     // Ensure token is preserved after successful payment
                     if (currentToken && !tokenManager.getToken()) {
-                        console.log('🔐 Restoring auth token after successful payment')
                         tokenManager.setToken(currentToken)
                     }
                     if (options.onSuccess) {
@@ -119,7 +114,6 @@ export const razorpayService = {
                 console.error('❌ Payment failed:', response.error)
                 // Ensure token is preserved after payment failure
                 if (currentToken && !tokenManager.getToken()) {
-                    console.log('🔐 Restoring auth token after payment failure')
                     tokenManager.setToken(currentToken)
                 }
                 if (options.onError) {
