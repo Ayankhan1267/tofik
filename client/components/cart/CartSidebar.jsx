@@ -11,6 +11,7 @@ import useCartStore from '@/store/cartStore'
 import useUserStore from '@/store/userStore'
 import Image from 'next/image'
 import AddressSelection from './AddressSelection'
+import UserInfoForm from './UserInfoForm'
 import { LoginModal } from '@/components/auth'
 import usePayment from '@/hooks/usePayment'
 
@@ -44,6 +45,11 @@ const CartSidebar = ({ isOpen, onClose }) => {
         setSelectedAddress(address)
     }
 
+    // Check if user information is complete
+    const isUserInfoComplete = () => {
+        return user && user.firstName && user.lastName && user.email
+    }
+
     const handleContinueToPayment = () => {
         // This is now handled directly by AddressSelection component
         // No need to implement here as payment processing is done in AddressSelection
@@ -54,6 +60,13 @@ const CartSidebar = ({ isOpen, onClose }) => {
             setCurrentStep('login-required')
             return
         }
+
+        // Check if user information is complete
+        if (!isUserInfoComplete()) {
+            setCurrentStep('user-info')
+            return
+        }
+
         setCurrentStep('address')
     }
 
@@ -65,8 +78,17 @@ const CartSidebar = ({ isOpen, onClose }) => {
         setShowLoginModal(false)
         // Small delay to allow login state to update
         setTimeout(() => {
-            setCurrentStep('address')
+            // Check if user info is complete before going to address
+            if (!isUserInfoComplete()) {
+                setCurrentStep('user-info')
+            } else {
+                setCurrentStep('address')
+            }
         }, 100)
+    }
+
+    const handleUserInfoContinue = () => {
+        setCurrentStep('address')
     }
 
     const handleAddressSubmit = async (addressData) => {
@@ -116,12 +138,17 @@ const CartSidebar = ({ isOpen, onClose }) => {
         onClose()
     }
 
-    // Auto-proceed to address if user logs in while on login-required step
+    // Auto-proceed to next step if user logs in while on login-required step
     useEffect(() => {
         if (isAuthenticated && currentStep === 'login-required') {
-            setCurrentStep('address')
+            // Check if user info is complete before going to address
+            if (!isUserInfoComplete()) {
+                setCurrentStep('user-info')
+            } else {
+                setCurrentStep('address')
+            }
         }
-    }, [isAuthenticated, currentStep])
+    }, [isAuthenticated, currentStep, user])
 
     const applyCoupon = () => {
         if (couponCode.toLowerCase() === 'save40') {
@@ -332,6 +359,14 @@ const CartSidebar = ({ isOpen, onClose }) => {
                     )}
 
                     {currentStep === 'login-required' && <LoginRequired />}
+
+                    {currentStep === 'user-info' && (
+                        <UserInfoForm
+                            onBack={handleBackToCart}
+                            onContinue={handleUserInfoContinue}
+                            isLoading={isProcessing || isCreatingOrder}
+                        />
+                    )}
 
                     {currentStep === 'address' && (
                         <AddressSelection

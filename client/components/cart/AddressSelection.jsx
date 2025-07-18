@@ -46,15 +46,26 @@ const AddressSelection = ({ onBack, onSubmit }) => {
             }
         }
 
-        // Prefill user data
-        if (userData && !formData.name) {
+        // Update user data when userData changes
+        if (userData) {
+            const fullName =
+                userData.firstName && userData.lastName ? `${userData.firstName} ${userData.lastName}` : userData.firstName || userData.name || ''
+
+            console.log('📍 AddressSelection: Updating contact info with user data:', {
+                firstName: userData.firstName,
+                lastName: userData.lastName,
+                email: userData.email,
+                fullName
+            })
+
+            // Always update contact info when user data changes
             setFormData((prev) => ({
                 ...prev,
-                name: userData.firstName || userData.name || '',
+                name: fullName,
                 email: userData.email || ''
             }))
         }
-    }, [profileData, user, selectedAddressId, formData.name])
+    }, [profileData, user, selectedAddressId])
 
     const handleInputChange = (field, value) => {
         setFormData((prev) => ({
@@ -95,13 +106,7 @@ const AddressSelection = ({ onBack, onSubmit }) => {
             newErrors.landmark = 'Landmark is required'
         }
 
-        if (!formData.name.trim()) {
-            newErrors.name = 'Name is required'
-        }
-
-        if (formData.email && formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
-            newErrors.email = 'Please enter a valid email address'
-        }
+        // Name and email validation removed since they're managed in UserInfoForm step
 
         setErrors(newErrors)
         return Object.keys(newErrors).length === 0
@@ -109,6 +114,16 @@ const AddressSelection = ({ onBack, onSubmit }) => {
 
     const resetForm = () => {
         const userData = profileData?.data || user
+        const fullName =
+            userData?.firstName && userData?.lastName ? `${userData.firstName} ${userData.lastName}` : userData?.firstName || userData?.name || ''
+
+        console.log('📍 AddressSelection: Resetting form with user data:', {
+            firstName: userData?.firstName,
+            lastName: userData?.lastName,
+            email: userData?.email,
+            fullName
+        })
+
         setFormData({
             pincode: '',
             city: '',
@@ -118,7 +133,7 @@ const AddressSelection = ({ onBack, onSubmit }) => {
             type: 'home',
             country: 'India',
             isDefault: false,
-            name: userData?.firstName || userData?.name || '',
+            name: fullName,
             email: userData?.email || ''
         })
         setShowAddForm(false)
@@ -291,27 +306,17 @@ const AddressSelection = ({ onBack, onSubmit }) => {
             <div className="flex-1 overflow-auto p-6">
                 {!showAddForm ? (
                     <div className="space-y-6">
-                        {/* Contact Information */}
+                        {/* Contact Information Display */}
                         <div className="bg-gray-50 rounded-lg p-4">
                             <h3 className="text-lg font-semibold text-gray-900 mb-4">Contact Information</h3>
-                            <div className="space-y-3">
-                                <div>
-                                    <Input
-                                        placeholder="Name"
-                                        value={formData.name}
-                                        onChange={(e) => handleInputChange('name', e.target.value)}
-                                        className="w-full"
-                                    />
+                            <div className="space-y-2">
+                                <div className="flex items-center gap-2">
+                                    <span className="text-sm font-medium text-gray-700">Name:</span>
+                                    <span className="text-sm text-gray-900">{formData.name}</span>
                                 </div>
-
-                                <div>
-                                    <Input
-                                        placeholder="Email (Optional)"
-                                        type="email"
-                                        value={formData.email}
-                                        onChange={(e) => handleInputChange('email', e.target.value)}
-                                        className="w-full"
-                                    />
+                                <div className="flex items-center gap-2">
+                                    <span className="text-sm font-medium text-gray-700">Email:</span>
+                                    <span className="text-sm text-gray-900">{formData.email}</span>
                                 </div>
                             </div>
                         </div>
@@ -535,7 +540,7 @@ const AddressSelection = ({ onBack, onSubmit }) => {
                 <div className="border-t bg-white p-6">
                     <Button
                         onClick={handleSubmitWithAddress}
-                        disabled={!selectedAddressId || !formData.name}
+                        disabled={!selectedAddressId}
                         className="w-full bg-primary hover:bg-primary/90 text-white py-4 rounded-lg font-medium text-md">
                         CONTINUE TO PAYMENT
                     </Button>
