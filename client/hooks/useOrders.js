@@ -259,3 +259,54 @@ export const useTrackOrder = (orderId, options = {}) => {
     })
 }
 
+/**
+ * Hook to verify payment after Razorpay payment completion
+ * @returns {Object} Mutation object with verifyPayment function
+ */
+export const useVerifyPayment = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: async (paymentData) => {
+            // Validate payment data
+            if (!paymentData.orderId) {
+                throw new Error('Order ID is required for payment verification')
+            }
+            if (!paymentData.razorpayPaymentId) {
+                throw new Error('Razorpay payment ID is required')
+            }
+            if (!paymentData.razorpaySignature) {
+                throw new Error('Razorpay signature is required')
+            }
+
+            return orderService.verifyPayment(paymentData)
+        },
+        onSuccess: (data, variables) => {
+            console.log('✅ Payment verified successfully:', data)
+
+            // Invalidate order queries to refresh data
+            queryClient.invalidateQueries({ queryKey: orderKeys.detail(variables.orderId) })
+            queryClient.invalidateQueries({ queryKey: orderKeys.lists() })
+
+            // Show success message
+            toast.success('Payment verified successfully!')
+
+            return data
+        },
+        onError: (error) => {
+            console.error('❌ Payment verification failed:', error)
+
+            // Show error message
+            const errorMessage = error.message || 'Payment verification failed'
+            toast.error('Payment Verification Failed', {
+                description: errorMessage
+            })
+
+            // Log error for debugging
+            console.error('Payment verification error:', error)
+
+            throw error
+        }
+    })
+}
+

@@ -48,9 +48,9 @@ class ApiClient {
             config.body = JSON.stringify(config.body)
         }
 
-        // Debug logging for order creation requests
-        if (endpoint === '/orders') {
-            console.log('🔍 Order Request Debug:', {
+        // Debug logging for order and payment verification requests
+        if (endpoint === '/orders' || endpoint === '/orders/verify-payment') {
+            console.log(`🔍 ${endpoint} Request Debug:`, {
                 url,
                 method: config.method,
                 hasToken: !!token,
@@ -66,9 +66,9 @@ class ApiClient {
             const data = await response.text().then((text) => (text ? JSON.parse(text) : {}))
 
             if (!response.ok) {
-                // Debug logging for order creation errors
-                if (endpoint === '/orders') {
-                    console.error('❌ Order Request Failed:', {
+                // Debug logging for order and payment verification errors
+                if (endpoint === '/orders' || endpoint === '/orders/verify-payment') {
+                    console.error(`❌ ${endpoint} Request Failed:`, {
                         status: response.status,
                         statusText: response.statusText,
                         responseData: data
@@ -76,7 +76,8 @@ class ApiClient {
                 }
 
                 // Special handling for unauthorized requests
-                if (response.status === 401) {
+                // Don't clear token for payment verification endpoints as they might fail due to other reasons
+                if (response.status === 401 && !endpoint.includes('/verify-payment')) {
                     tokenManager.removeToken()
                     if (typeof window !== 'undefined') {
                         window.dispatchEvent(new Event('token-expired'))

@@ -6,6 +6,12 @@ export const orderService = {
         return apiClient.post('/orders', orderData)
     },
 
+    // Verify payment
+    verifyPayment: async (paymentData) => {
+        console.log('🔍 Verifying payment with data:', paymentData)
+        return apiClient.post('/orders/verify-payment', paymentData)
+    },
+
     // Get order by ID
     getOrder: async (orderId) => {
         return apiClient.get(`/orders/${orderId}`)
@@ -81,3 +87,4 @@ export const adminOrderService = {
         return apiClient.patch('/admin/orders/bulk-update', { orderIds, updates })
     }
 }
+

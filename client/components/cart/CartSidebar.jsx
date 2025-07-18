@@ -12,7 +12,7 @@ import useUserStore from '@/store/userStore'
 import Image from 'next/image'
 import AddressSelection from './AddressSelection'
 import { LoginModal } from '@/components/auth'
-import { useCreateOrder } from '@/hooks/useOrders'
+import usePayment from '@/hooks/usePayment'
 
 const CartSidebar = ({ isOpen, onClose }) => {
     const router = useRouter()
@@ -20,12 +20,13 @@ const CartSidebar = ({ isOpen, onClose }) => {
     const { items, totalPrice, updateQuantity, removeFromCart, clearCart } = useCartStore()
 
     const { isAuthenticated, isLoading } = useUserStore()
-    const createOrderMutation = useCreateOrder()
+    const { processPayment, isProcessing, isCreatingOrder } = usePayment()
 
     const [currentStep, setCurrentStep] = useState('cart')
     const [couponCode, setCouponCode] = useState('')
     const [discount, setDiscount] = useState(40)
     const [showLoginModal, setShowLoginModal] = useState(false)
+    const [selectedAddress, setSelectedAddress] = useState(null)
 
     const subtotal = totalPrice
     const shipping = 70
@@ -37,6 +38,15 @@ const CartSidebar = ({ isOpen, onClose }) => {
 
     const handleRemoveItem = (productId, selectedSize, variantId) => {
         removeFromCart(productId, selectedSize, variantId)
+    }
+
+    const handleAddressSelected = (address) => {
+        setSelectedAddress(address)
+    }
+
+    const handleContinueToPayment = () => {
+        // This is now handled directly by AddressSelection component
+        // No need to implement here as payment processing is done in AddressSelection
     }
 
     const handleProceed = () => {
@@ -60,6 +70,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
     }
 
     const handleAddressSubmit = async (addressData) => {
+        console.log('🚀 Address submitted, starting payment flow:', addressData)
         try {
             // Prepare order data
             const orderData = {
@@ -84,24 +95,18 @@ const CartSidebar = ({ isOpen, onClose }) => {
                 }
             }
 
-            // Create order
-            const response = await createOrderMutation.mutateAsync(orderData)
+            // Process payment (creates order + opens Razorpay + handles verification)
+            console.log('💳 Calling processPayment with order data:', orderData)
 
-            // Clear cart after successful order
+            await processPayment(orderData)
+
+            // If we reach here, payment was successful
+            console.log('✅ Payment completed successfully')
             clearCart()
-
-            // Close cart sidebar
             onClose()
-
-            // Redirect to order confirmation or payment page
-            if (response.data?.orderId) {
-                router.push(`/order-confirmation?orderId=${response.data.orderId}`)
-            } else {
-                router.push('/order-confirmation')
-            }
         } catch (error) {
-            // Error is already handled by the mutation hook
-            console.error('Order creation failed:', error)
+            // Error is already handled by the payment hook
+            console.error('Payment flow failed:', error)
         }
     }
 
@@ -306,9 +311,9 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                         </div>
                                         <Button
                                             onClick={handleProceed}
-                                            disabled={createOrderMutation.isPending}
+                                            disabled={isProcessing || isCreatingOrder}
                                             className="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-lg font-semibold flex items-center gap-2 w-64">
-                                            {createOrderMutation.isPending ? (
+                                            {isProcessing || isCreatingOrder ? (
                                                 <>
                                                     <Loader2 className="h-4 w-4 animate-spin" />
                                                     Processing...
@@ -332,6 +337,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
                         <AddressSelection
                             onBack={handleBackToCart}
                             onSubmit={handleAddressSubmit}
+                            isLoading={isProcessing || isCreatingOrder}
                         />
                     )}
                 </SheetContent>

@@ -99,7 +99,7 @@ const AddressSelection = ({ onBack, onSubmit }) => {
             newErrors.name = 'Name is required'
         }
 
-        if (formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+        if (formData.email && formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
             newErrors.email = 'Please enter a valid email address'
         }
 
@@ -127,8 +127,14 @@ const AddressSelection = ({ onBack, onSubmit }) => {
     }
 
     const handleAddAddress = async () => {
-        if (!validateForm()) return
+        console.log('🚀 Add address button clicked')
 
+        if (!validateForm()) {
+            console.log('❌ Form validation failed')
+            return
+        }
+
+        console.log('✅ Form validation passed, creating address...')
         const addressData = {
             type: formData.type,
             street: formData.street.trim(),
@@ -141,17 +147,33 @@ const AddressSelection = ({ onBack, onSubmit }) => {
         }
 
         addAddressMutation.mutate(addressData, {
-            onSuccess: (data) => {
-                resetForm()
+            onSuccess: (response) => {
+                console.log('✅ Address added successfully:', response)
+
+                // Refetch profile to get updated addresses
                 refetch()
-                toast.success('Address added successfully!')
+
+                // Reset form and close add form
+                resetForm()
+
+                // Success message will be shown by the mutation hook
+            },
+            onError: (error) => {
+                console.error('❌ Failed to add address:', error)
+                // Error is already handled by the hook, but we can add custom handling here if needed
             }
         })
     }
 
     const handleUpdateAddress = async () => {
-        if (!validateForm()) return
+        console.log('🚀 Update address button clicked')
 
+        if (!validateForm()) {
+            console.log('❌ Form validation failed')
+            return
+        }
+
+        console.log('✅ Form validation passed, updating address...')
         const addressData = {
             type: formData.type,
             street: formData.street.trim(),
@@ -166,10 +188,20 @@ const AddressSelection = ({ onBack, onSubmit }) => {
         updateAddressMutation.mutate(
             { addressId: editingAddress, addressData },
             {
-                onSuccess: () => {
-                    resetForm()
+                onSuccess: (response) => {
+                    console.log('✅ Address updated successfully:', response)
+
+                    // Refetch profile to get updated addresses
                     refetch()
-                    toast.success('Address updated successfully!')
+
+                    // Reset form and close edit form
+                    resetForm()
+
+                    // Success message will be shown by the mutation hook
+                },
+                onError: (error) => {
+                    console.error('❌ Failed to update address:', error)
+                    // Error is already handled by the hook, but we can add custom handling here if needed
                 }
             }
         )
@@ -193,6 +225,8 @@ const AddressSelection = ({ onBack, onSubmit }) => {
     }
 
     const handleSubmitWithAddress = () => {
+        console.log('🚀 Continue to Payment clicked, selectedAddressId:', selectedAddressId)
+
         const selectedAddress = addresses.find((addr) => addr._id === selectedAddressId)
         if (!selectedAddress) {
             toast.error('Please select an address')
@@ -215,6 +249,7 @@ const AddressSelection = ({ onBack, onSubmit }) => {
             isDefault: selectedAddress.isDefault
         }
 
+        console.log('📤 Calling onSubmit with data:', submissionData)
         onSubmit(submissionData)
     }
 
