@@ -6,7 +6,7 @@ import productModel from '../../models/product.model.js'
 import couponModel from '../../models/coupon.model.js'
 import userModel from '../../models/user.model.js'
 import { EOrderStatus, EPaymentStatus, EPaymentMethod } from '../../constant/application.js'
-import { razorpayService } from '../../config/initRazorpay.js';
+import { razorpayService } from '../../config/initRazorpay.js'
 import shiprocket from '../../service/shiprocket.js'
 
 export default {
@@ -73,7 +73,7 @@ export default {
                         name: product.name,
                         slug: product.slug,
                         description: product.description.short,
-                        image: product.images.find(img => img.isPrimary)?.url || product.images[0]?.url,
+                        image: product.images.find((img) => img.isPrimary)?.url || product.images[0]?.url,
                         category: product.category
                     }
                 })
@@ -101,7 +101,7 @@ export default {
                     return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Valid coupon')), req, 400)
                 }
 
-                const productIds = processedItems.map(item => item.product.toString())
+                const productIds = processedItems.map((item) => item.product.toString())
                 const orderAmount = subtotal - subscriptionDiscount
 
                 if (coupon.userRestrictions?.newUsersOnly) {
@@ -112,8 +112,8 @@ export default {
                 }
 
                 if (coupon.applicableProducts?.length > 0) {
-                    const hasApplicableProduct = productIds.some(productId =>
-                        coupon.applicableProducts.some(product => product.toString() === productId)
+                    const hasApplicableProduct = productIds.some((productId) =>
+                        coupon.applicableProducts.some((product) => product.toString() === productId)
                     )
                     if (!hasApplicableProduct) {
                         return httpError(next, new Error(responseMessage.COMMON.ACTION_NOT_ALLOWED), req, 400)
@@ -170,32 +170,29 @@ export default {
             const order = new orderModel(orderData)
             await order.save()
 
-
-
-            let totalWeight = 0;
-            let maxLength = 0;
-            let maxWidth = 0;
-            let maxHeight = 0;
+            let totalWeight = 0
+            let maxLength = 0
+            let maxWidth = 0
+            let maxHeight = 0
 
             for (const item of order.items) {
-
                 const product = await productModel.findById(item.product)
                 if (!product) {
                     return httpError(next, new Error(responseMessage.PRODUCT.NOT_FOUND), req, 404)
                 }
                 const variant = product.variants.id(item?.variant.variantId)
-                totalWeight += (variant.weight || 1) * item.quantity;
+                totalWeight += (variant.weight || 1) * item.quantity
                 if (product.shipping.dimensions) {
-                    maxLength = Math.max(maxLength, product.shipping.dimensions.length || 10);
-                    maxWidth = Math.max(maxWidth, product.shipping.dimensions.width || 10);
-                    maxHeight = Math.max(maxHeight, product.shipping.dimensions.height || 10);
+                    maxLength = Math.max(maxLength, product.shipping.dimensions.length || 10)
+                    maxWidth = Math.max(maxWidth, product.shipping.dimensions.width || 10)
+                    maxHeight = Math.max(maxHeight, product.shipping.dimensions.height || 10)
                 }
             }
-            let billingPhone = order.shippingAddress.contactPhone;
+            let billingPhone = order.shippingAddress.contactPhone
             if (billingPhone.startsWith('+91')) {
-                billingPhone = billingPhone.replace('+91', '');
+                billingPhone = billingPhone.replace('+91', '')
             } else if (billingPhone.startsWith('+')) {
-                console.warn(`Non-Indian phone number detected: ${billingPhone}`);
+                console.warn(`Non-Indian phone number detected: ${billingPhone}`)
             }
 
             const shiprocketOrderData = {
@@ -211,14 +208,14 @@ export default {
                 billing_phone: billingPhone,
                 billing_email: user.email,
                 shipping_is_billing: true,
-                order_items: order.items.map(item => ({
+                order_items: order.items.map((item) => ({
                     name: item.productSnapshot.name,
                     sku: item.variant.sku,
                     units: item.quantity,
                     selling_price: item.price.final,
                     discount: 0,
                     tax: 0,
-                    hsn: item.product.hsn || 420222,
+                    hsn: item.product.hsn || 420222
                 })),
                 payment_method: order.payment.method === EPaymentMethod.COD ? 'COD' : 'Prepaid',
                 shipping_charges: order.pricing.shippingCharges || 0,
@@ -229,12 +226,11 @@ export default {
                 length: maxLength,
                 breadth: maxWidth,
                 height: maxHeight,
-                weight: totalWeight,
-            };
+                weight: totalWeight
+            }
 
-
-            const token = await shiprocket.getToken();
-            const shiprocketResponse = await shiprocket.createOrder(shiprocketOrderData, token);
+            const token = await shiprocket.getToken()
+            const shiprocketResponse = await shiprocket.createOrder(shiprocketOrderData, token)
             const {
                 order_id,
                 channel_order_id,
@@ -244,14 +240,13 @@ export default {
                 onboarding_completed_now,
                 awb_code,
                 courier_company_id,
-                courier_name,
-            } = shiprocketResponse;
+                courier_name
+            } = shiprocketResponse
 
-
-
-            order.status = EOrderStatus.PROCESSING;
+            order.status = EOrderStatus.PROCESSING
             order.trackingDetails = {
-                order_id, channel_order_id,
+                order_id,
+                channel_order_id,
                 shipment_id,
                 status,
                 status_code,
@@ -259,9 +254,9 @@ export default {
                 awb_code,
                 courier_company_id,
                 courier_name,
-                shippedAt: new Date(),
-            };
-            await order.save();
+                shippedAt: new Date()
+            }
+            await order.save()
 
             if (paymentMethod === EPaymentMethod.RAZORPAY || !paymentMethod) {
                 const orderResult = await razorpayService.createOrder({
@@ -275,8 +270,7 @@ export default {
                     }
                 })
 
-                console.log(orderResult);
-
+                console.log(orderResult)
 
                 if (!orderResult.success) {
                     console.error('Razorpay order creation failed:', orderResult.error)
@@ -298,7 +292,6 @@ export default {
             } else {
                 httpResponse(req, res, 201, responseMessage.CREATED, order)
             }
-
         } catch (err) {
             httpError(next, err, req, 500)
         }
@@ -341,14 +334,10 @@ export default {
             }
 
             if (order.couponUsed) {
-                await couponModel.findByIdAndUpdate(
-                    order.couponUsed.coupon,
-                    { $inc: { usedCount: 1 } }
-                )
+                await couponModel.findByIdAndUpdate(order.couponUsed.coupon, { $inc: { usedCount: 1 } })
             }
 
             await order.save()
-
 
             httpResponse(req, res, 200, responseMessage.UPDATED, {
                 orderId: order._id,
@@ -356,7 +345,6 @@ export default {
                 status: order.status,
                 paymentStatus: order.payment.status
             })
-
         } catch (err) {
             httpError(next, err, req, 500)
         }
@@ -391,7 +379,6 @@ export default {
                     totalItems: total
                 }
             })
-
         } catch (err) {
             httpError(next, err, req, 500)
         }
@@ -402,16 +389,13 @@ export default {
             const { id } = req.params
             const userId = req.authenticatedUser._id
 
-            const order = await orderModel
-                .findOne({ _id: id, user: userId })
-                .populate('items.product', 'name slug images category')
+            const order = await orderModel.findOne({ _id: id, user: userId }).populate('items.product', 'name slug images category')
 
             if (!order) {
                 return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Order')), req, 404)
             }
 
             httpResponse(req, res, 200, responseMessage.SUCCESS, order)
-
         } catch (err) {
             httpError(next, err, req, 500)
         }
@@ -434,9 +418,8 @@ export default {
 
             order.cancelOrder(reason, 'customer')
 
-
-            const token = await shiprocket.getToken();
-            const shiprocketResponse = await shiprocket.cancelOrder([order.trackingDetails.order_id], token);
+            const token = await shiprocket.getToken()
+            const shiprocketResponse = await shiprocket.cancelOrder([order.trackingDetails.order_id], token)
             await order.save()
 
             for (const item of order.items) {
@@ -452,7 +435,6 @@ export default {
                 cancellation: order.cancellation,
                 shiprocketResponse
             })
-
         } catch (err) {
             httpError(next, err, req, 500)
         }
@@ -494,7 +476,6 @@ export default {
                     totalItems: total
                 }
             })
-
         } catch (err) {
             httpError(next, err, req, 500)
         }
@@ -524,7 +505,6 @@ export default {
                 status: order.subscription.isActive ? 'active' : 'paused',
                 pausedAt: order.subscription.pausedAt
             })
-
         } catch (err) {
             httpError(next, err, req, 500)
         }
@@ -553,7 +533,6 @@ export default {
                 status: order.subscription.isActive ? 'active' : 'paused',
                 nextDeliveryDate: order.subscription.nextDeliveryDate
             })
-
         } catch (err) {
             httpError(next, err, req, 500)
         }
@@ -561,29 +540,27 @@ export default {
 
     trackOrder: async (req, res, next) => {
         try {
-            const { orderId } = req.params;
-            const user = req.authenticatedUser;
+            const { orderId } = req.params
+            const user = req.authenticatedUser
 
-            const order = await orderModel.findOne({ _id: orderId, user: user._id });
+            const order = await orderModel.findOne({ _id: orderId, user: user._id })
             if (!order) {
-                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Order')), req, 404);
+                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Order')), req, 404)
             }
 
             if (!order.trackingDetails?.shipment_id) {
-                return httpError(next, new Error('Order has not been shipped yet'), req, 400);
+                return httpError(next, new Error('Order has not been shipped yet'), req, 400)
             }
 
-            const token = await shiprocket.getToken();
-            const trackingData = await shiprocket.trackShipment(order.trackingDetails.shipment_id, token);
+            const token = await shiprocket.getToken()
+            const trackingData = await shiprocket.trackShipment(order.trackingDetails.shipment_id, token)
 
             httpResponse(req, res, 200, responseMessage.SUCCESS, {
                 orderId: order._id,
-                trackingDetails: trackingData,
-            });
+                trackingDetails: trackingData
+            })
         } catch (err) {
-            httpError(next, err, req, 500);
+            httpError(next, err, req, 500)
         }
-    },
-
-
+    }
 }

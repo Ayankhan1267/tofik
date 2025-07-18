@@ -54,8 +54,18 @@ class ApiClient {
             const data = await response.text().then((text) => (text ? JSON.parse(text) : {}))
 
             if (!response.ok) {
+                // Debug logging for order and payment verification errors
+                if (endpoint === '/orders' || endpoint === '/orders/verify-payment') {
+                    console.error(`❌ ${endpoint} Request Failed:`, {
+                        status: response.status,
+                        statusText: response.statusText,
+                        responseData: data
+                    })
+                }
+
                 // Special handling for unauthorized requests
-                if (response.status === 401) {
+                // Don't clear token for payment verification endpoints as they might fail due to other reasons
+                if (response.status === 401 && !endpoint.includes('/verify-payment')) {
                     tokenManager.removeToken()
                     if (typeof window !== 'undefined') {
                         window.dispatchEvent(new Event('token-expired'))

@@ -21,6 +21,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 function ProductDetails() {
     const { id } = useParams()
     const addToCart = useCartStore((state) => state.addToCart)
+    const buyNow = useCartStore((state) => state.buyNow)
 
     // Fetch product data
     const { data: apiResponse, isLoading, error } = useProduct(id)
@@ -86,10 +87,34 @@ function ProductDetails() {
             price: Math.round(finalPrice),
             image: transformedProduct.images[0],
             selectedSize: selectedVariant.size,
+            variantId: selectedVariant._id, // Add actual variant ID
             quantity
         })
 
         toast.success(`Added ${transformedProduct.name} to cart!`, {
+            description: `₹${Math.round(finalPrice)} • Size: ${selectedVariant.size} • Qty: ${quantity}`
+        })
+    }
+
+    const handleBuyNow = () => {
+        if (!transformedProduct || !selectedVariant) return
+
+        const finalPrice =
+            purchaseOption === 'subscribe' && transformedProduct.subscription.available
+                ? transformedProduct.price * (1 - transformedProduct.subscription.discount / 100)
+                : transformedProduct.price
+
+        buyNow({
+            id: transformedProduct.id,
+            name: transformedProduct.name,
+            price: Math.round(finalPrice),
+            image: transformedProduct.images[0],
+            selectedSize: selectedVariant.size,
+            variantId: selectedVariant._id, // Add actual variant ID
+            quantity
+        })
+
+        toast.success(`Added ${transformedProduct.name} to cart for quick purchase!`, {
             description: `₹${Math.round(finalPrice)} • Size: ${selectedVariant.size} • Qty: ${quantity}`
         })
     }
@@ -189,12 +214,11 @@ function ProductDetails() {
                     <div className="relative">
                         <ProductImageCarousel images={transformedProduct.images} />
                         <div className="absolute top-4 right-4 lg:right-6 flex flex-col gap-2">
-                            {transformedProduct.bestseller && (
+                            {transformedProduct.bestseller ? (
                                 <Badge className="bg-red-500 text-white px-2 py-1 lg:px-3 text-xs font-semibold">BESTSELLER</Badge>
-                            )}
-                            {transformedProduct.newArrival && (
+                            ) : transformedProduct.newArrival ? (
                                 <Badge className="bg-green-500 text-white px-2 py-1 lg:px-3 text-xs font-semibold">NEW ARRIVAL</Badge>
-                            )}
+                            ) : null}
                         </div>
                     </div>
 
@@ -390,7 +414,9 @@ function ProductDetails() {
                                 className="flex-1 h-12 border-2 border-gray-300 text-gray-900 font-semibold hover:border-gray-400">
                                 ADD TO CART
                             </Button>
-                            <Button className="flex-1 h-11 lg:h-12 bg-primary hover:bg-primary/90 text-white font-semibold text-sm lg:text-base">
+                            <Button
+                                onClick={handleBuyNow}
+                                className="flex-1 h-11 lg:h-12 bg-primary hover:bg-primary/90 text-white font-semibold text-sm lg:text-base">
                                 BUY NOW
                             </Button>
                         </div>

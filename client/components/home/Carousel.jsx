@@ -11,6 +11,7 @@ const slides = [
         id: 1,
         link: '/products',
         image: '/images/carousel1.png',
+        mobileImage: '/images/mobile-banner-1.webp',
         alt: 'Discover Your Natural Glow',
         width: 1920,
         height: 1080
@@ -19,6 +20,7 @@ const slides = [
         id: 2,
         link: '/products',
         image: '/images/carousel1.png',
+        mobileImage: '/images/mobile-banner-2.webp',
         alt: 'Pure. Natural. Effective.',
         width: 1920,
         height: 1080
@@ -62,7 +64,18 @@ const Carousel = () => {
                     {slides.map((slide, index) => (
                         <CarouselItem key={slide.id}>
                             <Link href={slide.link}>
-                                <div className="relative w-full h-auto">
+                                <div className="relative w-full h-auto sm:hidden">
+                                    <Image
+                                        src={slide.mobileImage}
+                                        alt={slide.alt}
+                                        width={slide.width}
+                                        height={slide.height}
+                                        className="object-cover w-full h-auto"
+                                        priority={index === 0}
+                                        sizes="100vw"
+                                    />
+                                </div>
+                                <div className="hidden sm:block">
                                     <Image
                                         src={slide.image}
                                         alt={slide.alt}
@@ -72,7 +85,6 @@ const Carousel = () => {
                                         priority={index === 0}
                                         sizes="100vw"
                                     />
-                                    <div className="absolute inset-0 bg-black/10" />
                                 </div>
                             </Link>
                         </CarouselItem>

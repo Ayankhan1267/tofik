@@ -93,6 +93,59 @@ const useUserStore = create(
                 if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
                     window.location.href = '/'
                 }
+            },
+
+            // Preserve auth state during payment
+            preserveAuthDuringPayment: () => {
+                const { user, isAuthenticated } = get()
+                const token = tokenManager.getToken()
+
+                // Store auth state in session storage as backup during payment
+                if (typeof window !== 'undefined' && user && isAuthenticated && token) {
+                    sessionStorage.setItem(
+                        'payment_auth_backup',
+                        JSON.stringify({
+                            user,
+                            isAuthenticated,
+                            token,
+                            timestamp: Date.now()
+                        })
+                    )
+                    console.log('🔐 Auth state backed up for payment')
+                }
+            },
+
+            // Restore auth state after payment
+            restoreAuthAfterPayment: () => {
+                const { user, isAuthenticated } = get()
+                const token = tokenManager.getToken()
+
+                // If auth state is lost, try to restore from backup
+                if ((!user || !isAuthenticated || !token) && typeof window !== 'undefined') {
+                    const backup = sessionStorage.getItem('payment_auth_backup')
+                    if (backup) {
+                        try {
+                            const authBackup = JSON.parse(backup)
+                            // Only restore if backup is less than 30 minutes old
+                            if (Date.now() - authBackup.timestamp < 30 * 60 * 1000) {
+                                console.log('🔐 Restoring auth state after payment')
+                                tokenManager.setToken(authBackup.token)
+                                set({
+                                    user: authBackup.user,
+                                    isAuthenticated: authBackup.isAuthenticated
+                                })
+                                sessionStorage.removeItem('payment_auth_backup')
+                                return true
+                            } else {
+                                sessionStorage.removeItem('payment_auth_backup')
+                            }
+                        } catch (error) {
+                            console.error('Failed to restore auth backup:', error)
+                            sessionStorage.removeItem('payment_auth_backup')
+                        }
+                    }
+                }
+                return false
             }
         }),
         {

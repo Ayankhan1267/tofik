@@ -22,9 +22,8 @@ import HeaderCategories from './HeaderCategories'
 
 const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
-    const [isCartOpen, setIsCartOpen] = useState(false)
     const [isLoginOpen, setIsLoginOpen] = useState(false)
-    const totalItems = useCartStore((state) => state.totalItems)
+    const { totalItems, isCartOpen, setCartOpen } = useCartStore()
     const router = useRouter()
 
     const { user, isAuthenticated, isLoading } = useUserStore()
@@ -120,7 +119,7 @@ const Header = () => {
 
                         {/* Cart Icon with Badge */}
                         <button
-                            onClick={() => setIsCartOpen(true)}
+                            onClick={() => setCartOpen(true)}
                             className="p-2 relative flex-shrink-0">
                             <ShoppingCart className="h-6 w-6 text-gray-600" />
                             {totalItems > 0 && (
@@ -185,7 +184,7 @@ const Header = () => {
 
             <CartSidebar
                 isOpen={isCartOpen}
-                onClose={() => setIsCartOpen(false)}
+                onClose={() => setCartOpen(false)}
             />
 
             <LoginModal

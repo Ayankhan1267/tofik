@@ -1,13 +1,10 @@
-import responseMessage from "../constant/responseMessage.js"
-import httpError from "../util/httpError.js"
+import responseMessage from '../constant/responseMessage.js'
+import httpError from '../util/httpError.js'
 
 export default (roles) => {
     return (req, _res, next) => {
         try {
             const user = req.authenticatedUser
-
-            console.log(user.role);
-            
 
             if (!user) {
                 return httpError(next, new Error(responseMessage.AUTH.UNAUTHORIZED), req, 401)

@@ -1,10 +1,10 @@
 @baseUrl = http://localhost:5000/v1
 @contentType = application/json
 
-@phoneNumber = +917008974795
-@otp = 193686
+@phoneNumber = +919422734611
+@otp = 325727
 @accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NTIwNDU2OTQsImV4cCI6MTc1MjEzMjA5NH0.wWCOtdNju4fSy19y2804IfPMGWeDfkMPfijudz7mpYw
-@addressId = 6840bf5e8d38d3b24e701dde
+@addressId = 6876700496421837937ba4e7
 
 
 
@@ -63,6 +63,7 @@ Authorization: Bearer {{accessToken}}
     "state": "Maharashtra",
     "pincode": "400001",
     "country": "India",
+    "landmark":"Near Station",
     "isDefault": true
 }
 
@@ -78,6 +79,7 @@ Authorization: Bearer {{accessToken}}
     "city": "Pune",
     "state": "Maharashtra",
     "pincode": "411001",
+    "landmark":"Near Station Updated",
     "isDefault": false
 }
 

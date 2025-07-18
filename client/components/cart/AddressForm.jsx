@@ -61,12 +61,6 @@ const AddressForm = ({ onBack, onSubmit }) => {
             newErrors.name = 'Name should only contain letters and spaces'
         }
 
-        if (!formData.phone.trim()) {
-            newErrors.phone = 'Phone number is required'
-        } else if (!/^\d{10}$/.test(formData.phone.trim())) {
-            newErrors.phone = 'Please enter a valid 10-digit phone number'
-        }
-
         if (formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
             newErrors.email = 'Please enter a valid email address'
         }

@@ -1,243 +1,209 @@
 'use client'
 
-import { useEffect, useState, useRef, Suspense } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { CheckCircle, Package, Clock, Truck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Check } from 'lucide-react'
-import Image from 'next/image'
+import { Card, CardContent } from '@/components/ui/card'
+import { useGetOrder } from '@/hooks/useOrders'
 import Link from 'next/link'
-import useCartStore from '@/store/cartStore'
 
-const OrderConfirmationComponent = () => {
-    const router = useRouter()
+function OrderConfirmationContent() {
     const searchParams = useSearchParams()
-    const [orderData, setOrderData] = useState(null)
-    const [isLoading, setIsLoading] = useState(true)
-    const [isMounted, setIsMounted] = useState(false)
-    const { clearCart } = useCartStore()
-    const hasProcessed = useRef(false)
+    const orderId = searchParams.get('orderId')
 
-    // First useEffect to handle mounting
-    useEffect(() => {
-        setIsMounted(true)
-    }, [])
+    const {
+        data: orderResponse,
+        isLoading,
+        error
+    } = useGetOrder(orderId, {
+        enabled: !!orderId
+    })
 
-    useEffect(() => {
-        if (hasProcessed.current) {
-            return
-        }
-
-        let isComponentMounted = true
-        const orderId = searchParams.get('orderId')
-
-        const checkOrderData = () => {
-            if (!isComponentMounted || hasProcessed.current) return false
-
-            let storedOrderData = localStorage.getItem('orderData')
-
-            if (!storedOrderData && orderId) {
-                const backupKey = `orderData_${orderId}`
-                storedOrderData = localStorage.getItem(backupKey)
-            }
-
-            if (storedOrderData) {
-                try {
-                    const parsedOrderData = JSON.parse(storedOrderData)
-
-                    if (isMounted && !hasProcessed.current) {
-                        hasProcessed.current = true
-                        setOrderData(parsedOrderData)
-                        setIsLoading(false)
-
-                        clearCart()
-
-                        localStorage.removeItem('orderData')
-                        if (orderId) {
-                            localStorage.removeItem(`orderData_${orderId}`)
-                        }
-                    }
-                    return true
-                } catch (error) {
-                    if (isMounted && !hasProcessed.current) {
-                        hasProcessed.current = true
-                        setIsLoading(false)
-                        router.push('/')
-                    }
-                    return false
-                }
-            }
-            return false
-        }
-
-        const dataFound = checkOrderData()
-
-        if (!dataFound && isMounted && !hasProcessed.current) {
-            const timeoutId = setTimeout(() => {
-                if (!isMounted || hasProcessed.current) return
-                const retryFound = checkOrderData()
-                if (!retryFound && isMounted && !hasProcessed.current) {
-                    hasProcessed.current = true
-                    setIsLoading(false)
-                    router.push('/')
-                }
-            }, 500)
-
-            return () => {
-                isComponentMounted = false
-                clearTimeout(timeoutId)
-            }
-        }
-
-        return () => {
-            isComponentMounted = false
-        }
-    }, [isMounted, searchParams, router, clearCart])
-
-    // Show loading state until component is mounted and data is loaded
-    if (!isMounted || isLoading || !orderData) {
+    if (isLoading) {
         return (
-            <div className="min-h-screen flex items-center justify-center">
-                <div className="flex flex-col items-center">
-                    <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mb-4"></div>
-                    <p className="text-gray-600">Loading your order confirmation...</p>
+            <div className="min-h-screen flex items-center justify-center ">
+                <div className="text-center">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-500 mx-auto mb-4"></div>
+                    <p className="text-gray-600">Loading order details...</p>
                 </div>
             </div>
         )
     }
 
+    if (error || !orderResponse?.data) {
+        return (
+            <div className="min-h-screen flex items-center justify-center ">
+                <div className="text-center">
+                    <h1 className="text-2xl font-bold text-gray-900 mb-4">Order Not Found</h1>
+                    <p className="text-gray-600 mb-6">We couldn't find the order you're looking for.</p>
+                    <Link href="/">
+                        <Button className="bg-teal-500 hover:bg-teal-600">Continue Shopping</Button>
+                    </Link>
+                </div>
+            </div>
+        )
+    }
+
+    const order = orderResponse.data
+
     return (
-        <div className="min-h-screen ">
-            <div className="max-w-4xl mx-auto px-4 py-8">
+        <div className="min-h-screen  py-8">
+            <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+                {/* Success Header */}
                 <div className="text-center mb-8">
-                    <h1 className="text-3xl font-semibold text-primary mb-4">
-                        Woohoo!
-                        <span className="text-gray-900 ml-2">Your order is confirmed</span>
+                    <h1 className="text-3xl font-bold mb-2">
+                        <span className="text-teal-500">Woohoo!</span> Your order is confirmed
                     </h1>
-                    <p className="text-gray-600 max-w-lg mx-auto">
-                        Seat tight, your product is on the right away. We'll notify you as soon as your shipment is on its way.
+                    <p className="text-gray-600 text-sm mb-6">
+                        Rabt will start working on the right away.
+                        <br />
+                        We'll notify you as soon as it ships.
                     </p>
-                </div>
 
-                <div className="flex items-center justify-center space-x-8 mb-12">
-                    <div className="flex flex-col items-center">
-                        <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center mb-2">
-                            <Check className="w-6 h-6 text-white" />
-                        </div>
-                        <span className="text-sm text-gray-700 font-medium">Ordered placed</span>
-                    </div>
-
-                    <div className="flex-1 h-px bg-gray-300 max-w-24"></div>
-
-                    <div className="flex flex-col items-center">
-                        <div className="w-12 h-12 border-2 border-gray-300 rounded-full flex items-center justify-center mb-2">
-                            <div className="w-5 h-5 bg-gray-300 rounded-full"></div>
-                        </div>
-                        <span className="text-sm text-gray-600">Ready to ship</span>
-                    </div>
-
-                    <div className="flex-1 h-px bg-gray-300 max-w-24"></div>
-
-                    <div className="flex flex-col items-center">
-                        <div className="w-12 h-12 border-2 border-gray-300 rounded-full flex items-center justify-center mb-2">
-                            <div className="w-5 h-5 bg-gray-300 rounded-full"></div>
-                        </div>
-                        <span className="text-sm text-gray-600 text-center">
-                            Expected delivery
-                            <br />
-                            within 24
-                        </span>
-                    </div>
-                </div>
-
-                <div className="text-center mb-8">
-                    <Button
-                        variant="outline"
-                        className="px-8 py-2 border-primary text-primary hover:bg-primary hover:text-white">
-                        View Your Order
-                    </Button>
-                </div>
-
-                <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
-                    <h2 className="text-xl font-bold text-gray-900 mb-6">Order Details</h2>
-
-                    <div className="mb-6">
-                        <div className="flex justify-between text-sm mb-4">
-                            <span className="text-gray-600">Confirmation number:</span>
-                            <span className="font-medium text-gray-900">{orderData.id}</span>
-                        </div>
-                    </div>
-
-                    {orderData.items.map((item) => (
-                        <div
-                            key={`${item.id}-${item.selectedSize}`}
-                            className="flex items-center gap-4 p-4  rounded-lg mb-4">
-                            <div className="w-20 h-20 bg-gradient-to-br from-orange-200 to-red-200 rounded-lg overflow-hidden flex-shrink-0">
-                                {item.image ? (
-                                    <Image
-                                        src={item.image}
-                                        alt={item.name}
-                                        width={80}
-                                        height={80}
-                                        className="w-full h-full object-cover"
-                                    />
-                                ) : (
-                                    <div className="w-full h-full bg-orange-400 rounded-md"></div>
-                                )}
+                    {/* Status Tracker */}
+                    <div className="flex items-center justify-center mb-8">
+                        <div className="flex items-center space-x-8">
+                            {/* Ordered */}
+                            <div className="flex flex-col items-center">
+                                <div className="w-8 h-8 bg-gray-800 rounded-full flex items-center justify-center mb-2">
+                                    <CheckCircle className="w-4 h-4 text-white" />
+                                </div>
+                                <div className="text-center">
+                                    <p className="text-sm font-medium text-gray-900">Ordered</p>
+                                    <p className="text-xs text-gray-500">{new Date(order.createdAt).toLocaleDateString()}</p>
+                                </div>
                             </div>
-                            <div className="flex-1">
-                                <h3 className="font-semibold text-gray-900 mb-1">{item.name}</h3>
-                                <p className="text-gray-600 text-sm mb-1">Transaction ID: #{Date.now()}</p>
-                                <p className="text-gray-600 text-sm">Qty: {item.quantity}</p>
-                            </div>
-                            <div className="text-right">
-                                <p className="text-xl font-bold text-gray-900">₹{item.price}</p>
-                            </div>
-                        </div>
-                    ))}
-                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="bg-white rounded-lg border border-gray-200 p-6">
-                        <h3 className="font-bold text-gray-900 mb-4">Shipping address</h3>
-                        <div className="text-sm text-gray-600 space-y-1">
-                            <p className="font-medium text-gray-900">{orderData.address.name}</p>
-                            <p>
-                                {orderData.address.houseNumber}, {orderData.address.roadName}
-                            </p>
-                            <p>Pincode: {orderData.address.pincode}</p>
-                            <p>Phone: {orderData.address.phone}</p>
-                            {orderData.address.email && <p>Email: {orderData.address.email}</p>}
-                        </div>
-                    </div>
+                            {/* Connection Line */}
+                            <div className="w-16 h-0.5 bg-gray-300"></div>
 
-                    <div className="bg-white rounded-lg border border-gray-200 p-6">
-                        <h3 className="font-bold text-gray-900 mb-4">Paid With UPI</h3>
-                        <div className="text-sm text-gray-600 space-y-2">
-                            <div className="flex justify-between">
-                                <span>Cart MRP:</span>
-                                <span>₹{orderData.subtotal}</span>
+                            {/* Ready to ship */}
+                            <div className="flex flex-col items-center">
+                                <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center mb-2">
+                                    <Package className="w-4 h-4 text-gray-600" />
+                                </div>
+                                <div className="text-center">
+                                    <p className="text-sm font-medium text-gray-900">Ready to ship</p>
+                                    <p className="text-xs text-gray-500">In process</p>
+                                </div>
                             </div>
-                            <div className="flex justify-between">
-                                <span>Cart Discount:</span>
-                                <span>₹{orderData.discount}</span>
-                            </div>
-                            <div className="flex justify-between">
-                                <span>Shipping:</span>
-                                <span>{orderData.shipping === 0 ? 'Free' : `₹${orderData.shipping}`}</span>
-                            </div>
-                            <div className="border-t pt-2 mt-3">
-                                <div className="flex justify-between font-bold text-lg text-gray-900">
-                                    <span>You Pay</span>
-                                    <span>₹{orderData.total}</span>
+
+                            {/* Connection Line */}
+                            <div className="w-16 h-0.5 bg-gray-300"></div>
+
+                            {/* Expected delivery */}
+                            <div className="flex flex-col items-center">
+                                <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center mb-2">
+                                    <Truck className="w-4 h-4 text-gray-600" />
+                                </div>
+                                <div className="text-center">
+                                    <p className="text-sm font-medium text-gray-900">Expected delivery</p>
+                                    <p className="text-xs text-gray-500">3-5 days</p>
                                 </div>
                             </div>
                         </div>
                     </div>
+
+                    {/* View Order Button */}
+                    <Link href="/profile/orders">
+                        <Button className="bg-teal-500 hover:bg-teal-600 text-white px-8 py-2 rounded-md">View Your Order</Button>
+                    </Link>
                 </div>
 
-                <div className="text-center mt-8">
+                {/* Lorem ipsum text */}
+                <div className="text-center text-sm text-gray-600 mb-8">
+                    Lorem ipsum dolor sit amet consectetur. Nulla ultricies volutpat interdum neque molestudque rutrum in elit.
+                </div>
+
+                {/* Order Details */}
+                <Card className="mb-6">
+                    <CardContent className="p-6">
+                        <h2 className="text-xl font-bold text-gray-900 mb-4 text-center">Order Details</h2>
+                        <p className="text-center text-sm text-gray-600 mb-6">
+                            Confirmation number: <span className="font-medium">{order.orderNumber}</span>
+                        </p>
+
+                        {/* Product Items */}
+                        <div className="space-y-4 mb-6">
+                            {order.items?.map((item, index) => (
+                                <div
+                                    key={index}
+                                    className="flex items-center justify-between p-4 border rounded-lg">
+                                    <div className="flex items-center gap-4">
+                                        <div className="w-16 h-16 bg-gradient-to-br from-orange-300 to-red-400 rounded-lg overflow-hidden">
+                                            {item.productSnapshot?.image ? (
+                                                <img
+                                                    src={item.productSnapshot.image}
+                                                    alt={item.productSnapshot.name}
+                                                    className="w-full h-full object-contain"
+                                                />
+                                            ) : (
+                                                <div className="w-full h-full flex items-center justify-center">
+                                                    <Package className="w-8 h-8 text-white" />
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div>
+                                            <h4 className="font-semibold text-gray-900">{item.productSnapshot?.name}</h4>
+                                            <p className="text-sm text-gray-600">Transaction ID: {order.payment?.transactionId || 'N/A'}</p>
+                                            <p className="text-sm text-gray-600">QTY: {item.quantity}</p>
+                                        </div>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="font-bold text-lg">₹{item.price?.final * item.quantity}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Shipping and Payment Grid */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Shipping Address */}
+                            <div>
+                                <h3 className="font-semibold text-gray-900 mb-3">Shipping address</h3>
+                                <div className="text-sm text-gray-600 space-y-1">
+                                    <p className="font-medium text-gray-900">{order.shippingAddress?.contactName}</p>
+                                    <p>{order.shippingAddress?.street}</p>
+                                    {order.shippingAddress?.landmark && <p>{order.shippingAddress.landmark}</p>}
+                                    <p>
+                                        {order.shippingAddress?.city}, {order.shippingAddress?.state}
+                                    </p>
+                                    <p>{order.shippingAddress?.pincode}</p>
+                                </div>
+                            </div>
+
+                            {/* Payment Details */}
+                            <div>
+                                <h3 className="font-semibold text-gray-900 mb-3">Paid With {order.payment?.method || 'UPI'}</h3>
+                                <div className="text-sm space-y-2">
+                                    <div className="flex justify-between">
+                                        <span className="text-gray-600">Cart Total (1 item):</span>
+                                        <span className="text-gray-900">₹{order.pricing?.subtotal}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span className="text-gray-600">Cart Discount:</span>
+                                        <span className="text-gray-900">₹{order.pricing?.couponDiscount || 0}</span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                        <span className="text-gray-600">Shipping:</span>
+                                        <span className="text-gray-900">₹{order.pricing?.shippingCharges || 0}</span>
+                                    </div>
+                                    <hr className="my-2" />
+                                    <div className="flex justify-between font-semibold">
+                                        <span>You Pay</span>
+                                        <span>₹{order.pricing?.total}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                {/* Continue Shopping Button */}
+                <div className="text-center">
                     <Link href="/">
-                        <Button className="">Continue Shopping</Button>
+                        <Button className="bg-teal-500 hover:bg-teal-600 text-white px-12 py-3 rounded-md">Continue Shopping</Button>
                     </Link>
                 </div>
             </div>
@@ -247,8 +213,17 @@ const OrderConfirmationComponent = () => {
 
 export default function OrderConfirmationPage() {
     return (
-        <Suspense>
-            <OrderConfirmationComponent />
+        <Suspense
+            fallback={
+                <div className="min-h-screen flex items-center justify-center ">
+                    <div className="text-center">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-500 mx-auto mb-4"></div>
+                        <p className="text-gray-600">Loading...</p>
+                    </div>
+                </div>
+            }>
+            <OrderConfirmationContent />
         </Suspense>
     )
 }
+

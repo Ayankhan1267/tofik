@@ -23,10 +23,13 @@ const MyAddressesPage = () => {
         city: '',
         state: '',
         street: '',
+        landmark: '',
         type: 'home',
         country: 'India',
         isDefault: false
     })
+
+    console.log(newAddress)
 
     // Initialize addresses when user data is available
     useEffect(() => {
@@ -50,6 +53,7 @@ const MyAddressesPage = () => {
             city: '',
             state: '',
             street: '',
+            landmark: '',
             type: 'home',
             country: 'India',
             isDefault: false
@@ -76,6 +80,10 @@ const MyAddressesPage = () => {
             toast.error('Street address is required')
             return
         }
+        if (!newAddress.landmark.trim()) {
+            toast.error('Landmark is required')
+            return
+        }
 
         // Validate pincode format (6 digits)
         if (!/^\d{6}$/.test(newAddress.pincode)) {
@@ -89,6 +97,7 @@ const MyAddressesPage = () => {
             city: newAddress.city.trim(),
             state: newAddress.state.trim(),
             pincode: newAddress.pincode.trim(),
+            landmark: newAddress.landmark.trim(),
             country: newAddress.country,
             isDefault: newAddress.isDefault
         }
@@ -107,6 +116,7 @@ const MyAddressesPage = () => {
             city: address.city,
             state: address.state,
             street: address.street,
+            landmark: address.landmark || '',
             type: address.type,
             country: address.country || 'India',
             isDefault: address.isDefault
@@ -133,6 +143,10 @@ const MyAddressesPage = () => {
             toast.error('Street address is required')
             return
         }
+        if (!newAddress.landmark.trim()) {
+            toast.error('Landmark is required')
+            return
+        }
 
         if (!/^\d{6}$/.test(newAddress.pincode)) {
             toast.error('Pincode must be exactly 6 digits')
@@ -145,6 +159,7 @@ const MyAddressesPage = () => {
             city: newAddress.city.trim(),
             state: newAddress.state.trim(),
             pincode: newAddress.pincode.trim(),
+            landmark: newAddress.landmark.trim(),
             country: newAddress.country,
             isDefault: newAddress.isDefault
         }
@@ -293,6 +308,17 @@ const MyAddressesPage = () => {
                                         value={newAddress.street}
                                         onChange={handleInputChange}
                                         placeholder="Street Address, House/Building Number"
+                                        className="w-full"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Landmark*</label>
+                                    <Input
+                                        type="text"
+                                        name="landmark"
+                                        value={newAddress.landmark}
+                                        onChange={handleInputChange}
+                                        placeholder="Nearby landmark"
                                         className="w-full"
                                     />
                                 </div>

@@ -1,35 +1,28 @@
-import axios from 'axios';
-import config from '../config/config.js';
+import axios from 'axios'
+import config from '../config/config.js'
 
 export default {
     async getToken() {
         try {
             const response = await axios.post(`${config.shiprocket.apiUrl}/auth/login`, {
                 email: config.shiprocket.email,
-                password: config.shiprocket.password,
-            });
+                password: config.shiprocket.password
+            })
 
-            return response.data.token;
+            return response.data.token
         } catch (err) {
-
-            throw new Error(`Failed to authenticate with error: ${err.response?.data?.message || err.message}`);
+            throw new Error(`Failed to authenticate with error: ${err.response?.data?.message || err.message}`)
         }
     },
 
     async createOrder(orderData, token) {
         try {
-            const response = await axios.post(
-                `${config.shiprocket.apiUrl}/orders/create/adhoc`,
-                orderData,
-                {
-                    headers: { Authorization: `Bearer ${token}}` },
-                }
-            );
-            return response.data;
-
+            const response = await axios.post(`${config.shiprocket.apiUrl}/orders/create/adhoc`, orderData, {
+                headers: { Authorization: `Bearer ${token}}` }
+            })
+            return response.data
         } catch (err) {
-
-            throw new Error(`Failed to create Shiprocket order with error: ${err.response?.data?.message || err.message}`);
+            throw new Error(`Failed to create Shiprocket order with error: ${err.response?.data?.message || err.message}`)
         }
     },
 
@@ -39,12 +32,12 @@ export default {
                 `${config.shiprocket.apiUrl}/courier/generate/pickup`,
                 { shipment_id: shipmentId },
                 {
-                    headers: { Authorization: `Bearer ${token}` },
+                    headers: { Authorization: `Bearer ${token}` }
                 }
-            );
-            return response.data;
+            )
+            return response.data
         } catch (err) {
-            throw new Error(`Failed to request pickup with error: ${err.response?.data?.message || err.message}`);
+            throw new Error(`Failed to request pickup with error: ${err.response?.data?.message || err.message}`)
         }
     },
 
@@ -54,33 +47,30 @@ export default {
                 `${config.shiprocket.apiUrl}/manifests/generate`,
                 { shipment_id: shipmentId },
                 {
-                    headers: { Authorization: `Bearer ${token}` },
+                    headers: { Authorization: `Bearer ${token}` }
                 }
-            );
-            return response.data;
+            )
+            return response.data
         } catch (err) {
-            throw new Error(`Failed to generate label with error: ${err.response?.data?.message || err.message}`);
+            throw new Error(`Failed to generate label with error: ${err.response?.data?.message || err.message}`)
         }
     },
 
     async trackShipment(shipping_id, token) {
         try {
-            const response = await axios.get(
-                `${config.shiprocket.apiUrl}/courier/track/shipment/${shipping_id}`,
-                {
-                    headers: { Authorization: `Bearer ${token}` },
-                }
-            );
-            return response.data;
+            const response = await axios.get(`${config.shiprocket.apiUrl}/courier/track/shipment/${shipping_id}`, {
+                headers: { Authorization: `Bearer ${token}` }
+            })
+            return response.data
         } catch (err) {
-            throw new Error(`Failed to track shipment with error: ${err.response?.data?.message || err.message}`);
+            throw new Error(`Failed to track shipment with error: ${err.response?.data?.message || err.message}`)
         }
     },
 
     async cancelOrder(orderIds, token) {
         try {
             if (!Array.isArray(orderIds) || orderIds.length === 0) {
-                throw new Error('orderIds must be a non-empty array of Shiprocket order IDs');
+                throw new Error('orderIds must be a non-empty array of Shiprocket order IDs')
             }
             const response = await axios.post(
                 `${config.shiprocket.apiUrl}/orders/cancel`,
@@ -88,35 +78,34 @@ export default {
                 {
                     headers: {
                         'Content-Type': 'application/json',
-                        Authorization: `Bearer ${token}`,
-                    },
+                        Authorization: `Bearer ${token}`
+                    }
                 }
-            );
-            console.log('Shiprocket cancel order response:', response.data);
-            return response.data;
+            )
+            console.log('Shiprocket cancel order response:', response.data)
+            return response.data
         } catch (err) {
-            console.error('Shiprocket cancel order error:', err.response?.data || err.message);
-            throw new Error(`Failed to cancel Shiprocket order: ${err.response?.data?.message || err.message}`);
+            console.error('Shiprocket cancel order error:', err.response?.data || err.message)
+            throw new Error(`Failed to cancel Shiprocket order: ${err.response?.data?.message || err.message}`)
         }
     },
 
     async getDetailsOfSpecificShipment(shipmentId, token) {
         try {
             const response = await axios.get(`${config.shiprocket.apiUrl}/shipments/${shipmentId}`, {
-                headers: { Authorization: `Bearer ${token}}` },
-            });
+                headers: { Authorization: `Bearer ${token}}` }
+            })
 
-            return response.data;
+            return response.data
         } catch (err) {
-
-            throw new Error(`Failed to cancel Shiprocket shipment: ${err.response?.data?.message || err.message}`);
+            throw new Error(`Failed to cancel Shiprocket shipment: ${err.response?.data?.message || err.message}`)
         }
     },
 
     async cancelShipment(awbs, token) {
         try {
             if (!Array.isArray(awbs) || awbs.length === 0 || awbs.length > 2000) {
-                throw new Error('awbs must be a non-empty array of up to 2000 AWB numbers');
+                throw new Error('awbs must be a non-empty array of up to 2000 AWB numbers')
             }
             const response = await axios.post(
                 `${config.shiprocket.apiUrl}/orders/cancel/shipment/awbs`,
@@ -124,14 +113,13 @@ export default {
                 {
                     headers: {
                         'Content-Type': 'application/json',
-                        Authorization: `Bearer ${token}`,
-                    },
+                        Authorization: `Bearer ${token}`
+                    }
                 }
-            );
-            return response.data;
+            )
+            return response.data
         } catch (err) {
-            throw new Error(`Failed to cancel Shiprocket shipment: ${err.response?.data?.message || err.message}`);
+            throw new Error(`Failed to cancel Shiprocket shipment: ${err.response?.data?.message || err.message}`)
         }
-    },
-};
-
+    }
+}

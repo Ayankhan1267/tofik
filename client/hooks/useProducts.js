@@ -111,6 +111,19 @@ export const transformProductData = (apiProduct) => {
     const defaultVariant = apiProduct.variants?.find((v) => v.isDefault) || apiProduct.variants?.[0]
     const primaryImage = apiProduct.images?.find((img) => img.isPrimary)?.url || apiProduct.images?.[0]?.url
 
+    // Transform variants to include all necessary data
+    const variants =
+        apiProduct.variants?.map((variant) => ({
+            id: variant._id || variant.id,
+            size: variant.size,
+            price: variant.price?.discounted || variant.price,
+            originalPrice: variant.price?.original || variant.price,
+            stock: variant.stock,
+            sku: variant.sku,
+            weight: variant.weight,
+            isDefault: variant.isDefault || false
+        })) || []
+
     return {
         id: apiProduct._id || apiProduct.id,
         name: apiProduct.name,
@@ -121,8 +134,10 @@ export const transformProductData = (apiProduct) => {
         price: defaultVariant?.price?.discounted || apiProduct.currentPrice || apiProduct.basePrice,
         originalPrice: defaultVariant?.price?.original || apiProduct.basePrice,
         discount: apiProduct.discountPercentage ? `${apiProduct.discountPercentage}% OFF` : null,
-        sizes: apiProduct.variants?.map((v) => v.size) || [],
+        variants: variants,
+        sizes: variants.map((v) => v.size),
         defaultSize: defaultVariant?.size || '100g',
+        defaultVariantId: defaultVariant?._id || defaultVariant?.id,
         bestseller: apiProduct.badges?.includes('bestseller') || false
     }
 }

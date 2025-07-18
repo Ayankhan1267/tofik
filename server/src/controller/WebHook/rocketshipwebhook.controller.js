@@ -8,6 +8,9 @@ export default {
         try {
             const { awb, courier_name, current_status, current_status_id, shipment_status, shipment_id, order_id } = req.body;
 
+            console.log(req.body);
+            console.log("WEBHOOK CALL", awb, courier_name, current_status, current_status_id, shipment_status, shipment_id, order_id);
+
 
             if (!shipment_id && !order_id) {
                 console.error('Invalid webhook payload: Missing shipment_id, and order_id', req.body);
