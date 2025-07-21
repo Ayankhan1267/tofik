@@ -1,39 +1,209 @@
 'use client'
 
+import { useState, useCallback } from 'react'
 import Image from 'next/image'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Package } from 'lucide-react'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Package, Clock, CheckCircle, XCircle, Truck, MapPin, Phone, Calendar } from 'lucide-react'
+import { useGetOrderHistory, useCancelOrder, useTrackOrder } from '@/hooks/useOrders'
+import { toast } from 'sonner'
+import { format } from 'date-fns'
 
 const MyOrdersPage = () => {
-    // Sample order data - replace with actual API data
-    const orders = [
-        {
-            id: 1,
-            productName: 'Pure Radiance Oil',
-            price: '₹408',
-            date: 'May 12, 2025',
-            status: 'Shipped',
-            quantity: 1,
-            variant: '100ml',
-            image: '/images/product1.png'
-        }
-        // Add more orders as needed
-    ]
+    const [selectedOrderId, setSelectedOrderId] = useState(null)
+    const [showTrackingModal, setShowTrackingModal] = useState(false)
+    const [showCancelDialog, setCancelDialog] = useState(false)
+    const [cancelReason, setCancelReason] = useState('')
 
-    const getStatusColor = (status) => {
-        switch (status.toLowerCase()) {
-            case 'shipped':
-                return 'bg-green-100 text-green-800'
-            case 'pending':
-                return 'bg-yellow-100 text-yellow-800'
-            case 'delivered':
-                return 'bg-blue-100 text-blue-800'
-            case 'cancelled':
-                return 'bg-red-100 text-red-800'
-            default:
-                return 'bg-gray-100 text-gray-800'
+    // Fetch orders data
+    const { data: ordersData, isLoading, error, refetch } = useGetOrderHistory()
+
+    // Track order data
+    const {
+        data: trackingData,
+        isLoading: isTrackingLoading,
+        refetch: refetchTracking
+    } = useTrackOrder(selectedOrderId, {
+        enabled: !!selectedOrderId && showTrackingModal
+    })
+
+    // Cancel order mutation
+    const cancelOrderMutation = useCancelOrder()
+
+    const orders = ordersData?.data?.orders || []
+
+    const getStatusConfig = (status, isPaid) => {
+        const configs = {
+            pending: {
+                color: 'bg-yellow-100 text-yellow-800 border-yellow-200',
+                icon: Clock,
+                label: 'Pending'
+            },
+            confirmed: {
+                color: 'bg-blue-100 text-blue-800 border-blue-200',
+                icon: CheckCircle,
+                label: 'Confirmed'
+            },
+            processing: {
+                color: 'bg-orange-100 text-orange-800 border-orange-200',
+                icon: Package,
+                label: 'Processing'
+            },
+            shipped: {
+                color: 'bg-purple-100 text-purple-800 border-purple-200',
+                icon: Truck,
+                label: 'Shipped'
+            },
+            delivered: {
+                color: 'bg-green-100 text-green-800 border-green-200',
+                icon: CheckCircle,
+                label: 'Delivered'
+            },
+            cancelled: {
+                color: 'bg-red-100 text-red-800 border-red-200',
+                icon: XCircle,
+                label: 'Cancelled'
+            }
         }
+
+        const config = configs[status?.toLowerCase()] || configs.pending
+
+        // Override for unpaid orders
+        if (!isPaid && (status === 'pending' || status === 'processing')) {
+            config.label = 'Payment Pending'
+            config.color = 'bg-red-100 text-red-800 border-red-200'
+        }
+
+        return config
+    }
+
+    const formatPrice = (price, currency = 'INR') => {
+        return new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: currency,
+            maximumFractionDigits: 0
+        }).format(price)
+    }
+
+    const formatDate = (dateString) => {
+        try {
+            return format(new Date(dateString), 'MMM dd, yyyy')
+        } catch {
+            return 'N/A'
+        }
+    }
+
+    const handleTrackOrder = useCallback((orderId) => {
+        setSelectedOrderId(orderId)
+        setShowTrackingModal(true)
+    }, [])
+
+    const handleCancelOrder = useCallback(
+        async (orderId) => {
+            if (!cancelReason.trim()) {
+                toast.error('Please provide a reason for cancellation')
+                return
+            }
+
+            try {
+                await cancelOrderMutation.mutateAsync({
+                    orderId,
+                    reason: cancelReason
+                })
+                setCancelDialog(false)
+                setCancelReason('')
+                setSelectedOrderId(null)
+                refetch()
+            } catch (error) {
+                console.error('Failed to cancel order:', error)
+            }
+        },
+        [cancelReason, cancelOrderMutation, refetch]
+    )
+
+    const openCancelDialog = (orderId) => {
+        setSelectedOrderId(orderId)
+        setCancelDialog(true)
+    }
+
+    const getMainProductImage = (order) => {
+        const firstItem = order.items?.[0]
+        if (firstItem?.product?.images?.length > 0) {
+            const primaryImage = firstItem.product.images.find((img) => img.isPrimary)
+            return primaryImage?.url || firstItem.product.images[0]?.url
+        }
+        return firstItem?.productSnapshot?.image || '/images/product-img.png'
+    }
+
+    const getProductName = (order) => {
+        const firstItem = order.items?.[0]
+        return firstItem?.productSnapshot?.name || firstItem?.product?.name || 'Unknown Product'
+    }
+
+    const getVariantInfo = (order) => {
+        const firstItem = order.items?.[0]
+        const variant = firstItem?.variant
+        if (variant?.size) {
+            return variant.size
+        }
+        return 'Standard'
+    }
+
+    if (isLoading) {
+        return (
+            <div>
+                <div className="bg-[#D4F2F4] px-6 py-4 border-b border-gray-200">
+                    <h1 className="text-xl font-semibold text-gray-900">My Orders</h1>
+                </div>
+                <div className="p-6 space-y-4">
+                    {[...Array(3)].map((_, i) => (
+                        <div
+                            key={i}
+                            className="p-4 border border-gray-200 rounded-lg">
+                            <div className="flex items-center space-x-4">
+                                <Skeleton className="w-20 h-20 rounded-lg" />
+                                <div className="flex-1 space-y-2">
+                                    <Skeleton className="h-4 w-48" />
+                                    <Skeleton className="h-3 w-24" />
+                                </div>
+                                <div className="space-y-2">
+                                    <Skeleton className="h-4 w-20" />
+                                    <Skeleton className="h-3 w-16" />
+                                </div>
+                                <div className="space-y-2">
+                                    <Skeleton className="h-8 w-24" />
+                                    <Skeleton className="h-6 w-16" />
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        )
+    }
+
+    if (error) {
+        return (
+            <div>
+                <div className="bg-[#D4F2F4] px-6 py-4 border-b border-gray-200">
+                    <h1 className="text-xl font-semibold text-gray-900">My Orders</h1>
+                </div>
+                <div className="p-6">
+                    <div className="text-center py-12">
+                        <XCircle className="mx-auto h-12 w-12 text-red-400 mb-4" />
+                        <h3 className="text-lg font-medium text-gray-900 mb-2">Failed to load orders</h3>
+                        <p className="text-gray-600 mb-4">Please try again later.</p>
+                        <Button
+                            onClick={() => refetch()}
+                            variant="outline">
+                            Retry
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        )
     }
 
     return (
@@ -41,61 +211,130 @@ const MyOrdersPage = () => {
             {/* Header */}
             <div className="bg-[#D4F2F4] px-6 py-4 border-b border-gray-200">
                 <h1 className="text-xl font-semibold text-gray-900">My Orders</h1>
+                {orders.length > 0 && (
+                    <p className="text-sm text-gray-600 mt-1">{ordersData?.data?.pagination?.totalItems || orders.length} orders found</p>
+                )}
             </div>
 
             {/* Orders List */}
             <div className="p-6">
                 {orders.length > 0 ? (
-                    <div className="space-y-4">
-                        {orders.map((order) => (
-                            <div
-                                key={order.id}
-                                className="p-4 border-b border-teal-100">
-                                <div className="flex items-center justify-between">
+                    <div className="space-y-6">
+                        {orders.map((order) => {
+                            const statusConfig = getStatusConfig(order.status, order.isPaid)
+                            const StatusIcon = statusConfig.icon
+                            const mainImage = getMainProductImage(order)
+                            const productName = getProductName(order)
+                            const variant = getVariantInfo(order)
+                            const itemCount = order.items?.length || 0
+                            const totalQuantity = order.items?.reduce((sum, item) => sum + item.quantity, 0) || 0
+
+                            return (
+                                <div
+                                    key={order._id}
+                                    className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow">
+                                    {/* Order Header */}
+                                    <div className="flex items-center justify-between mb-4 pb-4 border-b border-gray-100">
+                                        <div className="flex items-center space-x-3">
+                                            <StatusIcon className="w-5 h-5 text-gray-600" />
+                                            <div>
+                                                <p className="font-medium text-gray-900">Order #{order.orderNumber}</p>
+                                                <p className="text-sm text-gray-500">{formatDate(order.createdAt)}</p>
+                                            </div>
+                                        </div>
+                                        <Badge className={`${statusConfig.color} border font-medium`}>{statusConfig.label}</Badge>
+                                    </div>
+
                                     {/* Product Info */}
-                                    <div className="flex items-center space-x-4">
-                                        <div className="relative w-20 h-20 rounded-lg overflow-hidden bg-white">
-                                            <Image
-                                                src={order.image}
-                                                alt={order.productName}
-                                                fill
-                                                className="object-cover"
-                                            />
-                                        </div>
-                                        <div>
-                                            <h3 className="font-medium text-gray-900">{order.productName}</h3>
-                                            <Badge className="bg-teal-100 text-teal-800">{order.variant}</Badge>
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <p className="text-lg font-semibold text-gray-900">{order.price}</p>
-                                        <p className="text-sm text-gray-600">{order.date}</p>
-                                    </div>
-
-                                    {/* Status and Actions */}
-                                    <div className="flex items-end flex-col gap-2">
-                                        <div className="flex">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                className="text-gray-600 border-gray-300 hover:bg-gray-50 mr-2">
-                                                Cancel Order
-                                            </Button>
-                                            <Button
-                                                size="sm"
-                                                className="bg-primary hover:bg-primary/90 text-white">
-                                                Track order
-                                            </Button>
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center space-x-4">
+                                            <div className="relative w-20 h-20 rounded-lg overflow-hidden bg-gray-50 border border-gray-200">
+                                                <Image
+                                                    src={mainImage}
+                                                    alt={productName}
+                                                    fill
+                                                    className="object-cover"
+                                                    onError={(e) => {
+                                                        e.target.src = '/images/product-img.png'
+                                                    }}
+                                                />
+                                            </div>
+                                            <div className="flex-1">
+                                                <h3 className="font-medium text-gray-900 mb-1">
+                                                    {productName}
+                                                    {itemCount > 1 && <span className="text-gray-500 text-sm ml-2">+{itemCount - 1} more</span>}
+                                                </h3>
+                                                <div className="flex items-center space-x-3 text-sm text-gray-600">
+                                                    <Badge
+                                                        variant="outline"
+                                                        className="text-xs">
+                                                        {variant}
+                                                    </Badge>
+                                                    <span>Qty: {totalQuantity}</span>
+                                                    {order.type === 'subscription' && (
+                                                        <Badge className="bg-purple-100 text-purple-800 text-xs">Subscription</Badge>
+                                                    )}
+                                                </div>
+                                            </div>
                                         </div>
 
+                                        {/* Price and Actions */}
                                         <div className="text-right">
-                                            <Badge className={`${getStatusColor(order.status)} border-0`}>{order.status}</Badge>
+                                            <div className="mb-3">
+                                                <p className="text-lg font-semibold text-gray-900">
+                                                    {formatPrice(order.pricing.total, order.pricing.currency)}
+                                                </p>
+                                                {order.pricing.shippingCharges > 0 && (
+                                                    <p className="text-xs text-gray-500">+{formatPrice(order.pricing.shippingCharges)} shipping</p>
+                                                )}
+                                            </div>
+
+                                            {/* Action Buttons */}
+                                            <div className="flex items-center space-x-2">
+                                                {order.canBeCancelled && order.status !== 'cancelled' && (
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => openCancelDialog(order._id)}
+                                                        className="text-red-600 border-red-200 hover:bg-red-50"
+                                                        disabled={cancelOrderMutation.isPending}>
+                                                        Cancel
+                                                    </Button>
+                                                )}
+
+                                                <Button
+                                                    size="sm"
+                                                    onClick={() => handleTrackOrder(order._id)}
+                                                    className="bg-primary hover:bg-primary/90 text-white">
+                                                    <Truck className="w-4 h-4 mr-1" />
+                                                    Track
+                                                </Button>
+                                            </div>
                                         </div>
                                     </div>
+
+                                    {/* Shipping Address (condensed) */}
+                                    {order.shippingAddress && (
+                                        <div className="mt-4 pt-4 border-t border-gray-100">
+                                            <div className="flex items-center text-sm text-gray-600">
+                                                <MapPin className="w-4 h-4 mr-2 text-gray-400" />
+                                                <span>
+                                                    {order.shippingAddress.contactName} • {order.shippingAddress.city}, {order.shippingAddress.state}{' '}
+                                                    {order.shippingAddress.pincode}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
+                            )
+                        })}
+
+                        {/* Pagination info */}
+                        {ordersData?.data?.pagination && (
+                            <div className="text-center text-sm text-gray-500 mt-8">
+                                Showing {orders.length} of {ordersData.data.pagination.totalItems} orders
                             </div>
-                        ))}
+                        )}
                     </div>
                 ) : (
                     <div className="text-center py-12">
@@ -107,6 +346,115 @@ const MyOrdersPage = () => {
                     </div>
                 )}
             </div>
+
+            {/* Tracking Modal */}
+            <Dialog
+                open={showTrackingModal}
+                onOpenChange={setShowTrackingModal}>
+                <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                        <DialogTitle>Track Your Order</DialogTitle>
+                    </DialogHeader>
+
+                    {isTrackingLoading ? (
+                        <div className="space-y-4">
+                            <Skeleton className="h-4 w-full" />
+                            <Skeleton className="h-4 w-3/4" />
+                            <Skeleton className="h-20 w-full" />
+                        </div>
+                    ) : trackingData?.data ? (
+                        <div className="space-y-4">
+                            <div className="bg-gray-50 rounded-lg p-4">
+                                <h4 className="font-medium mb-2">Order ID: {trackingData.data.orderId}</h4>
+
+                                {Object.entries(trackingData.data.trackingDetails || {}).map(([shipmentId, details]) => (
+                                    <div
+                                        key={shipmentId}
+                                        className="space-y-3">
+                                        <div className="flex justify-between items-center">
+                                            <span className="text-sm font-medium">Shipment ID: {shipmentId}</span>
+                                        </div>
+
+                                        {details.tracking_data?.error ? (
+                                            <div className="text-center py-6">
+                                                <Clock className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                                                <p className="text-sm text-gray-600">{details.tracking_data.error}</p>
+                                            </div>
+                                        ) : (
+                                            <div className="space-y-2">
+                                                {details.tracking_data?.shipment_track?.map((track, index) => (
+                                                    <div
+                                                        key={index}
+                                                        className="border-l-2 border-gray-200 pl-4 pb-2">
+                                                        <p className="text-sm font-medium">{track.current_status || 'Order Placed'}</p>
+                                                        {track.updated_time_stamp && (
+                                                            <p className="text-xs text-gray-500">{formatDate(track.updated_time_stamp)}</p>
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="flex justify-end">
+                                <Button
+                                    variant="outline"
+                                    onClick={() => refetchTracking()}
+                                    size="sm">
+                                    Refresh
+                                </Button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="text-center py-6">
+                            <p className="text-gray-600">No tracking information available</p>
+                        </div>
+                    )}
+                </DialogContent>
+            </Dialog>
+
+            {/* Cancel Order Dialog */}
+            <Dialog
+                open={showCancelDialog}
+                onOpenChange={setCancelDialog}>
+                <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                        <DialogTitle>Cancel Order</DialogTitle>
+                    </DialogHeader>
+
+                    <div className="space-y-4">
+                        <p className="text-gray-600">Please provide a reason for cancelling this order:</p>
+
+                        <textarea
+                            className="w-full p-3 border border-gray-300 rounded-lg resize-none"
+                            rows={3}
+                            value={cancelReason}
+                            onChange={(e) => setCancelReason(e.target.value)}
+                            placeholder="Enter cancellation reason..."
+                        />
+
+                        <div className="flex justify-end space-x-2">
+                            <Button
+                                variant="outline"
+                                onClick={() => {
+                                    setCancelDialog(false)
+                                    setCancelReason('')
+                                    setSelectedOrderId(null)
+                                }}>
+                                Keep Order
+                            </Button>
+                            <Button
+                                onClick={() => handleCancelOrder(selectedOrderId)}
+                                disabled={!cancelReason.trim() || cancelOrderMutation.isPending}
+                                className="bg-red-600 hover:bg-red-700 text-white">
+                                {cancelOrderMutation.isPending ? 'Cancelling...' : 'Cancel Order'}
+                            </Button>
+                        </div>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </div>
     )
 }

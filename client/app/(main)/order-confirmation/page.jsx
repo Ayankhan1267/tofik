@@ -1,12 +1,13 @@
 'use client'
 
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { CheckCircle, Package, Clock, Truck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { useGetOrder } from '@/hooks/useOrders'
 import Link from 'next/link'
+import confetti from 'canvas-confetti'
 
 function OrderConfirmationContent() {
     const searchParams = useSearchParams()
@@ -19,6 +20,51 @@ function OrderConfirmationContent() {
     } = useGetOrder(orderId, {
         enabled: !!orderId
     })
+
+    // Trigger confetti animation when order is successfully loaded
+    useEffect(() => {
+        if (orderResponse?.data && !isLoading) {
+            // Trigger confetti animation
+            const triggerConfetti = () => {
+                // Main confetti burst
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                })
+
+                // Additional bursts for celebration
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 50,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 }
+                    })
+                }, 250)
+
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 50,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 }
+                    })
+                }, 400)
+
+                // Final burst
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 30,
+                        spread: 100,
+                        origin: { y: 0.8 }
+                    })
+                }, 600)
+            }
+
+            triggerConfetti()
+        }
+    }, [orderResponse?.data, isLoading])
 
     if (isLoading) {
         return (
@@ -146,12 +192,12 @@ function OrderConfirmationContent() {
                                         </div>
                                         <div>
                                             <h4 className="font-semibold text-gray-900">{item.productSnapshot?.name}</h4>
-                                            <p className="text-sm text-gray-600">Transaction ID: {order.payment?.transactionId || 'N/A'}</p>
+                                            <p className="text-sm text-gray-600">Transaction ID: {order.payment?.razorpay.paymentId || 'N/A'}</p>
                                             <p className="text-sm text-gray-600">QTY: {item.quantity}</p>
                                         </div>
                                     </div>
                                     <div className="text-right">
-                                        <p className="font-bold text-lg">₹{item.price?.final * item.quantity}</p>
+                                        <p className="font-bold text-lg">₹{order.pricing.total}</p>
                                     </div>
                                 </div>
                             ))}

@@ -21,7 +21,7 @@ export default function RootLayout({ children }) {
                 <QueryProvider>{children}</QueryProvider>
 
                 <Toaster
-                    position="bottom-right"
+                    position="bottom-left"
                     richColors
                     expand={true}
                     duration={4000}
