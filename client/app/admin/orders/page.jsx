@@ -21,17 +21,26 @@ import {
     AlertCircle,
     Download,
     RefreshCw,
-    Ban
+    Ban,
+    MoreHorizontal
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 import { apiClient } from '@/lib/api'
 import { format } from 'date-fns'
 import Image from 'next/image'
@@ -512,12 +521,12 @@ export default function OrdersPage() {
     }
 
     return (
-        <div className="p-6 space-y-6">
+        <div className="space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Orders Management</h1>
-                    <p className="text-gray-600">Manage and track all customer orders</p>
+                    <h1 className="text-3xl font-bold tracking-tight">Orders Management</h1>
+                    <p className="text-muted-foreground">Manage and track all customer orders</p>
                 </div>
                 <div className="flex items-center space-x-2">
                     <Button
@@ -538,50 +547,42 @@ export default function OrdersPage() {
             {/* Summary Stats */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <Card>
-                    <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm font-medium text-gray-600">Total Orders</p>
-                                <p className="text-2xl font-bold text-gray-900">{summaryStats.totalOrders || 0}</p>
-                            </div>
-                            <Package className="w-8 h-8 text-blue-500" />
-                        </div>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Total Orders</CardTitle>
+                        <Package className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{summaryStats.totalOrders || 0}</div>
                     </CardContent>
                 </Card>
 
                 <Card>
-                    <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm font-medium text-gray-600">Total Revenue</p>
-                                <p className="text-2xl font-bold text-gray-900">{formatPrice(summaryStats.totalRevenue || 0)}</p>
-                            </div>
-                            <CreditCard className="w-8 h-8 text-green-500" />
-                        </div>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+                        <CreditCard className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{formatPrice(summaryStats.totalRevenue || 0)}</div>
                     </CardContent>
                 </Card>
 
                 <Card>
-                    <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm font-medium text-gray-600">Paid Orders</p>
-                                <p className="text-2xl font-bold text-gray-900">{summaryStats.paymentCounts?.success || 0}</p>
-                            </div>
-                            <CheckCircle className="w-8 h-8 text-green-500" />
-                        </div>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Paid Orders</CardTitle>
+                        <CheckCircle className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{summaryStats.paymentCounts?.success || 0}</div>
                     </CardContent>
                 </Card>
 
                 <Card>
-                    <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm font-medium text-gray-600">Pending Payment</p>
-                                <p className="text-2xl font-bold text-gray-900">{summaryStats.paymentCounts?.pending || 0}</p>
-                            </div>
-                            <Clock className="w-8 h-8 text-yellow-500" />
-                        </div>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Pending Payment</CardTitle>
+                        <Clock className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{summaryStats.paymentCounts?.pending || 0}</div>
                     </CardContent>
                 </Card>
             </div>
@@ -589,94 +590,109 @@ export default function OrdersPage() {
             {/* Filters */}
             <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center">
-                        <Filter className="w-5 h-5 mr-2" />
+                    <CardTitle className="flex items-center gap-2">
+                        <Filter className="h-5 w-5" />
                         Filters & Search
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                         {/* Search */}
-                        <div className="relative">
-                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                            <Input
-                                placeholder="Search orders..."
-                                value={filters.search}
-                                onChange={(e) => handleSearch(e.target.value)}
-                                className="pl-10"
-                            />
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Search</label>
+                            <div className="relative">
+                                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                                <Input
+                                    placeholder="Search orders..."
+                                    value={filters.search}
+                                    onChange={(e) => handleSearch(e.target.value)}
+                                    className="pl-10"
+                                />
+                            </div>
                         </div>
 
                         {/* Status Filter */}
-                        <Select
-                            value={filters.status || 'all'}
-                            onValueChange={(value) => handleFilterChange('status', value)}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Order Status" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">All Statuses</SelectItem>
-                                {Object.entries(statusConfigs).map(([key, config]) => (
-                                    <SelectItem
-                                        key={key}
-                                        value={key}>
-                                        {config.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Order Status</label>
+                            <Select
+                                value={filters.status || 'all'}
+                                onValueChange={(value) => handleFilterChange('status', value)}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="All Statuses" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">All Statuses</SelectItem>
+                                    {Object.entries(statusConfigs).map(([key, config]) => (
+                                        <SelectItem
+                                            key={key}
+                                            value={key}>
+                                            {config.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
 
                         {/* Payment Status Filter */}
-                        <Select
-                            value={filters.paymentStatus || 'all'}
-                            onValueChange={(value) => handleFilterChange('paymentStatus', value)}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Payment Status" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">All Payments</SelectItem>
-                                {Object.entries(paymentStatusConfigs).map(([key, config]) => (
-                                    <SelectItem
-                                        key={key}
-                                        value={key}>
-                                        {config.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Payment Status</label>
+                            <Select
+                                value={filters.paymentStatus || 'all'}
+                                onValueChange={(value) => handleFilterChange('paymentStatus', value)}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="All Payments" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">All Payments</SelectItem>
+                                    {Object.entries(paymentStatusConfigs).map(([key, config]) => (
+                                        <SelectItem
+                                            key={key}
+                                            value={key}>
+                                            {config.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
 
                         {/* Order Type Filter */}
-                        <Select
-                            value={filters.type || 'all'}
-                            onValueChange={(value) => handleFilterChange('type', value)}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Order Type" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="all">All Types</SelectItem>
-                                <SelectItem value="one_time">One Time</SelectItem>
-                                <SelectItem value="subscription">Subscription</SelectItem>
-                            </SelectContent>
-                        </Select>
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Order Type</label>
+                            <Select
+                                value={filters.type || 'all'}
+                                onValueChange={(value) => handleFilterChange('type', value)}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="All Types" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">All Types</SelectItem>
+                                    <SelectItem value="one_time">One Time</SelectItem>
+                                    <SelectItem value="subscription">Subscription</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
 
                         {/* Sort Order */}
-                        <Select
-                            value={`${filters.sortBy}-${filters.sortOrder}`}
-                            onValueChange={(value) => {
-                                const [sortBy, sortOrder] = value.split('-')
-                                handleFilterChange('sortBy', sortBy)
-                                handleFilterChange('sortOrder', sortOrder)
-                            }}>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Sort By" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="createdAt-desc">Newest First</SelectItem>
-                                <SelectItem value="createdAt-asc">Oldest First</SelectItem>
-                                <SelectItem value="pricing.total-desc">Highest Amount</SelectItem>
-                                <SelectItem value="pricing.total-asc">Lowest Amount</SelectItem>
-                            </SelectContent>
-                        </Select>
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Sort By</label>
+                            <Select
+                                value={`${filters.sortBy}-${filters.sortOrder}`}
+                                onValueChange={(value) => {
+                                    const [sortBy, sortOrder] = value.split('-')
+                                    handleFilterChange('sortBy', sortBy)
+                                    handleFilterChange('sortOrder', sortOrder)
+                                }}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Sort By" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="createdAt-desc">Newest First</SelectItem>
+                                    <SelectItem value="createdAt-asc">Oldest First</SelectItem>
+                                    <SelectItem value="pricing.total-desc">Highest Amount</SelectItem>
+                                    <SelectItem value="pricing.total-asc">Lowest Amount</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </div>
                 </CardContent>
             </Card>
@@ -684,7 +700,8 @@ export default function OrdersPage() {
             {/* Orders Table */}
             <Card>
                 <CardHeader>
-                    <CardTitle>Orders ({pagination?.totalItems || 0})</CardTitle>
+                    <CardTitle>Orders</CardTitle>
+                    <CardDescription>{pagination?.totalItems || 0} total orders</CardDescription>
                 </CardHeader>
                 <CardContent>
                     {isLoading ? (
@@ -801,28 +818,37 @@ export default function OrdersPage() {
                                                     </div>
                                                 </TableCell>
 
-                                                <TableCell>
-                                                    <div className="flex items-center space-x-2">
-                                                        <Button
-                                                            variant="outline"
-                                                            size="sm"
-                                                            onClick={() => handleViewOrder(order)}>
-                                                            <Eye className="w-4 h-4 mr-1" />
-                                                            View
-                                                        </Button>
-
-                                                        {canCancelOrder(order) && (
+                                                <TableCell className="text-right">
+                                                    <DropdownMenu>
+                                                        <DropdownMenuTrigger asChild>
                                                             <Button
-                                                                variant="outline"
+                                                                variant="ghost"
                                                                 size="sm"
-                                                                className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                                                                onClick={() => handleCancelOrder(order)}
                                                                 disabled={cancelOrderMutation.isPending}>
-                                                                <Ban className="w-4 h-4 mr-1" />
-                                                                Cancel
+                                                                <MoreHorizontal className="w-4 h-4" />
                                                             </Button>
-                                                        )}
-                                                    </div>
+                                                        </DropdownMenuTrigger>
+                                                        <DropdownMenuContent align="end">
+                                                            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                                            <DropdownMenuSeparator />
+                                                            <DropdownMenuItem onClick={() => handleViewOrder(order)}>
+                                                                <Eye className="w-4 h-4 mr-2" />
+                                                                View Details
+                                                            </DropdownMenuItem>
+                                                            {canCancelOrder(order) && (
+                                                                <>
+                                                                    <DropdownMenuSeparator />
+                                                                    <DropdownMenuItem
+                                                                        className="text-red-600"
+                                                                        onClick={() => handleCancelOrder(order)}
+                                                                        disabled={cancelOrderMutation.isPending}>
+                                                                        <Ban className="w-4 h-4 mr-2" />
+                                                                        Cancel Order
+                                                                    </DropdownMenuItem>
+                                                                </>
+                                                            )}
+                                                        </DropdownMenuContent>
+                                                    </DropdownMenu>
                                                 </TableCell>
                                             </TableRow>
                                         )
@@ -835,7 +861,7 @@ export default function OrdersPage() {
                     {/* Pagination */}
                     {pagination && pagination.total > 1 && (
                         <div className="flex items-center justify-between mt-6">
-                            <p className="text-sm text-gray-600">
+                            <p className="text-sm text-muted-foreground">
                                 Showing {(pagination.current - 1) * pagination.count + 1} to{' '}
                                 {Math.min(pagination.current * pagination.count, pagination.totalItems)} of {pagination.totalItems} orders
                             </p>
@@ -849,7 +875,7 @@ export default function OrdersPage() {
                                     Previous
                                 </Button>
 
-                                <span className="text-sm text-gray-600">
+                                <span className="text-sm text-muted-foreground">
                                     Page {pagination.current} of {pagination.total}
                                 </span>
 

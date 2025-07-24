@@ -1,7 +1,21 @@
 'use client'
 
 import { useState, useEffect, useMemo } from 'react'
-import { Plus, Search, Filter, Download, Eye, Edit, Trash2, ToggleLeft, ToggleRight, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
+import {
+    Plus,
+    Search,
+    Filter,
+    Download,
+    Eye,
+    Edit,
+    Trash2,
+    ToggleLeft,
+    ToggleRight,
+    ArrowUpDown,
+    ArrowUp,
+    ArrowDown,
+    MoreHorizontal
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -23,6 +37,16 @@ import { useAdminCoupons, useDeleteCoupon, useToggleCouponStatus, useCouponAnaly
 import { toast } from 'sonner'
 import CouponForm from './CouponForm'
 import CouponDetails from './CouponDetails'
+import { Table, TableHead, TableHeader, TableRow, TableBody } from '@/components/ui/table'
+import { TableCell } from '@/components/ui/table'
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 
 export default function CouponsPage() {
     const [filters, setFilters] = useState({
@@ -261,7 +285,7 @@ export default function CouponsPage() {
                             <CardTitle className="text-sm font-medium">Active Coupons</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold text-green-600">{analytics.data.activeCoupons}</div>
+                            <div className="text-2xl font-bold">{analytics.data.activeCoupons}</div>
                         </CardContent>
                     </Card>
                     <Card>
@@ -269,7 +293,7 @@ export default function CouponsPage() {
                             <CardTitle className="text-sm font-medium">Used Coupons</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold text-blue-600">{analytics.data.usedCoupons}</div>
+                            <div className="text-2xl font-bold">{analytics.data.usedCoupons}</div>
                         </CardContent>
                     </Card>
                     <Card>
@@ -277,7 +301,7 @@ export default function CouponsPage() {
                             <CardTitle className="text-sm font-medium">Usage Rate</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <div className="text-2xl font-bold text-purple-600">{analytics.data.usageRate}%</div>
+                            <div className="text-2xl font-bold">{analytics.data.usageRate}%</div>
                         </CardContent>
                     </Card>
                 </div>
@@ -382,102 +406,107 @@ export default function CouponsPage() {
                             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
                         </div>
                     ) : currentCoupons.length === 0 ? (
-                        <div className="text-center py-8">
+                        <div className="text-center py-12">
                             <p className="text-muted-foreground">
                                 {filteredAndSortedCoupons.length === 0 ? 'No coupons found' : 'No coupons match your filters'}
                             </p>
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
-                            <table className="w-full">
-                                <thead>
-                                    <tr className="border-b">
-                                        <th className="text-left p-2">Code</th>
-                                        <th className="text-left p-2">Name</th>
-                                        <th className="text-left p-2">Discount</th>
-                                        <th className="text-left p-2">Usage</th>
-                                        <th className="text-left p-2">Expiry</th>
-                                        <th className="text-left p-2">Status</th>
-                                        <th className="text-right p-2">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Code</TableHead>
+                                        <TableHead>Name</TableHead>
+                                        <TableHead>Discount</TableHead>
+                                        <TableHead>Usage</TableHead>
+                                        <TableHead>Expiry</TableHead>
+                                        <TableHead>Status</TableHead>
+                                        <TableHead className="text-right">Actions</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
                                     {currentCoupons.map((coupon) => (
-                                        <tr
+                                        <TableRow
                                             key={coupon._id}
-                                            className="border-b hover:bg-gray-50">
-                                            <td className="p-2">
+                                            className="hover:bg-gray-50">
+                                            <TableCell>
                                                 <code className="bg-gray-100 px-2 py-1 rounded text-sm font-mono">{coupon.code}</code>
-                                            </td>
-                                            <td className="p-2 font-medium">{coupon.name}</td>
-                                            <td className="p-2">
+                                            </TableCell>
+                                            <TableCell className="font-medium">{coupon.name}</TableCell>
+                                            <TableCell>
                                                 <Badge variant="outline">{getDiscountText(coupon)}</Badge>
-                                            </td>
-                                            <td className="p-2">
+                                            </TableCell>
+                                            <TableCell>
                                                 {coupon.usedCount} / {coupon.usageLimit || '∞'}
-                                            </td>
-                                            <td className="p-2">
+                                            </TableCell>
+                                            <TableCell>
                                                 {new Date(coupon.expiryDate).toLocaleDateString('en-GB', {
                                                     timeZone: 'UTC'
                                                 })}
-                                            </td>
-                                            <td className="p-2">{getStatusBadge(coupon)}</td>
-                                            <td className="p-2">
-                                                <div className="flex items-center justify-end gap-2">
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() => handleViewDetails(coupon)}>
-                                                        <Eye className="h-4 w-4" />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() => handleEditCoupon(coupon)}>
-                                                        <Edit className="h-4 w-4" />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        onClick={() => handleToggleStatus(coupon._id, coupon.isActive)}>
-                                                        {coupon.isActive ? (
-                                                            <ToggleRight className="h-4 w-4 text-green-600" />
-                                                        ) : (
-                                                            <ToggleLeft className="h-4 w-4 text-gray-400" />
-                                                        )}
-                                                    </Button>
-                                                    <AlertDialog>
-                                                        <AlertDialogTrigger asChild>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm">
-                                                                <Trash2 className="h-4 w-4 text-red-600" />
-                                                            </Button>
-                                                        </AlertDialogTrigger>
-                                                        <AlertDialogContent>
-                                                            <AlertDialogHeader>
-                                                                <AlertDialogTitle>Delete Coupon</AlertDialogTitle>
-                                                                <AlertDialogDescription>
-                                                                    Are you sure you want to delete the coupon "{coupon.name}"? This action cannot be
-                                                                    undone.
-                                                                </AlertDialogDescription>
-                                                            </AlertDialogHeader>
-                                                            <AlertDialogFooter>
-                                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                                <AlertDialogAction
-                                                                    onClick={() => handleDeleteCoupon(coupon._id)}
-                                                                    className="bg-red-600 hover:bg-red-700">
-                                                                    Delete
-                                                                </AlertDialogAction>
-                                                            </AlertDialogFooter>
-                                                        </AlertDialogContent>
-                                                    </AlertDialog>
-                                                </div>
-                                            </td>
-                                        </tr>
+                                            </TableCell>
+                                            <TableCell>{getStatusBadge(coupon)}</TableCell>
+                                            <TableCell className="text-right">
+                                                <DropdownMenu>
+                                                    <DropdownMenuTrigger asChild>
+                                                        <Button
+                                                            variant="ghost"
+                                                            size="sm">
+                                                            <MoreHorizontal className="w-4 h-4" />
+                                                        </Button>
+                                                    </DropdownMenuTrigger>
+                                                    <DropdownMenuContent align="end">
+                                                        <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                                        <DropdownMenuSeparator />
+                                                        <DropdownMenuItem onClick={() => handleViewDetails(coupon)}>
+                                                            <Eye className="h-4 w-4 mr-2" />
+                                                            View Details
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem onClick={() => handleEditCoupon(coupon)}>
+                                                            <Edit className="h-4 w-4 mr-2" />
+                                                            Edit Coupon
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem onClick={() => handleToggleStatus(coupon._id, coupon.isActive)}>
+                                                            {coupon.isActive ? (
+                                                                <ToggleRight className="h-4 w-4 mr-2 text-green-600" />
+                                                            ) : (
+                                                                <ToggleLeft className="h-4 w-4 mr-2 text-gray-400" />
+                                                            )}
+                                                            {coupon.isActive ? 'Deactivate' : 'Activate'}
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuSeparator />
+                                                        <AlertDialog>
+                                                            <AlertDialogTrigger asChild>
+                                                                <DropdownMenuItem className="text-red-600">
+                                                                    <Trash2 className="h-4 w-4 mr-2" />
+                                                                    Delete Coupon
+                                                                </DropdownMenuItem>
+                                                            </AlertDialogTrigger>
+                                                            <AlertDialogContent>
+                                                                <AlertDialogHeader>
+                                                                    <AlertDialogTitle>Delete Coupon</AlertDialogTitle>
+                                                                    <AlertDialogDescription>
+                                                                        Are you sure you want to delete the coupon "{coupon.name}"? This action cannot
+                                                                        be undone.
+                                                                    </AlertDialogDescription>
+                                                                </AlertDialogHeader>
+                                                                <AlertDialogFooter>
+                                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                                    <AlertDialogAction
+                                                                        onClick={() => handleDeleteCoupon(coupon._id)}
+                                                                        className="bg-red-600 hover:bg-red-700">
+                                                                        Delete
+                                                                    </AlertDialogAction>
+                                                                </AlertDialogFooter>
+                                                            </AlertDialogContent>
+                                                        </AlertDialog>
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
+                                            </TableCell>
+                                        </TableRow>
                                     ))}
-                                </tbody>
-                            </table>
+                                </TableBody>
+                            </Table>
                         </div>
                     )}
 
@@ -487,7 +516,7 @@ export default function CouponsPage() {
                             <p className="text-sm text-muted-foreground">
                                 Page {currentPage} of {totalPages}
                             </p>
-                            <div className="flex gap-2">
+                            <div className="flex items-center space-x-2">
                                 <Button
                                     variant="outline"
                                     size="sm"

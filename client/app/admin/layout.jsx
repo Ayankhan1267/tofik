@@ -76,12 +76,6 @@ const sidebarItems = [
         isActive: (path) => path.startsWith('/admin/coupons')
     },
     {
-        title: 'Customers',
-        icon: Users,
-        href: '/admin/customers',
-        isActive: (path) => path.startsWith('/admin/customers')
-    },
-    {
         title: 'Analytics',
         icon: BarChart3,
         href: '/admin/analytics',
@@ -256,7 +250,7 @@ export default function AdminLayout({ children }) {
                                 <div className="ml-auto">
                                     <Button
                                         asChild
-                                        className="bg-teal-600 hover:bg-teal-700">
+                                        className="">
                                         <Link
                                             href="/admin/products/add"
                                             className="flex items-center gap-2">
