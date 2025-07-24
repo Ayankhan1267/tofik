@@ -1,5 +1,6 @@
 import responseMessage from '../../constant/responseMessage.js'
 import couponModel from '../../models/coupon.model.js'
+import orderModel from '../../models/order.model.js'
 import httpError from '../../util/httpError.js'
 import httpResponse from '../../util/httpResponse.js'
 import quicker from '../../util/quicker.js'
@@ -176,6 +177,12 @@ export default {
         try {
             const { code, orderAmount, userId, productIds } = req.body
 
+            // Validate coupon code format
+            if (!code || typeof code !== 'string' || code.trim().length === 0) {
+                return httpError(next, new Error('Please enter a valid coupon code'), req, 400)
+            }
+
+            // Find coupon with populated references
             const coupon = await couponModel
                 .findOne({
                     code: code.toUpperCase(),
@@ -183,50 +190,86 @@ export default {
                 })
                 .populate('applicableProducts excludedProducts userRestrictions.specificUsers')
 
+            // Check if coupon exists
             if (!coupon) {
-                return httpError(next, responseMessage.ERROR.NOT_FOUND('Coupon'), req, 404)
+                return httpError(next, new Error(`Coupon code "${code.toUpperCase()}" not found or inactive`), req, 404)
             }
 
-            if (!coupon.canBeUsed()) {
-                return httpError(next, responseMessage.COMMON.ACTION_NOT_ALLOWED, req, 400)
+            // Validate coupon status with detailed error messages
+            if (!coupon.isActive) {
+                return httpError(next, new Error('This coupon is currently inactive'), req, 400)
             }
 
+            if (coupon.isExpired) {
+                const expiryDate = new Date(coupon.expiryDate).toLocaleDateString()
+                return httpError(next, new Error(`This coupon expired on ${expiryDate}`), req, 400)
+            }
+
+            if (new Date() < coupon.startDate) {
+                const startDate = new Date(coupon.startDate).toLocaleDateString()
+                return httpError(next, new Error(`This coupon will be valid from ${startDate}`), req, 400)
+            }
+
+            if (coupon.usageLimit !== null && coupon.usedCount >= coupon.usageLimit) {
+                return httpError(next, new Error('This coupon has reached its usage limit and is no longer available'), req, 400)
+            }
+
+            // Validate order amount
             if (orderAmount < coupon.minimumAmount) {
-                return httpError(next, `Minimum order amount is ${coupon.minimumAmount}`, req, 400)
+                const currency = '₹' // Assuming Indian Rupees based on the context
+                return httpError(next, new Error(`Minimum order amount required: ${currency}${coupon.minimumAmount}`), req, 400)
             }
 
+            // Validate user restrictions for new users only
             if (coupon.userRestrictions?.newUsersOnly && userId) {
-                const userOrderCount = await quicker.checkUserOrderCount(userId)
+                const userOrderCount = await orderModel.countDocuments({ user: userId })
+
                 if (userOrderCount > 0) {
-                    return httpError(next, responseMessage.COMMON.ACTION_NOT_ALLOWED, req, 400)
+                    return httpError(next, new Error("This coupon is exclusively for new customers who haven't placed any orders yet"), req, 400)
                 }
             }
 
+            // Validate specific user restrictions
             if (coupon.userRestrictions?.specificUsers?.length > 0 && userId) {
                 const isUserAllowed = coupon.userRestrictions.specificUsers.some((user) => user._id.toString() === userId)
+
                 if (!isUserAllowed) {
-                    return httpError(next, responseMessage.COMMON.ACTION_NOT_ALLOWED, req, 400)
+                    return httpError(
+                        next,
+                        new Error("This coupon is not available for your account. It's restricted to specific users only"),
+                        req,
+                        400
+                    )
                 }
             }
 
+            // Validate applicable products
             if (coupon.applicableProducts?.length > 0 && productIds?.length > 0) {
                 const hasApplicableProduct = productIds.some((productId) =>
                     coupon.applicableProducts.some((product) => product._id.toString() === productId)
                 )
+
                 if (!hasApplicableProduct) {
-                    return httpError(next, responseMessage.COMMON.ACTION_NOT_ALLOWED, req, 400)
+                    return httpError(next, new Error('This coupon can only be applied to specific products. Please check the coupon terms'), req, 400)
                 }
             }
 
+            // Validate excluded products
             if (coupon.excludedProducts?.length > 0 && productIds?.length > 0) {
                 const hasExcludedProduct = productIds.some((productId) =>
                     coupon.excludedProducts.some((product) => product._id.toString() === productId)
                 )
                 if (hasExcludedProduct) {
-                    return httpError(next, responseMessage.COMMON.ACTION_NOT_ALLOWED, req, 400)
+                    return httpError(
+                        next,
+                        new Error('This coupon cannot be applied to some items in your cart. Please remove excluded products'),
+                        req,
+                        400
+                    )
                 }
             }
 
+            // Calculate discount and final amount
             const discountAmount = coupon.calculateDiscount(orderAmount)
             const finalAmount = orderAmount - discountAmount
 

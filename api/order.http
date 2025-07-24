@@ -8,7 +8,7 @@
 @productId = 686ba61ebd55a1f437ff22af
 @variantId = 686e736167b8e40341241adf
 @addressId = 686ba61ebd55a1f437ff22af
-@couponCode = WELCOME10
+@couponCode = SUMMER23
 
 ### USER ORDER ENDPOINTS ###
 
@@ -39,6 +39,7 @@ Authorization: Bearer {{userToken}}
         "deliveryInstructions": "Ring doorbell twice",
         "landmark": "Near blue gate"
     },
+    "couponCode": "{{couponCode}}",
     "paymentMethod": "razorpay",
     "notes": {
         "customer": ""

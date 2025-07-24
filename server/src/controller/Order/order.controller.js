@@ -54,7 +54,7 @@ export default {
                     subscriptionDiscount += itemSubscriptionDiscount
                 }
 
-                subtotal += originalPrice
+                subtotal += discountedPrice
 
                 processedItems.push({
                     product: product._id,

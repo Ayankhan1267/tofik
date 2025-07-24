@@ -1,27 +1,28 @@
-import responseMessage from '../constant/responseMessage.js';
-import config from '../config/config.js';
-import { EApplicationEnvironment } from '../constant/application.js';
+import responseMessage from '../constant/responseMessage.js'
+import config from '../config/config.js'
+import { EApplicationEnvironment } from '../constant/application.js'
 // import logger from './logger';
 
 export default (err, req, errorStatusCode = 500) => {
+    console.log('err in errorObject', err)
     const errorObj = {
         success: false,
         statusCode: errorStatusCode,
         request: {
             ip: req.ip || null,
             method: req.method,
-            url: req.originalUrl,
+            url: req.originalUrl
         },
         message: err instanceof Error ? err.message || responseMessage.ERROR.SOMETHING_WENT_WRONG : responseMessage.ERROR.SOMETHING_WENT_WRONG,
         data: null,
-        trace: err instanceof Error ? { error: err.stack } : null,
-    };
+        trace: err instanceof Error ? { error: err.stack } : null
+    }
 
     // Production Env check
     if (config.env === EApplicationEnvironment.PRODUCTION) {
-        delete errorObj.request.ip;
-        delete errorObj.trace;
+        delete errorObj.request.ip
+        delete errorObj.trace
     }
 
-    return errorObj;
-};
+    return errorObj
+}

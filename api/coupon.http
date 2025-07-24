@@ -43,10 +43,10 @@ POST {{baseUrl}}/coupons/apply
 Content-Type: {{contentType}}
 
 {
-    "code": "BULK15",
-    "orderAmount": 2500,
+    "code": "SUMMER23",
+    "orderAmount": 52,
     "userId": "{{userId}}",
-    "productIds": ["{{productId}}", "507f1f77bcf86cd799439013", "507f1f77bcf86cd799439014"]
+    "productIds": ["{{productId}}"]
 }
 
 ###
@@ -55,7 +55,7 @@ POST {{baseUrl}}/coupons/validate
 Content-Type: {{contentType}}
 
 {
-    "code": "SAVE20"
+    "code": "SUMMER20"
 }
 
 ###

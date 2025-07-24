@@ -8,6 +8,10 @@ const useCartStore = create(
             totalItems: 0,
             totalPrice: 0,
             isCartOpen: false,
+            // Coupon state
+            appliedCoupon: null,
+            couponDiscount: 0,
+            couponCode: '',
 
             addToCart: (product) => {
                 const { items } = get()
@@ -69,7 +73,31 @@ const useCartStore = create(
             },
 
             clearCart: () => {
-                set({ items: [], totalItems: 0, totalPrice: 0 })
+                set({
+                    items: [],
+                    totalItems: 0,
+                    totalPrice: 0,
+                    appliedCoupon: null,
+                    couponDiscount: 0,
+                    couponCode: ''
+                })
+            },
+
+            // Coupon methods
+            applyCoupon: (couponData) => {
+                set({
+                    appliedCoupon: couponData.coupon,
+                    couponDiscount: couponData.discountAmount || couponData.savings || 0,
+                    couponCode: couponData.coupon.code
+                })
+            },
+
+            removeCoupon: () => {
+                set({
+                    appliedCoupon: null,
+                    couponDiscount: 0,
+                    couponCode: ''
+                })
             },
 
             calculateTotals: () => {
@@ -77,10 +105,31 @@ const useCartStore = create(
                 const totalItems = items.reduce((sum, item) => sum + item.quantity, 0)
                 const totalPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
                 set({ totalItems, totalPrice })
+            },
+
+            // Get final total after discount
+            getFinalTotal: () => {
+                const { totalPrice, couponDiscount } = get()
+                const subtotal = totalPrice - couponDiscount
+                const shipping = subtotal >= 499 ? 0 : 50
+                return {
+                    subtotal,
+                    shipping,
+                    finalTotal: subtotal + shipping,
+                    couponDiscount
+                }
             }
         }),
         {
-            name: 'cart-storage'
+            name: 'cart-storage',
+            partialize: (state) => ({
+                items: state.items,
+                totalItems: state.totalItems,
+                totalPrice: state.totalPrice,
+                appliedCoupon: state.appliedCoupon,
+                couponDiscount: state.couponDiscount,
+                couponCode: state.couponCode
+            })
         }
     )
 )

@@ -73,7 +73,8 @@ const transformOrderData = (orderData) => {
         throw new Error('Please enter a valid 6-digit pincode')
     }
 
-    return {
+    // Prepare order data
+    const orderPayload = {
         items: transformedItems,
         type: orderData.type || 'one_time',
         shippingAddress,
@@ -82,6 +83,13 @@ const transformOrderData = (orderData) => {
             customer: orderData.notes?.customer || ''
         }
     }
+
+    // Add coupon code if provided
+    if (orderData.couponCode) {
+        orderPayload.couponCode = orderData.couponCode
+    }
+
+    return orderPayload
 }
 
 /**
