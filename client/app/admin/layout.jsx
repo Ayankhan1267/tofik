@@ -38,7 +38,8 @@ import {
     Users,
     TrendingUp,
     Eye,
-    Edit
+    Edit,
+    Tag
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -67,6 +68,12 @@ const sidebarItems = [
         icon: ShoppingCart,
         href: '/admin/orders',
         isActive: (path) => path.startsWith('/admin/orders')
+    },
+    {
+        title: 'Coupons',
+        icon: Tag,
+        href: '/admin/coupons',
+        isActive: (path) => path.startsWith('/admin/coupons')
     },
     {
         title: 'Customers',

@@ -2,7 +2,7 @@
 @contentType = application/json
 
 @phoneNumber = +919370947507
-@otp = 662148
+@otp = 408804
 @accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NTIwNDU2OTQsImV4cCI6MTc1MjEzMjA5NH0.wWCOtdNju4fSy19y2804IfPMGWeDfkMPfijudz7mpYw
 @addressId = 6876700496421837937ba4e7
 

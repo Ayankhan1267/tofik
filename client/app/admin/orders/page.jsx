@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import { useGetAdminOrders } from '@/hooks/useAdminOrders'
+import { useAdminCancelOrder } from '@/hooks/useOrders'
 import {
     Search,
     Filter,
@@ -19,16 +20,18 @@ import {
     Clock,
     AlertCircle,
     Download,
-    RefreshCw
+    RefreshCw,
+    Ban
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Switch } from '@/components/ui/switch'
 import { apiClient } from '@/lib/api'
 import { format } from 'date-fns'
 import Image from 'next/image'
@@ -91,6 +94,12 @@ export default function OrdersPage() {
     const [showOrderDetails, setShowOrderDetails] = useState(false)
     const [isExporting, setIsExporting] = useState(false)
     const [exportProgress, setExportProgress] = useState({ current: 0, total: 0 })
+
+    // Cancel order dialog state
+    const [showCancelDialog, setShowCancelDialog] = useState(false)
+    const [orderToCancel, setOrderToCancel] = useState(null)
+    const [cancelReason, setCancelReason] = useState('')
+    const [processRefund, setProcessRefund] = useState(false)
     const [filters, setFilters] = useState({
         search: '',
         status: '',
@@ -104,6 +113,9 @@ export default function OrdersPage() {
 
     // Fetch orders data
     const { data: ordersData, isLoading, error, refetch } = useGetAdminOrders(filters)
+
+    // Cancel order mutation
+    const cancelOrderMutation = useAdminCancelOrder()
 
     const orders = ordersData?.data?.orders || []
     const pagination = ordersData?.data?.pagination
@@ -169,6 +181,48 @@ export default function OrdersPage() {
     const handleViewOrder = (order) => {
         setSelectedOrder(order)
         setShowOrderDetails(true)
+    }
+
+    // Handle cancel order dialog
+    const handleCancelOrder = (order) => {
+        setOrderToCancel(order)
+        setCancelReason('')
+        setProcessRefund(false)
+        setShowCancelDialog(true)
+    }
+
+    // Handle cancel order confirmation
+    const handleConfirmCancel = async () => {
+        if (!orderToCancel || !cancelReason.trim()) {
+            toast.error('Cancellation reason is required')
+            return
+        }
+
+        try {
+            await cancelOrderMutation.mutateAsync({
+                orderId: orderToCancel._id,
+                reason: cancelReason.trim(),
+                processRefund
+            })
+
+            // Close dialog and reset state
+            setShowCancelDialog(false)
+            setOrderToCancel(null)
+            setCancelReason('')
+            setProcessRefund(false)
+
+            // Refresh orders list
+            refetch()
+        } catch (error) {
+            // Error is already handled by the mutation hook
+            console.error('Cancel order error:', error)
+        }
+    }
+
+    // Check if order can be cancelled
+    const canCancelOrder = (order) => {
+        const cancelableStatuses = ['pending', 'confirmed', 'processing']
+        return cancelableStatuses.includes(order.status) && !order.cancellation
     }
 
     // Export orders to Excel
@@ -748,13 +802,27 @@ export default function OrdersPage() {
                                                 </TableCell>
 
                                                 <TableCell>
-                                                    <Button
-                                                        variant="outline"
-                                                        size="sm"
-                                                        onClick={() => handleViewOrder(order)}>
-                                                        <Eye className="w-4 h-4 mr-1" />
-                                                        View
-                                                    </Button>
+                                                    <div className="flex items-center space-x-2">
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() => handleViewOrder(order)}>
+                                                            <Eye className="w-4 h-4 mr-1" />
+                                                            View
+                                                        </Button>
+
+                                                        {canCancelOrder(order) && (
+                                                            <Button
+                                                                variant="outline"
+                                                                size="sm"
+                                                                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                                                                onClick={() => handleCancelOrder(order)}
+                                                                disabled={cancelOrderMutation.isPending}>
+                                                                <Ban className="w-4 h-4 mr-1" />
+                                                                Cancel
+                                                            </Button>
+                                                        )}
+                                                    </div>
                                                 </TableCell>
                                             </TableRow>
                                         )
@@ -1014,6 +1082,88 @@ export default function OrdersPage() {
                             )}
                         </div>
                     )}
+                </DialogContent>
+            </Dialog>
+
+            {/* Cancel Order Dialog */}
+            <Dialog
+                open={showCancelDialog}
+                onOpenChange={setShowCancelDialog}>
+                <DialogContent className="max-w-md">
+                    <DialogHeader>
+                        <DialogTitle className="text-red-600">Cancel Order</DialogTitle>
+                    </DialogHeader>
+
+                    <div className="space-y-4">
+                        <div>
+                            <p className="text-sm text-gray-600 mb-4">
+                                Are you sure you want to cancel order <strong>#{orderToCancel?.orderNumber}</strong>? This action cannot be undone.
+                            </p>
+                        </div>
+
+                        <div className="space-y-2">
+                            <label
+                                htmlFor="cancelReason"
+                                className="block text-sm font-medium text-gray-700">
+                                Cancellation Reason *
+                            </label>
+                            <textarea
+                                id="cancelReason"
+                                placeholder="Enter the reason for cancellation..."
+                                value={cancelReason}
+                                onChange={(e) => setCancelReason(e.target.value)}
+                                rows={3}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 resize-none"
+                            />
+                        </div>
+
+                        <div className="flex items-center space-x-2">
+                            <Switch
+                                id="processRefund"
+                                checked={processRefund}
+                                onCheckedChange={setProcessRefund}
+                            />
+                            <label
+                                htmlFor="processRefund"
+                                className="text-sm font-medium text-gray-700">
+                                Process refund automatically
+                            </label>
+                        </div>
+
+                        {processRefund && (
+                            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                                <p className="text-sm text-yellow-800">
+                                    <AlertCircle className="w-4 h-4 inline mr-1" />
+                                    The refund will be processed automatically to the customer's original payment method.
+                                </p>
+                            </div>
+                        )}
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            variant="outline"
+                            onClick={() => setShowCancelDialog(false)}
+                            disabled={cancelOrderMutation.isPending}>
+                            Cancel
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            onClick={handleConfirmCancel}
+                            disabled={cancelOrderMutation.isPending || !cancelReason.trim()}>
+                            {cancelOrderMutation.isPending ? (
+                                <>
+                                    <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
+                                    Cancelling...
+                                </>
+                            ) : (
+                                <>
+                                    <Ban className="w-4 h-4 mr-2" />
+                                    Cancel Order
+                                </>
+                            )}
+                        </Button>
+                    </DialogFooter>
                 </DialogContent>
             </Dialog>
         </div>
