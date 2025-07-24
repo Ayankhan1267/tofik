@@ -22,14 +22,18 @@ import { X, Search, Plus } from 'lucide-react'
 const couponSchema = z
     .object({
         name: z.string().min(1, 'Coupon name is required').max(100, 'Name cannot exceed 100 characters'),
-        code: z.string().min(3, 'Code must be at least 3 characters').max(20, 'Code cannot exceed 20 characters'),
+        code: z
+            .string()
+            .min(3, 'Code must be at least 3 characters')
+            .max(20, 'Code cannot exceed 20 characters')
+            .regex(/^[A-Z0-9_-]+$/, 'Code must contain only uppercase letters, numbers, underscores, and hyphens'),
         discount: z.number().positive('Discount must be positive'),
         discountType: z.enum(['percentage', 'fixed']),
         minimumAmount: z.number().min(0, 'Minimum amount cannot be negative'),
-        maximumDiscount: z.number().positive('Maximum discount must be positive').optional(),
+        maximumDiscount: z.union([z.number().positive('Maximum discount must be positive'), z.nan(), z.undefined(), z.null()]).optional(),
         startDate: z.string().min(1, 'Start date is required'),
         expiryDate: z.string().min(1, 'Expiry date is required'),
-        usageLimit: z.number().positive('Usage limit must be positive').optional(),
+        usageLimit: z.union([z.number().positive('Usage limit must be positive'), z.nan(), z.undefined(), z.null()]).optional(),
         description: z.string().max(500, 'Description cannot exceed 500 characters').optional(),
         isActive: z.boolean().default(true),
         applicableProducts: z.array(z.string()).optional(),
@@ -101,29 +105,42 @@ export default function CouponForm({ coupon, onSuccess, mode = 'create' }) {
     const discountType = watch('discountType')
     const discount = watch('discount')
 
+    // Clear maximumDiscount when discount type changes to 'fixed'
+    useEffect(() => {
+        if (discountType === 'fixed') {
+            setValue('maximumDiscount', undefined)
+        }
+    }, [discountType, setValue])
+
     useEffect(() => {
         if (coupon && mode === 'edit') {
-            reset({
+            const formData = {
                 name: coupon.name,
                 code: coupon.code,
                 discount: coupon.discount,
                 discountType: coupon.discountType,
                 minimumAmount: coupon.minimumAmount,
-                maximumDiscount: coupon.maximumDiscount,
+                maximumDiscount: coupon.maximumDiscount || null,
                 startDate: new Date(coupon.startDate).toISOString().split('T')[0],
                 expiryDate: new Date(coupon.expiryDate).toISOString().split('T')[0],
-                usageLimit: coupon.usageLimit,
-                description: coupon.description,
+                usageLimit: coupon.usageLimit || null,
+                description: coupon.description || '',
                 isActive: coupon.isActive,
                 userRestrictions: {
                     newUsersOnly: coupon.userRestrictions?.newUsersOnly || false,
                     specificUsers: coupon.userRestrictions?.specificUsers || []
                 }
-            })
+            }
+
+            reset(formData)
+
+            // Explicitly set the discount type to ensure the Select component updates
+            setValue('discountType', coupon.discountType)
+
             setSelectedApplicableProducts(coupon.applicableProducts?.map((p) => p._id || p) || [])
             setSelectedExcludedProducts(coupon.excludedProducts?.map((p) => p._id || p) || [])
         }
-    }, [coupon, mode, reset])
+    }, [coupon, mode, reset, setValue])
 
     const onSubmit = async (data) => {
         try {
@@ -135,6 +152,19 @@ export default function CouponForm({ coupon, onSuccess, mode = 'create' }) {
                 applicableProducts: selectedApplicableProducts,
                 excludedProducts: selectedExcludedProducts
             }
+
+            // Remove maximumDiscount for fixed discount type
+            if (data.discountType === 'fixed') {
+                delete couponData.maximumDiscount
+            }
+
+            // Remove empty/null/NaN values
+            Object.keys(couponData).forEach((key) => {
+                const value = couponData[key]
+                if (value === null || value === undefined || value === '' || (typeof value === 'number' && isNaN(value))) {
+                    delete couponData[key]
+                }
+            })
 
             if (mode === 'create') {
                 await createCoupon.mutateAsync(couponData)
@@ -203,11 +233,18 @@ export default function CouponForm({ coupon, onSuccess, mode = 'create' }) {
                             <Label htmlFor="code">Coupon Code *</Label>
                             <Input
                                 id="code"
-                                {...register('code')}
+                                {...register('code', {
+                                    onChange: (e) => {
+                                        // Convert to uppercase and filter allowed characters
+                                        const value = e.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '')
+                                        setValue('code', value)
+                                    }
+                                })}
                                 placeholder="e.g., SUMMER20"
-                                className="font-mono"
+                                className="font-mono uppercase"
                             />
                             {errors.code && <p className="text-sm text-red-500">{errors.code.message}</p>}
+                            <p className="text-xs text-muted-foreground">Only uppercase letters, numbers, underscores, and hyphens are allowed</p>
                         </div>
                     </div>
 
@@ -278,7 +315,10 @@ export default function CouponForm({ coupon, onSuccess, mode = 'create' }) {
                             <Input
                                 id="maximumDiscount"
                                 type="number"
-                                {...register('maximumDiscount', { valueAsNumber: true })}
+                                {...register('maximumDiscount', {
+                                    valueAsNumber: true,
+                                    setValueAs: (value) => (value === '' ? undefined : Number(value))
+                                })}
                                 placeholder="e.g., 200"
                                 min="0"
                             />
@@ -319,7 +359,10 @@ export default function CouponForm({ coupon, onSuccess, mode = 'create' }) {
                             <Input
                                 id="usageLimit"
                                 type="number"
-                                {...register('usageLimit', { valueAsNumber: true })}
+                                {...register('usageLimit', {
+                                    valueAsNumber: true,
+                                    setValueAs: (value) => (value === '' ? undefined : Number(value))
+                                })}
                                 placeholder="Unlimited"
                                 min="1"
                             />

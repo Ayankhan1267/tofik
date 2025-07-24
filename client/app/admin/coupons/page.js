@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { Plus, Search, Filter, Download, Eye, Edit, Trash2, ToggleLeft, ToggleRight } from 'lucide-react'
+import { useState, useEffect, useMemo } from 'react'
+import { Plus, Search, Filter, Download, Eye, Edit, Trash2, ToggleLeft, ToggleRight, ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -26,42 +26,131 @@ import CouponDetails from './CouponDetails'
 
 export default function CouponsPage() {
     const [filters, setFilters] = useState({
-        page: 1,
-        limit: 10,
         search: '',
-        isActive: '',
-        discountType: 'all-types',
         status: 'all',
+        discountType: 'all-types',
         sortBy: 'createdAt',
         sortOrder: 'desc'
     })
 
+    const [currentPage, setCurrentPage] = useState(1)
+    const [itemsPerPage] = useState(10)
     const [selectedCoupon, setSelectedCoupon] = useState(null)
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
     const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false)
 
-    const { data: couponsData, isLoading, error } = useAdminCoupons(filters)
+    // Fetch all coupons without pagination for client-side filtering
+    const { data: couponsData, isLoading, error } = useAdminCoupons({ limit: 1000 })
     const { data: analytics } = useCouponAnalytics()
     const deleteCoupon = useDeleteCoupon()
     const toggleStatus = useToggleCouponStatus()
 
-    const coupons = couponsData?.data?.coupons || []
-    const pagination = couponsData?.data?.pagination || {}
+    const allCoupons = couponsData?.data?.coupons || []
+
+    // Client-side filtering and sorting logic
+    const filteredAndSortedCoupons = useMemo(() => {
+        let filtered = [...allCoupons]
+
+        // Search filter
+        if (filters.search) {
+            const searchTerm = filters.search.toLowerCase()
+            filtered = filtered.filter(
+                (coupon) =>
+                    coupon.name.toLowerCase().includes(searchTerm) ||
+                    coupon.code.toLowerCase().includes(searchTerm) ||
+                    (coupon.description && coupon.description.toLowerCase().includes(searchTerm))
+            )
+        }
+
+        // Status filter
+        if (filters.status !== 'all') {
+            const now = new Date()
+            filtered = filtered.filter((coupon) => {
+                const isExpired = new Date(coupon.expiryDate) <= now
+                const isLimitReached = coupon.usageLimit && coupon.usedCount >= coupon.usageLimit
+
+                switch (filters.status) {
+                    case 'active':
+                        return coupon.isActive && !isExpired && !isLimitReached
+                    case 'expired':
+                        return isExpired
+                    case 'inactive':
+                        return !coupon.isActive
+                    default:
+                        return true
+                }
+            })
+        }
+
+        // Discount type filter
+        if (filters.discountType !== 'all-types') {
+            filtered = filtered.filter((coupon) => coupon.discountType === filters.discountType)
+        }
+
+        // Sorting
+        filtered.sort((a, b) => {
+            let aValue, bValue
+
+            switch (filters.sortBy) {
+                case 'name':
+                    aValue = a.name.toLowerCase()
+                    bValue = b.name.toLowerCase()
+                    break
+                case 'code':
+                    aValue = a.code.toLowerCase()
+                    bValue = b.code.toLowerCase()
+                    break
+                case 'discount':
+                    aValue = a.discount
+                    bValue = b.discount
+                    break
+                case 'usedCount':
+                    aValue = a.usedCount || 0
+                    bValue = b.usedCount || 0
+                    break
+                case 'expiryDate':
+                    aValue = new Date(a.expiryDate)
+                    bValue = new Date(b.expiryDate)
+                    break
+                case 'createdAt':
+                default:
+                    aValue = new Date(a.createdAt)
+                    bValue = new Date(b.createdAt)
+                    break
+            }
+
+            if (filters.sortOrder === 'asc') {
+                return aValue > bValue ? 1 : -1
+            } else {
+                return aValue < bValue ? 1 : -1
+            }
+        })
+
+        return filtered
+    }, [allCoupons, filters])
+
+    // Pagination logic
+    const totalItems = filteredAndSortedCoupons.length
+    const totalPages = Math.ceil(totalItems / itemsPerPage)
+    const startIndex = (currentPage - 1) * itemsPerPage
+    const endIndex = startIndex + itemsPerPage
+    const currentCoupons = filteredAndSortedCoupons.slice(startIndex, endIndex)
+
+    // Reset to first page when filters change
+    useEffect(() => {
+        setCurrentPage(1)
+    }, [filters])
 
     const handleFilterChange = (key, value) => {
-        // Convert "all-types" back to empty string for discountType filter
-        const filterValue = key === 'discountType' && value === 'all-types' ? '' : value
-
         setFilters((prev) => ({
             ...prev,
-            [key]: filterValue,
-            page: 1 // Reset to first page when filters change
+            [key]: value
         }))
     }
 
     const handlePageChange = (page) => {
-        setFilters((prev) => ({ ...prev, page }))
+        setCurrentPage(page)
     }
 
     const handleDeleteCoupon = async (couponId) => {
@@ -249,21 +338,30 @@ export default function CouponsPage() {
                         </div>
                         <div className="space-y-2">
                             <label className="text-sm font-medium">Sort By</label>
-                            <Select
-                                value={filters.sortBy}
-                                onValueChange={(value) => handleFilterChange('sortBy', value)}>
-                                <SelectTrigger>
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="createdAt">Created Date</SelectItem>
-                                    <SelectItem value="expiryDate">Expiry Date</SelectItem>
-                                    <SelectItem value="name">Name</SelectItem>
-                                    <SelectItem value="code">Code</SelectItem>
-                                    <SelectItem value="discount">Discount</SelectItem>
-                                    <SelectItem value="usedCount">Usage Count</SelectItem>
-                                </SelectContent>
-                            </Select>
+                            <div className="flex gap-2">
+                                <Select
+                                    value={filters.sortBy}
+                                    onValueChange={(value) => handleFilterChange('sortBy', value)}>
+                                    <SelectTrigger className="flex-1">
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="createdAt">Created Date</SelectItem>
+                                        <SelectItem value="expiryDate">Expiry Date</SelectItem>
+                                        <SelectItem value="name">Name</SelectItem>
+                                        <SelectItem value="code">Code</SelectItem>
+                                        <SelectItem value="discount">Discount</SelectItem>
+                                        <SelectItem value="usedCount">Usage Count</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleFilterChange('sortOrder', filters.sortOrder === 'asc' ? 'desc' : 'asc')}
+                                    className="px-2">
+                                    {filters.sortOrder === 'asc' ? <ArrowUp className="h-4 w-4" /> : <ArrowDown className="h-4 w-4" />}
+                                </Button>
+                            </div>
                         </div>
                     </div>
                 </CardContent>
@@ -274,7 +372,8 @@ export default function CouponsPage() {
                 <CardHeader>
                     <CardTitle>Coupons List</CardTitle>
                     <CardDescription>
-                        Showing {coupons.length} of {pagination.total || 0} coupons
+                        Showing {currentCoupons.length} of {totalItems} coupons
+                        {filters.search && ` (filtered from ${allCoupons.length} total)`}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -282,9 +381,11 @@ export default function CouponsPage() {
                         <div className="flex items-center justify-center h-32">
                             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
                         </div>
-                    ) : coupons.length === 0 ? (
+                    ) : currentCoupons.length === 0 ? (
                         <div className="text-center py-8">
-                            <p className="text-muted-foreground">No coupons found</p>
+                            <p className="text-muted-foreground">
+                                {filteredAndSortedCoupons.length === 0 ? 'No coupons found' : 'No coupons match your filters'}
+                            </p>
                         </div>
                     ) : (
                         <div className="overflow-x-auto">
@@ -301,7 +402,7 @@ export default function CouponsPage() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {coupons.map((coupon) => (
+                                    {currentCoupons.map((coupon) => (
                                         <tr
                                             key={coupon._id}
                                             className="border-b hover:bg-gray-50">
@@ -381,24 +482,24 @@ export default function CouponsPage() {
                     )}
 
                     {/* Pagination */}
-                    {pagination.pages > 1 && (
+                    {totalPages > 1 && (
                         <div className="flex items-center justify-between mt-4">
                             <p className="text-sm text-muted-foreground">
-                                Page {pagination.page} of {pagination.pages}
+                                Page {currentPage} of {totalPages}
                             </p>
                             <div className="flex gap-2">
                                 <Button
                                     variant="outline"
                                     size="sm"
-                                    disabled={!pagination.hasPrev}
-                                    onClick={() => handlePageChange(pagination.page - 1)}>
+                                    disabled={currentPage === 1}
+                                    onClick={() => handlePageChange(currentPage - 1)}>
                                     Previous
                                 </Button>
                                 <Button
                                     variant="outline"
                                     size="sm"
-                                    disabled={!pagination.hasNext}
-                                    onClick={() => handlePageChange(pagination.page + 1)}>
+                                    disabled={currentPage === totalPages}
+                                    onClick={() => handlePageChange(currentPage + 1)}>
                                     Next
                                 </Button>
                             </div>
