@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback, useMemo } from 'react'
-import { Search, ShoppingCart, User, Menu, X, Package, Settings, LogOut, Command as CommandIcon } from 'lucide-react'
+import { Search, ShoppingCart, User, Package, Settings, LogOut, Command as CommandIcon } from 'lucide-react'
 import useCartStore from '../../store/cartStore'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -25,7 +25,6 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 
 const Header = () => {
-    const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [isLoginOpen, setIsLoginOpen] = useState(false)
     const [searchOpen, setSearchOpen] = useState(false)
     const [searchQuery, setSearchQuery] = useState('')
@@ -248,107 +247,8 @@ const Header = () => {
                                 </Button>
                             )}
                         </div>
-
-                        {/* Mobile Menu Button */}
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setIsMenuOpen(!isMenuOpen)}
-                            className="lg:hidden p-2">
-                            {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-                        </Button>
                     </div>
                 </div>
-
-                {/* Mobile Menu */}
-                {isMenuOpen && (
-                    <div className="lg:hidden border-t border-gray-100 py-4">
-                        <div className="space-y-3">
-                            {/* Mobile Search */}
-                            <div className="relative">
-                                <Button
-                                    variant="outline"
-                                    onClick={() => setSearchOpen(true)}
-                                    className="w-full justify-start text-muted-foreground">
-                                    <Search className="mr-2 h-4 w-4" />
-                                    Search products...
-                                </Button>
-                            </div>
-
-                            {/* Mobile Know Your Skin */}
-                            <Button
-                                onClick={() => {
-                                    router.push('/skin-analysis')
-                                    setIsMenuOpen(false)
-                                }}
-                                variant="outline"
-                                className="w-full bg-gradient-to-r from-primary/10 to-primary/5 hover:from-primary/20 hover:to-primary/10 border-primary/20 text-primary font-medium">
-                                Know Your Skin
-                            </Button>
-
-                            {/* Mobile User Actions */}
-                            {isAuthenticated ? (
-                                <div className="space-y-2">
-                                    <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
-                                        <Avatar className="h-10 w-10">
-                                            <AvatarImage
-                                                src={user?.avatar || user?.profileImage}
-                                                alt={getUserDisplayName()}
-                                            />
-                                            <AvatarFallback className="bg-primary/10 text-primary font-medium">{getUserInitials()}</AvatarFallback>
-                                        </Avatar>
-                                        <div>
-                                            <p className="font-medium">{getUserDisplayName()}</p>
-                                            <p className="text-sm text-gray-500">Welcome back!</p>
-                                        </div>
-                                    </div>
-                                    <Button
-                                        variant="ghost"
-                                        onClick={() => {
-                                            handleProfileAction('profile')
-                                            setIsMenuOpen(false)
-                                        }}
-                                        className="w-full justify-start">
-                                        <User className="mr-2 h-4 w-4" />
-                                        Profile
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        onClick={() => {
-                                            handleProfileAction('orders')
-                                            setIsMenuOpen(false)
-                                        }}
-                                        className="w-full justify-start">
-                                        <Package className="mr-2 h-4 w-4" />
-                                        My Orders
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        onClick={() => {
-                                            handleProfileAction('logout')
-                                            setIsMenuOpen(false)
-                                        }}
-                                        className="w-full justify-start text-red-600"
-                                        disabled={logoutMutation.isPending}>
-                                        <LogOut className="mr-2 h-4 w-4" />
-                                        {logoutMutation.isPending ? 'Logging out...' : 'Logout'}
-                                    </Button>
-                                </div>
-                            ) : (
-                                <Button
-                                    onClick={() => {
-                                        handleUserIconClick()
-                                        setIsMenuOpen(false)
-                                    }}
-                                    variant="outline"
-                                    className="w-full">
-                                    <User className="mr-2 h-4 w-4" />
-                                    Sign In
-                                </Button>
-                            )}
-                        </div>
-                    </div>
-                )}
             </div>
 
             {/* Search Command Dialog */}

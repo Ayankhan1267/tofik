@@ -9,12 +9,11 @@ const navItems = [
     { href: '/', label: 'Home', icon: Home },
     { href: '/products', label: 'Shop By', icon: Store },
     { href: '/profile/orders', label: 'Track Order', icon: Truck },
-    { href: '/profile', label: 'Profile', icon: User }
+    { href: '/profile/account', label: 'Profile', icon: User }
 ]
 
 const BottomNavigationBar = () => {
     const pathname = usePathname()
-    const router = useRouter()
 
     return (
         <div className="md:hidden fixed bottom-0 left-0 z-50 w-full h-20 bg-white border-t border-gray-200 rounded-t-4xl shadow-lg">

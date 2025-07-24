@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Package, History, User, MapPin, UserCheck, Heart, Calendar, Stethoscope, Bell, LogOut, ChevronRight } from 'lucide-react'
+import { Package, History, User, MapPin, UserCheck, Heart, Calendar, Bell, LogOut, ChevronRight, ArrowLeft } from 'lucide-react'
 import { useLogout } from '@/hooks/useAuth'
 import AuthGuard from '@/components/auth/AuthGuard'
 
@@ -18,7 +18,7 @@ const ProfileLayout = ({ children }) => {
     const navigationItems = [
         {
             icon: Package,
-            label: 'My Order',
+            label: 'My Orders',
             href: '/profile/orders',
             path: 'orders'
         },
@@ -76,14 +76,33 @@ const ProfileLayout = ({ children }) => {
         return pathname.includes(path)
     }
 
+    const getCurrentPageTitle = () => {
+        const currentItem = navigationItems.find((item) => isActive(item.path))
+        return currentItem ? currentItem.label : 'My Account'
+    }
+
     return (
         <AuthGuard>
             <div className="min-h-screen bg-gray-50">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-                        {/* Sidebar Navigation */}
-                        <div className="lg:col-span-1">
-                            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                {/* Mobile Header */}
+                <div className="lg:hidden bg-white border-b border-gray-200 sticky top-0 z-40">
+                    <div className="flex items-center justify-between px-4 py-3">
+                        <div className="flex items-center space-x-3">
+                            <Link
+                                href="/"
+                                className="p-1 hover:bg-gray-100 rounded-full transition-colors">
+                                <ArrowLeft className="h-5 w-5 text-gray-600" />
+                            </Link>
+                            <h1 className="text-lg font-semibold text-gray-900">{getCurrentPageTitle()}</h1>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8">
+                        {/* Desktop Sidebar Navigation */}
+                        <div className="hidden lg:block lg:col-span-1">
+                            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden sticky top-8">
                                 <div className="p-6 border-b border-gray-200">
                                     <h2 className="text-lg font-semibold text-gray-900">My Account</h2>
                                 </div>
@@ -118,6 +137,42 @@ const ProfileLayout = ({ children }) => {
                                         </div>
                                     </button>
                                 </nav>
+                            </div>
+                        </div>
+
+                        {/* Mobile Navigation Tabs */}
+                        <div className="lg:hidden mb-6">
+                            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                                <div className="flex overflow-x-auto scrollbar-hide">
+                                    {navigationItems.slice(0, 4).map((item, index) => {
+                                        const Icon = item.icon
+                                        return (
+                                            <Link
+                                                key={index}
+                                                href={item.href}
+                                                className={`flex-shrink-0 flex flex-col items-center justify-center px-4 py-3 min-w-[80px] text-xs font-medium transition-colors duration-200 ${
+                                                    isActive(item.path)
+                                                        ? 'bg-primary/10 text-primary border-b-2 border-primary'
+                                                        : 'text-gray-600 hover:bg-gray-50 hover:text-primary'
+                                                }`}>
+                                                <Icon className="h-5 w-5 mb-1" />
+                                                <span className="text-center leading-tight">{item.label}</span>
+                                            </Link>
+                                        )
+                                    })}
+                                </div>
+                            </div>
+
+                            {/* More Options Dropdown */}
+                            <div className="mt-3">
+                                <Link
+                                    href="/profile/account"
+                                    className="block w-full bg-white rounded-lg shadow-sm border border-gray-200 p-4 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                                    <div className="flex items-center justify-between">
+                                        <span>More Options</span>
+                                        <ChevronRight className="h-4 w-4" />
+                                    </div>
+                                </Link>
                             </div>
                         </div>
 

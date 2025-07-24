@@ -82,65 +82,56 @@ const UpdateReminderPage = () => {
     }
 
     return (
-        <div>
-            {/* Header */}
-            <div className="bg-[#D4F2F4] px-6 py-4 border-b border-gray-200">
-                <h1 className="text-xl font-semibold text-gray-900">Update Reminder</h1>
-                <p className="text-sm text-gray-600 mt-1">Manage your notification preferences</p>
-            </div>
-
-            {/* Content */}
-            <div className="p-6">
-                <div className="max-w-4xl">
-                    {/* Reminder Settings */}
-                    <div className="space-y-6">
-                        {reminderItems.map((item) => {
-                            const Icon = item.icon
-                            return (
-                                <div
-                                    key={item.id}
-                                    className="bg-white border border-gray-200 rounded-lg p-6">
-                                    <div className="flex items-start justify-between">
-                                        <div className="flex items-start space-x-4">
-                                            <div className={`p-2 rounded-lg bg-gray-50`}>
-                                                <Icon className={`h-6 w-6 ${item.iconColor}`} />
-                                            </div>
-                                            <div className="flex-1">
-                                                <h3 className="text-lg font-medium text-gray-900">{item.title}</h3>
-                                                <p className="text-sm text-gray-600 mt-1">{item.description}</p>
-                                            </div>
+        <div className="p-4 lg:p-6">
+            <div className="max-w-4xl mx-auto">
+                {/* Reminder Settings */}
+                <div className="space-y-4 lg:space-y-6">
+                    {reminderItems.map((item) => {
+                        const Icon = item.icon
+                        return (
+                            <div
+                                key={item.id}
+                                className="bg-white border border-gray-200 rounded-lg p-4 lg:p-6">
+                                <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between">
+                                    <div className="flex items-start space-x-4 mb-4 lg:mb-0">
+                                        <div className={`p-2 rounded-lg bg-gray-50 flex-shrink-0`}>
+                                            <Icon className={`h-6 w-6 ${item.iconColor}`} />
                                         </div>
-                                        <Switch
-                                            checked={reminders[item.id]}
-                                            onCheckedChange={() => handleReminderToggle(item.id)}
-                                            className="mt-2"
-                                        />
+                                        <div className="flex-1">
+                                            <h3 className="text-lg font-medium text-gray-900">{item.title}</h3>
+                                            <p className="text-sm text-gray-600 mt-1">{item.description}</p>
+                                        </div>
                                     </div>
+                                    <Switch
+                                        checked={reminders[item.id]}
+                                        onCheckedChange={() => handleReminderToggle(item.id)}
+                                        className="mt-2 lg:mt-0"
+                                    />
                                 </div>
-                            )
-                        })}
-                    </div>
-
-                    {/* Save Button */}
-                    <div className="mt-8 flex justify-center">
-                        <Button
-                            onClick={handleSaveSettings}
-                            className="bg-primary hover:bg-primary/90 text-white px-8 py-2">
-                            Save Preferences
-                        </Button>
-                    </div>
-
-                    {/* Additional Info */}
-                    <div className="mt-8 bg-[#D4F2F4] rounded-lg p-4 border border-teal-200">
-                        <div className="flex items-start space-x-3">
-                            <Bell className="h-5 w-5 text-teal-600 mt-0.5" />
-                            <div>
-                                <h4 className="text-sm font-medium text-teal-900">About Notifications</h4>
-                                <p className="text-sm text-teal-700 mt-1">
-                                    You can change these settings anytime. Important account and security notifications will always be sent regardless
-                                    of your preferences.
-                                </p>
                             </div>
+                        )
+                    })}
+                </div>
+
+                {/* Save Button */}
+                <div className="mt-8 flex justify-center">
+                    <Button
+                        onClick={handleSaveSettings}
+                        className="bg-primary hover:bg-primary/90 text-white px-8 py-2 w-full lg:w-auto">
+                        Save Preferences
+                    </Button>
+                </div>
+
+                {/* Additional Info */}
+                <div className="mt-8 bg-[#D4F2F4] rounded-lg p-4 border border-teal-200">
+                    <div className="flex items-start space-x-3">
+                        <Bell className="h-5 w-5 text-teal-600 mt-0.5 flex-shrink-0" />
+                        <div>
+                            <h4 className="text-sm font-medium text-teal-900">About Notifications</h4>
+                            <p className="text-sm text-teal-700 mt-1">
+                                You can change these settings anytime. Important account and security notifications will always be sent regardless of
+                                your preferences.
+                            </p>
                         </div>
                     </div>
                 </div>
