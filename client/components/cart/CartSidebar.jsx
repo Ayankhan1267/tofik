@@ -129,18 +129,14 @@ const CartSidebar = ({ isOpen, onClose }) => {
                 }
             }
 
-            // Process payment - this will handle success/failure/cancel through callbacks
-            // Cart will only be cleared on successful payment completion
+            onClose()
+
             await processPayment(orderData, {
                 onSuccess: () => {
-                    // Only clear cart on successful payment
                     clearCart()
-                    onClose()
                 }
             })
         } catch (error) {
-            // Error is already handled by the payment hook
-            // Don't clear cart on payment failure
             console.error('Payment flow failed:', error)
         }
     }
