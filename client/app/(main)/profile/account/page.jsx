@@ -95,142 +95,127 @@ const AccountDetailsPage = () => {
 
     if (profileLoading) {
         return (
-            <div>
-                {/* Header */}
-                <div className="bg-[#D4F2F4] px-6 py-4 border-b border-gray-200">
-                    <h1 className="text-xl font-semibold text-gray-900">Account Details</h1>
-                </div>
-                {/* Loading State */}
-                <div className="p-6 flex items-center justify-center min-h-[400px]">
-                    <div className="text-center">
-                        <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
-                        <p className="text-gray-600">Loading profile...</p>
-                    </div>
+            <div className="p-6 flex items-center justify-center min-h-[400px]">
+                <div className="text-center">
+                    <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
+                    <p className="text-gray-600">Loading profile...</p>
                 </div>
             </div>
         )
     }
 
     return (
-        <div>
-            {/* Header */}
-            <div className="bg-[#D4F2F4] px-6 py-4 border-b border-gray-200">
-                <h1 className="text-xl font-semibold text-gray-900">Account Details</h1>
-            </div>
-
-            {/* Account Form */}
-            <div className="p-6">
-                <div className="">
-                    {/* Profile Picture */}
-                    <div className="flex justify-center mb-8">
-                        <div className="relative">
-                            <div className="relative w-24 h-24 rounded-full overflow-hidden bg-gray-100">
-                                <Image
-                                    src={user?.image || '/images/avatar.png'}
-                                    alt="Profile"
-                                    fill
-                                    className="object-cover"
-                                />
-                            </div>
-                            <button className="absolute bottom-0 right-0 bg-primary text-white rounded-full p-2 hover:bg-primary/90 transition-colors">
-                                <Camera className="h-4 w-4" />
-                            </button>
-                            <button className="absolute top-0 right-0 bg-white text-gray-600 rounded-full p-1.5 border border-gray-200 hover:bg-gray-50 transition-colors">
-                                <Edit className="h-3 w-3" />
-                            </button>
+        <div className="p-4 lg:p-6">
+            <div className="max-w-2xl mx-auto">
+                {/* Profile Picture */}
+                <div className="flex justify-center mb-8">
+                    <div className="relative">
+                        <div className="relative w-20 h-20 lg:w-24 lg:h-24 rounded-full overflow-hidden bg-gray-100">
+                            <Image
+                                src={user?.image || '/images/avatar.png'}
+                                alt="Profile"
+                                fill
+                                className="object-cover"
+                            />
                         </div>
+                        <button className="absolute bottom-0 right-0 bg-primary text-white rounded-full p-1.5 lg:p-2 hover:bg-primary/90 transition-colors">
+                            <Camera className="h-3 w-3 lg:h-4 lg:w-4" />
+                        </button>
+                        <button className="absolute top-0 right-0 bg-white text-gray-600 rounded-full p-1 lg:p-1.5 border border-gray-200 hover:bg-gray-50 transition-colors">
+                            <Edit className="h-2.5 w-2.5 lg:h-3 lg:w-3" />
+                        </button>
                     </div>
+                </div>
 
-                    {/* Form Fields */}
-                    <div className="space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">First Name*</label>
-                                <Input
-                                    type="text"
-                                    name="firstName"
-                                    value={formData.firstName}
-                                    onChange={handleInputChange}
-                                    placeholder="First Name"
-                                    disabled={!isEditing}
-                                    className="w-full"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">Last Name*</label>
-                                <Input
-                                    type="text"
-                                    name="lastName"
-                                    value={formData.lastName}
-                                    onChange={handleInputChange}
-                                    placeholder="Last Name"
-                                    disabled={!isEditing}
-                                    className="w-full"
-                                />
-                            </div>
-                        </div>
-
+                {/* Form Fields */}
+                <div className="space-y-4">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Email*</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">First Name*</label>
                             <Input
-                                type="email"
-                                name="email"
-                                value={formData.email}
+                                type="text"
+                                name="firstName"
+                                value={formData.firstName}
                                 onChange={handleInputChange}
-                                placeholder="Email"
+                                placeholder="First Name"
                                 disabled={!isEditing}
                                 className="w-full"
                             />
                         </div>
-
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Phone*</label>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">Last Name*</label>
                             <Input
-                                type="tel"
-                                name="phoneNumber"
-                                value={formData.phoneNumber}
+                                type="text"
+                                name="lastName"
+                                value={formData.lastName}
                                 onChange={handleInputChange}
-                                placeholder="Phone"
-                                disabled={true} // Phone number cannot be edited
-                                className="w-full bg-gray-50"
+                                placeholder="Last Name"
+                                disabled={!isEditing}
+                                className="w-full"
                             />
-                            <p className="text-xs text-gray-500 mt-1">Phone number cannot be changed</p>
                         </div>
+                    </div>
 
-                        {/* Action Buttons */}
-                        <div className="flex justify-center pt-6">
-                            {!isEditing ? (
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Email*</label>
+                        <Input
+                            type="email"
+                            name="email"
+                            value={formData.email}
+                            onChange={handleInputChange}
+                            placeholder="Email"
+                            disabled={!isEditing}
+                            className="w-full"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Phone*</label>
+                        <Input
+                            type="tel"
+                            name="phoneNumber"
+                            value={formData.phoneNumber}
+                            onChange={handleInputChange}
+                            placeholder="Phone"
+                            disabled={true} // Phone number cannot be edited
+                            className="w-full bg-gray-50"
+                        />
+                        <p className="text-xs text-gray-500 mt-1">Phone number cannot be changed</p>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="flex justify-center pt-6">
+                        {!isEditing ? (
+                            <Button
+                                onClick={() => setIsEditing(true)}
+                                className="bg-primary hover:bg-primary/90 text-white px-6 lg:px-8 w-full lg:w-auto"
+                                disabled={profileLoading}>
+                                Edit Profile
+                            </Button>
+                        ) : (
+                            <div className="flex flex-col lg:flex-row space-y-3 lg:space-y-0 lg:space-x-4 w-full lg:w-auto">
                                 <Button
-                                    onClick={() => setIsEditing(true)}
-                                    className="bg-primary hover:bg-primary/90 text-white px-8"
-                                    disabled={profileLoading}>
-                                    Edit Profile
+                                    variant="outline"
+                                    onClick={handleCancel}
+                                    className="px-6 lg:px-8 w-full lg:w-auto"
+                                    disabled={updateProfileMutation.isPending}>
+                                    Cancel
                                 </Button>
-                            ) : (
-                                <div className="flex space-x-4">
-                                    <Button
-                                        variant="outline"
-                                        onClick={handleCancel}
-                                        className="px-8"
-                                        disabled={updateProfileMutation.isPending}>
-                                        Cancel
-                                    </Button>
-                                    <Button
-                                        onClick={handleSave}
-                                        className="bg-primary hover:bg-primary/90 text-white px-8"
-                                        disabled={updateProfileMutation.isPending}>
-                                        {updateProfileMutation.isPending ? (
-                                            <>
-                                                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                                                Saving...
-                                            </>
-                                        ) : (
-                                            'Save Changes'
-                                        )}
-                                    </Button>
-                                </div>
-                            )}
-                        </div>
+                                <Button
+                                    onClick={handleSave}
+                                    className="bg-primary hover:bg-primary/90 text-white px-6 lg:px-8 w-full lg:w-auto"
+                                    disabled={updateProfileMutation.isPending}>
+                                    {updateProfileMutation.isPending ? (
+                                        <>
+                                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                            Saving...
+                                        </>
+                                    ) : (
+                                        'Save Changes'
+                                    )}
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -239,3 +224,4 @@ const AccountDetailsPage = () => {
 }
 
 export default AccountDetailsPage
+

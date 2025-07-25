@@ -123,6 +123,34 @@ class ApiClient {
 
 export const apiClient = new ApiClient()
 
+// Admin order operations
+export const adminOrderAPI = {
+    // Cancel order (admin only)
+    cancelOrder: async (orderId, { reason, processRefund = false }) => {
+        return apiClient.patch(`/admin/orders/${orderId}/cancel`, {
+            reason,
+            processRefund
+        })
+    },
+
+    // Update order status (admin only)
+    updateOrderStatus: async (orderId, { status, notes }) => {
+        return apiClient.patch(`/admin/orders/${orderId}/status`, {
+            status,
+            notes
+        })
+    },
+
+    // Process refund (admin only)
+    processRefund: async (orderId, { refundAmount, reason }) => {
+        const payload = { reason }
+        if (refundAmount !== undefined) {
+            payload.refundAmount = refundAmount
+        }
+        return apiClient.post(`/admin/orders/${orderId}/refund`, payload)
+    }
+}
+
 // Error handler for queries
 export const handleApiError = (error) => {
     const message = error.message || 'Something went wrong'

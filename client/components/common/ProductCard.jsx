@@ -62,13 +62,12 @@ export const ProductCard = ({ product }) => {
         })
     }
 
-    // Don't render if no selected variant
     if (!selectedVariant) {
         return null
     }
 
     return (
-        <div className="cursor-pointer group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100/80 hover:border-primary/30 hover:-translate-y-1 mb-4">
+        <div className="cursor-pointer group bg-white rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100/80 hover:border-primary/30 hover:-translate-y-1 mb-4">
             <div className="relative">
                 <Link
                     href={`/products/${product.id}`}
@@ -82,7 +81,7 @@ export const ProductCard = ({ product }) => {
                     />
                 </Link>
 
-                {product.bestseller && <Badge className="absolute top-3 left-3 bg-red-500 text-white hover:bg-red-600">BESTSELLER</Badge>}
+                {product.bestseller && <Badge className="absolute top-3 left-3 ">BESTSELLER</Badge>}
 
                 <button
                     onClick={() => toggleFavorite(product.id)}
@@ -119,7 +118,7 @@ export const ProductCard = ({ product }) => {
                 <div className="space-y-4">
                     <Link
                         href={`/products/${product.id}`}
-                        className="font-semibold text-gray-900 text-base leading-tight group-hover:text-primary transition-colors duration-200 line-clamp-2 h-10">
+                        className="font-semibold text-gray-900 text-base leading-tight group-hover:text-primary transition-colors duration-200 line-clamp-2 mb-2">
                         {product.name}
                     </Link>
 

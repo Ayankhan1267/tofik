@@ -45,76 +45,70 @@ const OrderHistoryPage = () => {
     }
 
     return (
-        <div>
-            {/* Header */}
-            <div className="bg-[#D4F2F4] px-6 py-4 border-b border-gray-200">
-                <h1 className="text-xl font-semibold text-gray-900">Order History</h1>
-            </div>
-
-            {/* Order History List */}
-            <div className="p-6">
-                {orderHistory.length > 0 ? (
-                    <div className="space-y-4">
-                        {orderHistory.map((order) => (
-                            <div
-                                key={order.id}
-                                className="p-4 border-b border-teal-100">
-                                <div className="flex items-center justify-between">
-                                    {/* Product Info */}
-                                    <div className="flex items-center space-x-4">
-                                        <div className="relative w-20 h-20 rounded-lg overflow-hidden bg-white">
-                                            <Image
-                                                src={order.image}
-                                                alt={order.productName}
-                                                fill
-                                                className="object-cover"
-                                            />
-                                        </div>
-                                        <div>
-                                            <h3 className="font-medium text-gray-900">{order.productName}</h3>
-                                            <Badge className="bg-teal-100 text-teal-800">{order.variant}</Badge>
-                                            {order.rating > 0 && <div className="flex items-center space-x-1 mt-1">{renderStars(order.rating)}</div>}
-                                        </div>
+        <div className="p-4 lg:p-6">
+            {orderHistory.length > 0 ? (
+                <div className="space-y-4">
+                    {orderHistory.map((order) => (
+                        <div
+                            key={order.id}
+                            className="p-4 border-b border-teal-100 bg-white rounded-lg">
+                            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
+                                {/* Product Info */}
+                                <div className="flex items-center space-x-4 mb-4 lg:mb-0">
+                                    <div className="relative w-16 h-16 lg:w-20 lg:h-20 rounded-lg overflow-hidden bg-white">
+                                        <Image
+                                            src={order.image}
+                                            alt={order.productName}
+                                            fill
+                                            className="object-cover"
+                                        />
                                     </div>
+                                    <div>
+                                        <h3 className="font-medium text-gray-900">{order.productName}</h3>
+                                        <Badge className="bg-teal-100 text-teal-800">{order.variant}</Badge>
+                                        {order.rating > 0 && <div className="flex items-center space-x-1 mt-1">{renderStars(order.rating)}</div>}
+                                    </div>
+                                </div>
 
-                                    <div className="text-start">
+                                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-3 lg:space-y-0 lg:space-x-6">
+                                    <div className="text-left lg:text-center">
                                         <h3 className="text-lg font-semibold text-gray-900">{order.price}</h3>
                                         <h3 className="text-sm text-gray-600">{order.date}</h3>
                                     </div>
 
                                     {/* Status and Actions */}
-                                    <div className="flex items-end flex-col gap-2">
-                                        <div className="flex space-x-2">
+                                    <div className="flex flex-col lg:flex-row lg:items-end gap-3">
+                                        <div className="text-left lg:text-right">
+                                            <Badge className={`${getStatusColor(order.status)} border-0 mb-2`}>{order.status}</Badge>
+                                        </div>
+                                        <div className="flex flex-col lg:flex-row space-y-2 lg:space-y-0 lg:space-x-2">
                                             <Button
                                                 variant="outline"
                                                 size="sm"
-                                                className="text-gray-600 border-gray-300 hover:bg-gray-50">
+                                                className="text-gray-600 border-gray-300 hover:bg-gray-50 w-full lg:w-auto">
                                                 Return Order
                                             </Button>
                                             <Button
                                                 size="sm"
-                                                className="bg-primary hover:bg-primary/90 text-white">
+                                                className="bg-primary hover:bg-primary/90 text-white w-full lg:w-auto">
                                                 Re-Order
                                             </Button>
-                                        </div>
-                                        <div className="text-right">
-                                            <Badge className={`${getStatusColor(order.status)} border-0 mb-2`}>{order.status}</Badge>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        ))}
-                    </div>
-                ) : (
-                    <div className="text-center py-12">
-                        <div className="text-gray-400 mb-4">
-                            <Package className="mx-auto h-12 w-12" />
                         </div>
-                        <h3 className="text-lg font-medium text-gray-900 mb-2">No order history found</h3>
-                        <p className="text-gray-600">Your completed orders will appear here.</p>
+                    ))}
+                </div>
+            ) : (
+                <div className="text-center py-12">
+                    <div className="text-gray-400 mb-4">
+                        <Package className="mx-auto h-12 w-12" />
                     </div>
-                )}
-            </div>
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No order history found</h3>
+                    <p className="text-gray-600">Your completed orders will appear here.</p>
+                </div>
+            )}
         </div>
     )
 }

@@ -54,145 +54,137 @@ const MySubscriptionPage = () => {
     )
 
     return (
-        <div>
-            {/* Header */}
-            <div className="bg-[#D4F2F4] px-6 py-4 border-b border-gray-200">
-                <h1 className="text-xl font-semibold text-gray-900">My Subscription</h1>
-            </div>
-
-            {/* Content */}
-            <div className="p-6">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                    {/* Products Section - Left Side */}
-                    <div className="lg:col-span-1">
-                        <div className="border border-teal-100 bg-[#D4F2F4] rounded-lg">
-                            <h2 className="text-lg font-medium text-gray-900 p-6">Products</h2>
-                            <div className="space-y-0 bg-white rounded-b-lg">
-                                {subscriptionProducts.map((product, index) => (
-                                    <div
-                                        key={product.id}
-                                        className={`p-4 ${
-                                            index !== subscriptionProducts.length - 1 ? 'border-b border-gray-100' : ''
-                                        } ${index === 0 ? 'rounded-t-none' : ''} ${index === subscriptionProducts.length - 1 ? 'rounded-b-lg' : ''}`}>
-                                        <div className="flex items-center space-x-4">
-                                            <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-gray-50 border border-gray-100">
-                                                <Image
-                                                    src={product.image}
-                                                    alt={product.name}
-                                                    fill
-                                                    className="object-cover"
-                                                />
-                                            </div>
-                                            <div className="flex-1">
-                                                <h3 className="font-medium text-gray-900 mb-1">{product.name}</h3>
-                                                <p className="text-xs text-gray-600 mb-1">{product.subscriptionDate}</p>
-                                                <p className="text-xs text-teal-600 font-medium">{product.deliveryInfo}</p>
-                                            </div>
+        <div className="p-4 lg:p-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+                {/* Products Section - Left Side */}
+                <div className="lg:col-span-1">
+                    <div className="border border-teal-100 bg-[#D4F2F4] rounded-lg">
+                        <h2 className="text-lg font-medium text-gray-900 p-4 lg:p-6">Products</h2>
+                        <div className="space-y-0 bg-white rounded-b-lg">
+                            {subscriptionProducts.map((product, index) => (
+                                <div
+                                    key={product.id}
+                                    className={`p-4 ${
+                                        index !== subscriptionProducts.length - 1 ? 'border-b border-gray-100' : ''
+                                    } ${index === 0 ? 'rounded-t-none' : ''} ${index === subscriptionProducts.length - 1 ? 'rounded-b-lg' : ''}`}>
+                                    <div className="flex items-center space-x-4">
+                                        <div className="relative w-14 h-14 lg:w-16 lg:h-16 rounded-lg overflow-hidden bg-gray-50 border border-gray-100">
+                                            <Image
+                                                src={product.image}
+                                                alt={product.name}
+                                                fill
+                                                className="object-cover"
+                                            />
+                                        </div>
+                                        <div className="flex-1">
+                                            <h3 className="font-medium text-gray-900 mb-1">{product.name}</h3>
+                                            <p className="text-xs text-gray-600 mb-1">{product.subscriptionDate}</p>
+                                            <p className="text-xs text-teal-600 font-medium">{product.deliveryInfo}</p>
                                         </div>
                                     </div>
-                                ))}
-                            </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Orders Section - Right Side */}
+                <div className="lg:col-span-2">
+                    {/* Custom Tabs */}
+                    <div className="mb-6">
+                        <div className="flex space-x-2 bg-gray-50 p-1 rounded-lg border border-gray-200">
+                            <TabButton
+                                isActive={activeTab === 'upcoming'}
+                                onClick={() => setActiveTab('upcoming')}>
+                                Upcoming Orders
+                            </TabButton>
+                            <TabButton
+                                isActive={activeTab === 'past'}
+                                onClick={() => setActiveTab('past')}>
+                                Past Orders
+                            </TabButton>
                         </div>
                     </div>
 
-                    {/* Orders Section - Right Side */}
-                    <div className="lg:col-span-2">
-                        {/* Custom Tabs */}
-                        <div className="mb-6">
-                            <div className="flex space-x-2 bg-gray-50 p-1 rounded-lg border border-gray-200">
-                                <TabButton
-                                    isActive={activeTab === 'upcoming'}
-                                    onClick={() => setActiveTab('upcoming')}>
-                                    Upcoming Orders
-                                </TabButton>
-                                <TabButton
-                                    isActive={activeTab === 'past'}
-                                    onClick={() => setActiveTab('past')}>
-                                    Past Orders
-                                </TabButton>
-                            </div>
-                        </div>
-
-                        {/* Tab Content */}
-                        {activeTab === 'upcoming' && (
-                            <div>
-                                {upcomingOrders.length > 0 ? (
-                                    <div className="space-y-4">
-                                        {upcomingOrders.map((order) => (
-                                            <div
-                                                key={order.id}
-                                                className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-sm transition-shadow duration-200">
-                                                <div className="flex items-start justify-between">
-                                                    <div className="flex items-start space-x-4">
-                                                        <div className="relative w-20 h-20 rounded-lg overflow-hidden bg-gray-50 border border-gray-100">
-                                                            <Image
-                                                                src={order.image}
-                                                                alt={order.productName}
-                                                                fill
-                                                                className="object-cover"
-                                                            />
-                                                        </div>
-                                                        <div>
-                                                            <h3 className="font-medium text-gray-900 mb-1">{order.productName}</h3>
-                                                            <div className="flex items-center space-x-2 mb-2">
-                                                                <span className="text-lg font-semibold text-gray-900">{order.price}</span>
-                                                                <Badge className="bg-green-100 text-green-800 text-xs border-0">
-                                                                    {order.originalPrice}
-                                                                </Badge>
-                                                            </div>
-                                                            <p className="text-xs text-gray-600 mb-1">Delivery on {order.deliveryDate}</p>
-                                                            <p className="text-xs text-green-600">Till now you have saved {order.savings}</p>
-                                                        </div>
+                    {/* Tab Content */}
+                    {activeTab === 'upcoming' && (
+                        <div>
+                            {upcomingOrders.length > 0 ? (
+                                <div className="space-y-4">
+                                    {upcomingOrders.map((order) => (
+                                        <div
+                                            key={order.id}
+                                            className="bg-white border border-gray-200 rounded-lg p-4 lg:p-6 hover:shadow-sm transition-shadow duration-200">
+                                            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between">
+                                                <div className="flex items-start space-x-4 mb-4 lg:mb-0">
+                                                    <div className="relative w-16 h-16 lg:w-20 lg:h-20 rounded-lg overflow-hidden bg-gray-50 border border-gray-100">
+                                                        <Image
+                                                            src={order.image}
+                                                            alt={order.productName}
+                                                            fill
+                                                            className="object-cover"
+                                                        />
                                                     </div>
-
-                                                    <div className="flex items-end flex-col gap-2">
-                                                        <Button
-                                                            variant="destructive"
-                                                            size="sm"
-                                                            className="bg-red-500 hover:bg-red-600 text-white">
-                                                            Stop Subscription
-                                                        </Button>
+                                                    <div>
+                                                        <h3 className="font-medium text-gray-900 mb-1">{order.productName}</h3>
+                                                        <div className="flex items-center space-x-2 mb-2">
+                                                            <span className="text-lg font-semibold text-gray-900">{order.price}</span>
+                                                            <Badge className="bg-green-100 text-green-800 text-xs border-0">
+                                                                {order.originalPrice}
+                                                            </Badge>
+                                                        </div>
+                                                        <p className="text-xs text-gray-600 mb-1">Delivery on {order.deliveryDate}</p>
+                                                        <p className="text-xs text-green-600">Till now you have saved {order.savings}</p>
                                                     </div>
                                                 </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="text-center py-16 bg-white rounded-lg border border-gray-200">
-                                        <div className="text-gray-400 mb-4">
-                                            <Package className="mx-auto h-12 w-12" />
-                                        </div>
-                                        <h3 className="text-lg font-medium text-gray-900 mb-2">No upcoming orders</h3>
-                                        <p className="text-gray-600">Your upcoming subscription orders will appear here.</p>
-                                    </div>
-                                )}
-                            </div>
-                        )}
 
-                        {activeTab === 'past' && (
-                            <div>
-                                {pastOrders.length > 0 ? (
-                                    <div className="space-y-4">
-                                        {pastOrders.map((order) => (
-                                            <div
-                                                key={order.id}
-                                                className="bg-white border border-gray-200 rounded-lg p-6 hover:shadow-sm transition-shadow duration-200">
-                                                {/* Past order content */}
+                                                <div className="flex flex-col lg:items-end gap-3">
+                                                    <Button
+                                                        variant="destructive"
+                                                        size="sm"
+                                                        className="bg-red-500 hover:bg-red-600 text-white w-full lg:w-auto">
+                                                        Stop Subscription
+                                                    </Button>
+                                                </div>
                                             </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="text-center py-16 bg-white rounded-lg border border-gray-200">
-                                        <div className="text-gray-400 mb-4">
-                                            <Package className="mx-auto h-12 w-12" />
                                         </div>
-                                        <h3 className="text-lg font-medium text-gray-900 mb-2">No past orders</h3>
-                                        <p className="text-gray-600">Your past subscription orders will appear here.</p>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="text-center py-16 bg-white rounded-lg border border-gray-200">
+                                    <div className="text-gray-400 mb-4">
+                                        <Package className="mx-auto h-12 w-12" />
                                     </div>
-                                )}
-                            </div>
-                        )}
-                    </div>
+                                    <h3 className="text-lg font-medium text-gray-900 mb-2">No upcoming orders</h3>
+                                    <p className="text-gray-600">Your upcoming subscription orders will appear here.</p>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {activeTab === 'past' && (
+                        <div>
+                            {pastOrders.length > 0 ? (
+                                <div className="space-y-4">
+                                    {pastOrders.map((order) => (
+                                        <div
+                                            key={order.id}
+                                            className="bg-white border border-gray-200 rounded-lg p-4 lg:p-6 hover:shadow-sm transition-shadow duration-200">
+                                            {/* Past order content */}
+                                        </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="text-center py-16 bg-white rounded-lg border border-gray-200">
+                                    <div className="text-gray-400 mb-4">
+                                        <Package className="mx-auto h-12 w-12" />
+                                    </div>
+                                    <h3 className="text-lg font-medium text-gray-900 mb-2">No past orders</h3>
+                                    <p className="text-gray-600">Your past subscription orders will appear here.</p>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { Search, ShoppingCart, User, Menu, X, Package, Settings, LogOut } from 'lucide-react'
+import { useState, useCallback, useMemo } from 'react'
+import { Search, ShoppingCart, User, Package, Settings, LogOut, Command as CommandIcon } from 'lucide-react'
 import useCartStore from '../../store/cartStore'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -16,18 +16,67 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
+import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command'
 import { useLogout } from '../../hooks/useAuth'
 import useUserStore from '../../store/userStore'
-import HeaderCategories from './HeaderCategories'
+import { useProducts, transformProductData } from '../../hooks/useProducts'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 
 const Header = () => {
-    const [isMenuOpen, setIsMenuOpen] = useState(false)
     const [isLoginOpen, setIsLoginOpen] = useState(false)
+    const [searchOpen, setSearchOpen] = useState(false)
+    const [searchQuery, setSearchQuery] = useState('')
     const { totalItems, isCartOpen, setCartOpen } = useCartStore()
     const router = useRouter()
 
     const { user, isAuthenticated, isLoading } = useUserStore()
     const logoutMutation = useLogout()
+
+    // Fetch all products once for client-side search
+    const { data: allProducts, isLoading: isLoadingProducts } = useProducts({
+        limit: 100 // Fetch more products for better search results
+    })
+
+    // Transform all products
+    const transformedProducts = useMemo(() => {
+        return allProducts?.data?.products?.map(transformProductData) || []
+    }, [allProducts])
+
+    // Client-side search functionality
+    const filteredProducts = useMemo(() => {
+        if (!searchQuery.trim() || !transformedProducts.length) {
+            // Show top products when no search query
+            return transformedProducts.slice(0, 8)
+        }
+
+        const query = searchQuery.toLowerCase().trim()
+        return transformedProducts
+            .filter((product) => {
+                const nameMatch = product.name?.toLowerCase().includes(query)
+                const categoryMatch = product.category?.toLowerCase().includes(query)
+                const descriptionMatch = product.description?.toLowerCase().includes(query)
+                return nameMatch || categoryMatch || descriptionMatch
+            })
+            .slice(0, 10) // Limit results to 10
+    }, [searchQuery, transformedProducts])
+
+    const handleSearch = useCallback((value) => {
+        setSearchQuery(value)
+        if (value.trim()) {
+            setSearchOpen(true)
+        }
+    }, [])
+
+    const handleProductSelect = useCallback(
+        (product) => {
+            setSearchOpen(false)
+            setSearchQuery('')
+            router.push(`/products/${product.id}`)
+        },
+        [router]
+    )
 
     const handleProfileAction = (action) => {
         switch (action) {
@@ -46,22 +95,33 @@ const Header = () => {
     }
 
     const handleLogin = (userData) => {
-        // Login is handled by the authentication hooks
         console.log('User logged in:', userData)
     }
 
     const handleUserIconClick = () => {
         if (isAuthenticated) {
-            // User is logged in, do nothing (dropdown will open)
             return
         } else {
-            // User is not logged in, open login modal
             setIsLoginOpen(true)
         }
     }
 
+    // Get user initials for avatar
+    const getUserInitials = () => {
+        if (!user) return 'U'
+        const firstName = user.firstName || user.name || ''
+        const lastName = user.lastName || ''
+        return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase() || 'U'
+    }
+
+    // Get user display name
+    const getUserDisplayName = () => {
+        if (!user) return 'Guest'
+        return user.firstName || user.name || user.phoneNumber || 'User'
+    }
+
     return (
-        <header className="bg-white relative z-40">
+        <header className="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm">
             {/* Main Header */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ">
                 <div className="flex items-center justify-between h-16">
@@ -79,69 +139,80 @@ const Header = () => {
                     </Link>
 
                     {/* Desktop Center - Know Your Skin Button */}
-                    <div className="hidden md:flex flex-1 justify-center">
-                        <button
+                    <div className="hidden lg:flex flex-1 justify-center">
+                        <Button
                             onClick={() => router.push('/skin-analysis')}
-                            className="bg-primary/70 hover:bg-primary/60 text-white px-8 py-2 rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer hidden md:block">
+                            variant="outline"
+                            className="bg-gradient-to-r from-primary/10 to-primary/5 hover:from-primary/20 hover:to-primary/10 border-primary/20 text-primary font-medium px-6 py-2 rounded-full transition-all duration-200">
                             Know Your Skin
-                        </button>
+                        </Button>
                     </div>
 
-                    {/* Mobile Search Bar */}
-                    <div className="flex-1 mx-4 md:hidden">
-                        <div className="relative">
-                            <input
-                                type="text"
-                                placeholder="Search..."
-                                className="w-full pl-4 pr-10 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-transparent"
-                            />
-                            <button className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                                <Search className="h-5 w-5 text-gray-400" />
-                            </button>
-                        </div>
-                    </div>
+                    {/* Right Side - Search, Cart, User */}
+                    <div className="flex items-center space-x-3">
+                        {/* Search Button - Mobile */}
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setSearchOpen(true)}
+                            className="lg:hidden p-2">
+                            <Search className="h-5 w-5" />
+                        </Button>
 
-                    {/* Right Side - Icons */}
-                    <div className="flex items-center space-x-2 md:space-x-4">
-                        {/* Desktop Search Bar */}
-                        <div className="hidden md:flex items-center">
+                        {/* Search Bar - Desktop */}
+                        <div className="hidden lg:flex items-center">
                             <div className="relative">
-                                <input
-                                    type="text"
-                                    placeholder="Search.."
-                                    className="w-64 pl-4 pr-12 py-2 border border-gray-200 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#D4F2F4]0 focus:border-transparent"
-                                />
-                                <button className="absolute right-3 top-1/2 transform -translate-y-1/2">
-                                    <Search className="h-5 w-5 text-gray-400" />
-                                </button>
+                                <Button
+                                    variant="outline"
+                                    onClick={() => setSearchOpen(true)}
+                                    className="w-80 justify-start text-muted-foreground bg-white border-gray-200 hover:bg-gray-50">
+                                    <Search className="mr-2 h-4 w-4" />
+                                    Search products...
+                                    <CommandIcon className="ml-auto h-4 w-4" />
+                                </Button>
                             </div>
                         </div>
 
                         {/* Cart Icon with Badge */}
-                        <button
+                        <Button
+                            variant="ghost"
+                            size="sm"
                             onClick={() => setCartOpen(true)}
-                            className="p-2 relative flex-shrink-0">
-                            <ShoppingCart className="h-6 w-6 text-gray-600" />
+                            className="relative p-2">
+                            <ShoppingCart className="h-8 w-8" />
                             {totalItems > 0 && (
-                                <span className="absolute -top-1 -right-1 bg-primary text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                                <Badge
+                                    variant="destructive"
+                                    className="absolute -top-1 -right-1 h-5 w-5 rounded-full p-0 flex items-center justify-center text-xs font-bold">
                                     {totalItems > 99 ? '99+' : totalItems}
-                                </span>
+                                </Badge>
                             )}
-                        </button>
+                        </Button>
 
-                        {/* Profile Dropdown - Desktop only */}
-                        <div className="hidden md:block">
+                        {/* User Profile - Desktop */}
+                        <div className="hidden lg:block">
                             {isAuthenticated ? (
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
-                                        <button className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200 focus:outline-none">
-                                            <User className="h-6 w-6 text-gray-600" />
-                                        </button>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            className="p-2">
+                                            <Avatar className="h-8 w-8">
+                                                <AvatarImage
+                                                    src={user?.avatar || user?.profileImage}
+                                                    alt={getUserDisplayName()}
+                                                />
+                                                <AvatarFallback className="bg-primary/10 text-primary font-medium">
+                                                    {getUserInitials()}
+                                                </AvatarFallback>
+                                            </Avatar>
+                                        </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent
                                         align="end"
                                         className="w-56">
-                                        <DropdownMenuLabel>{user?.phoneNumber || user?.firstName || 'My Account'}</DropdownMenuLabel>
+                                        <DropdownMenuLabel className="font-medium">{getUserDisplayName()}</DropdownMenuLabel>
                                         <DropdownMenuSeparator />
                                         <DropdownMenuItem
                                             onClick={() => handleProfileAction('profile')}
@@ -155,10 +226,6 @@ const Header = () => {
                                             <Package className="mr-2 h-4 w-4" />
                                             <span>My Orders</span>
                                         </DropdownMenuItem>
-                                        <DropdownMenuItem className="cursor-pointer">
-                                            <Settings className="mr-2 h-4 w-4" />
-                                            <span>Settings</span>
-                                        </DropdownMenuItem>
                                         <DropdownMenuSeparator />
                                         <DropdownMenuItem
                                             onClick={() => handleProfileAction('logout')}
@@ -170,23 +237,88 @@ const Header = () => {
                                     </DropdownMenuContent>
                                 </DropdownMenu>
                             ) : (
-                                <button
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
                                     onClick={handleUserIconClick}
-                                    className="p-2 hover:bg-gray-100 rounded-full transition-colors duration-200 focus:outline-none"
+                                    className="p-2"
                                     disabled={isLoading}>
-                                    <User className="h-6 w-6 text-gray-600" />
-                                </button>
+                                    <User className="h-5 w-5" />
+                                </Button>
                             )}
                         </div>
                     </div>
                 </div>
             </div>
 
+            {/* Search Command Dialog */}
+            <CommandDialog
+                className="max-w-2xl"
+                open={searchOpen}
+                onOpenChange={setSearchOpen}>
+                <CommandInput
+                    placeholder="Search products..."
+                    value={searchQuery}
+                    onValueChange={handleSearch}
+                />
+                <CommandList>
+                    <CommandEmpty>
+                        {isLoadingProducts ? (
+                            <div className="py-6 text-center text-sm">
+                                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto mb-2"></div>
+                                Loading products...
+                            </div>
+                        ) : searchQuery ? (
+                            <div className="py-6 text-center text-sm">No products found for "{searchQuery}"</div>
+                        ) : (
+                            <div className="py-6 text-center text-sm">Start typing to search products</div>
+                        )}
+                    </CommandEmpty>
+                    {filteredProducts.length > 0 && (
+                        <CommandGroup heading={searchQuery ? 'Search Results' : 'Top Products'}>
+                            {filteredProducts.map((product) => (
+                                <CommandItem
+                                    key={product.id}
+                                    onSelect={() => handleProductSelect(product)}
+                                    className="flex items-center space-x-3 p-3 cursor-pointer">
+                                    <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-gray-100">
+                                        {product.image ? (
+                                            <Image
+                                                src={product.image}
+                                                alt={product.name}
+                                                fill
+                                                className="object-cover"
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                                                <Package className="h-6 w-6 text-gray-400" />
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <p className="text-sm font-medium truncate">{product.name}</p>
+                                        <p className="text-xs text-gray-500 truncate">{product.category}</p>
+                                        <div className="flex items-center space-x-2 mt-1">
+                                            <span className="text-sm font-semibold text-primary">₹{product.price}</span>
+                                            {product.originalPrice && product.originalPrice !== product.price && (
+                                                <span className="text-xs text-gray-400 line-through">₹{product.originalPrice}</span>
+                                            )}
+                                        </div>
+                                    </div>
+                                </CommandItem>
+                            ))}
+                        </CommandGroup>
+                    )}
+                </CommandList>
+            </CommandDialog>
+
+            {/* Cart Sidebar */}
             <CartSidebar
                 isOpen={isCartOpen}
                 onClose={() => setCartOpen(false)}
             />
 
+            {/* Login Modal */}
             <LoginModal
                 isOpen={isLoginOpen}
                 onClose={() => setIsLoginOpen(false)}

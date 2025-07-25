@@ -6,32 +6,54 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
-import { ArrowLeft, Minus, Plus, Trash2, ArrowRight, ShieldX, LogIn, Loader2 } from 'lucide-react'
+import { ArrowLeft, Minus, Plus, Trash2, ArrowRight, ShieldX, LogIn, Loader2, X, CheckCircle, AlertCircle } from 'lucide-react'
 import useCartStore from '@/store/cartStore'
 import useUserStore from '@/store/userStore'
+import { useApplyCoupon } from '@/hooks/useCoupons'
 import Image from 'next/image'
 import AddressSelection from './AddressSelection'
 import UserInfoForm from './UserInfoForm'
 import { LoginModal } from '@/components/auth'
 import usePayment from '@/hooks/usePayment'
+import { toast } from 'sonner'
 
 const CartSidebar = ({ isOpen, onClose }) => {
     const router = useRouter()
     const { user } = useUserStore()
-    const { items, totalPrice, updateQuantity, removeFromCart, clearCart } = useCartStore()
+    const {
+        items,
+        totalPrice,
+        updateQuantity,
+        removeFromCart,
+        clearCart,
+        appliedCoupon,
+        couponDiscount,
+        couponCode,
+        applyCoupon,
+        removeCoupon,
+        getFinalTotal
+    } = useCartStore()
 
     const { isAuthenticated, isLoading } = useUserStore()
     const { processPayment, isProcessing, isCreatingOrder } = usePayment()
+    const applyCouponMutation = useApplyCoupon()
 
     const [currentStep, setCurrentStep] = useState('cart')
-    const [couponCode, setCouponCode] = useState('')
-    const [discount, setDiscount] = useState(40)
+    const [couponInput, setCouponInput] = useState('')
+    const [couponError, setCouponError] = useState('')
     const [showLoginModal, setShowLoginModal] = useState(false)
     const [selectedAddress, setSelectedAddress] = useState(null)
 
-    const subtotal = totalPrice
-    const shipping = 70
-    const finalTotal = subtotal - discount + (subtotal >= 500 ? 0 : shipping)
+    // Get final totals including shipping
+    const { subtotal, shipping, finalTotal } = getFinalTotal()
+
+    // Reset to cart step whenever cart is opened
+    useEffect(() => {
+        if (isOpen) {
+            setCurrentStep('cart')
+            setCouponError('')
+        }
+    }, [isOpen])
 
     const handleQuantityChange = (productId, selectedSize, variantId, newQuantity) => {
         updateQuantity(productId, selectedSize, variantId, newQuantity)
@@ -41,18 +63,9 @@ const CartSidebar = ({ isOpen, onClose }) => {
         removeFromCart(productId, selectedSize, variantId)
     }
 
-    const handleAddressSelected = (address) => {
-        setSelectedAddress(address)
-    }
-
     // Check if user information is complete
     const isUserInfoComplete = () => {
         return user && user.firstName && user.lastName && user.email
-    }
-
-    const handleContinueToPayment = () => {
-        // This is now handled directly by AddressSelection component
-        // No need to implement here as payment processing is done in AddressSelection
     }
 
     const handleProceed = () => {
@@ -61,7 +74,6 @@ const CartSidebar = ({ isOpen, onClose }) => {
             return
         }
 
-        // Check if user information is complete
         if (!isUserInfoComplete()) {
             setCurrentStep('user-info')
             return
@@ -110,18 +122,21 @@ const CartSidebar = ({ isOpen, onClose }) => {
                     landmark: addressData.landmark || '',
                     deliveryInstructions: '' // Optional field
                 },
+                couponCode: appliedCoupon?.code,
                 paymentMethod: 'razorpay',
                 notes: {
                     customer: '' // Optional field
                 }
             }
 
-            await processPayment(orderData)
-
-            clearCart()
             onClose()
+
+            await processPayment(orderData, {
+                onSuccess: () => {
+                    clearCart()
+                }
+            })
         } catch (error) {
-            // Error is already handled by the payment hook
             console.error('Payment flow failed:', error)
         }
     }
@@ -129,6 +144,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
     // Reset to cart step when modal is closed
     const handleClose = () => {
         setCurrentStep('cart')
+        setCouponError('')
         onClose()
     }
 
@@ -144,10 +160,51 @@ const CartSidebar = ({ isOpen, onClose }) => {
         }
     }, [isAuthenticated, currentStep, user])
 
-    const applyCoupon = () => {
-        if (couponCode.toLowerCase() === 'save40') {
-            setDiscount(40)
+    const handleApplyCoupon = async () => {
+        if (!couponInput.trim()) {
+            setCouponError('Please enter a coupon code')
+            toast.error('Please enter a coupon code')
+            return
         }
+
+        if (items.length === 0) {
+            setCouponError('Your cart is empty')
+            toast.error('Your cart is empty')
+            return
+        }
+
+        // Clear previous errors
+        setCouponError('')
+
+        try {
+            const productIds = items.map((item) => item.id)
+            const orderAmount = totalPrice
+
+            const result = await applyCouponMutation.mutateAsync({
+                code: couponInput.trim(),
+                orderAmount,
+                userId: user?._id,
+                productIds
+            })
+
+            if (result.success) {
+                applyCoupon(result.data)
+                setCouponInput('')
+                toast.success(`Coupon applied! You saved ₹${result.data.savings}`)
+            }
+        } catch (error) {
+            // Set error message in cart
+            const errorMessage = error.message || 'Failed to apply coupon'
+            setCouponError(errorMessage)
+            // Error is already handled by the mutation (shows in sonner)
+            console.error('Coupon application failed:', error)
+        }
+    }
+
+    const handleRemoveCoupon = () => {
+        removeCoupon()
+        setCouponError('')
+        toast.success('Coupon removed')
     }
 
     const LoginRequired = () => (
@@ -191,6 +248,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
 
     const handleBackToCart = () => {
         setCurrentStep('cart')
+        setCouponError('')
     }
 
     return (
@@ -279,44 +337,93 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                             </div>
                                         ))}
 
+                                        {/* Coupon Section */}
                                         <div className="space-y-3">
-                                            <div className="flex gap-2">
-                                                <Input
-                                                    placeholder="Apply Coupon"
-                                                    value={couponCode}
-                                                    onChange={(e) => setCouponCode(e.target.value)}
-                                                    className="flex-1 rounded-lg border-gray-200"
-                                                />
-                                                <Button
-                                                    onClick={applyCoupon}
-                                                    className="bg-primary hover:bg-primary/90 text-white px-8 rounded-lg">
-                                                    Apply
-                                                </Button>
-                                            </div>
+                                            {appliedCoupon ? (
+                                                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                                                    <div className="flex items-center justify-between">
+                                                        <div className="flex items-center gap-2">
+                                                            <CheckCircle className="h-4 w-4 text-green-600" />
+                                                            <div>
+                                                                <p className="text-sm font-medium text-green-800">
+                                                                    {appliedCoupon.name} ({appliedCoupon.code})
+                                                                </p>
+                                                                <p className="text-xs text-green-600">You saved ₹{couponDiscount}</p>
+                                                            </div>
+                                                        </div>
+                                                        <button
+                                                            onClick={handleRemoveCoupon}
+                                                            className="text-green-600 hover:text-green-800">
+                                                            <X className="h-4 w-4" />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                <div className="space-y-2">
+                                                    <div className="flex gap-2">
+                                                        <Input
+                                                            placeholder="Enter coupon code"
+                                                            value={couponInput}
+                                                            onChange={(e) => {
+                                                                setCouponInput(e.target.value)
+                                                                setCouponError('') // Clear error when user types
+                                                            }}
+                                                            className="flex-1 rounded-lg border-gray-200"
+                                                            disabled={applyCouponMutation.isPending}
+                                                        />
+                                                        <Button
+                                                            onClick={handleApplyCoupon}
+                                                            disabled={applyCouponMutation.isPending || !couponInput.trim()}
+                                                            className="bg-primary hover:bg-primary/90 text-white px-6 rounded-lg">
+                                                            {applyCouponMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Apply'}
+                                                        </Button>
+                                                    </div>
+                                                    {/* Coupon Error Display */}
+                                                    {couponError && (
+                                                        <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
+                                                            <AlertCircle className="h-4 w-4 text-red-600 flex-shrink-0" />
+                                                            <p className="text-sm text-red-700">{couponError}</p>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
                                         </div>
 
+                                        {/* Price Details */}
                                         <div className="bg-white rounded-lg border border-gray-100 p-4">
                                             <h3 className="font-bold text-gray-900 text-lg mb-4">Price Details</h3>
                                             <div className="space-y-3">
                                                 <div className="flex justify-between text-gray-700">
                                                     <span>Cart MRP ({items.length} items)</span>
-                                                    <span>₹{subtotal}</span>
+                                                    <span>₹{totalPrice}</span>
                                                 </div>
-                                                <div className="flex justify-between text-gray-700">
-                                                    <span>Cart Discount</span>
-                                                    <span>₹{discount}</span>
-                                                </div>
+
+                                                {appliedCoupon && (
+                                                    <div className="flex justify-between text-green-600">
+                                                        <span>Coupon Discount</span>
+                                                        <span>-₹{couponDiscount}</span>
+                                                    </div>
+                                                )}
+
                                                 <div className="flex justify-between text-gray-700">
                                                     <span>Shipping</span>
-                                                    <span className={subtotal >= 500 ? 'text-green-600' : ''}>
-                                                        {subtotal >= 500 ? 'Free' : `₹${shipping}`}
+                                                    <span className={shipping === 0 ? 'text-green-600' : ''}>
+                                                        {shipping === 0 ? 'Free' : `₹${shipping}`}
                                                     </span>
                                                 </div>
+
                                                 <Separator />
+
                                                 <div className="flex justify-between font-bold text-lg text-gray-900">
                                                     <span>You Pay</span>
                                                     <span>₹{finalTotal}</span>
                                                 </div>
+
+                                                {shipping > 0 && (
+                                                    <div className="text-xs text-gray-500 text-center">
+                                                        Add ₹{499 - subtotal} more for free shipping
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
                                     </div>

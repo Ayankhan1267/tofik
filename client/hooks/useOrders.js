@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { orderService } from '../services/orderServices'
-import { handleApiError } from '../lib/api'
+import { handleApiError, adminOrderAPI } from '../lib/api'
 import { toast } from 'sonner'
 
 // Query keys
@@ -73,7 +73,8 @@ const transformOrderData = (orderData) => {
         throw new Error('Please enter a valid 6-digit pincode')
     }
 
-    return {
+    // Prepare order data
+    const orderPayload = {
         items: transformedItems,
         type: orderData.type || 'one_time',
         shippingAddress,
@@ -82,6 +83,13 @@ const transformOrderData = (orderData) => {
             customer: orderData.notes?.customer || ''
         }
     }
+
+    // Add coupon code if provided
+    if (orderData.couponCode) {
+        orderPayload.couponCode = orderData.couponCode
+    }
+
+    return orderPayload
 }
 
 /**
@@ -302,6 +310,144 @@ export const useVerifyPayment = () => {
 
             // Log error for debugging
             console.error('Payment verification error:', error)
+
+            throw error
+        }
+    })
+}
+
+// ===== ADMIN HOOKS =====
+
+/**
+ * Hook to cancel an order (Admin only)
+ * @returns {Object} Mutation object with cancelOrderAdmin function
+ */
+export const useAdminCancelOrder = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: async ({ orderId, reason, processRefund = false }) => {
+            // Validate inputs
+            if (!orderId) {
+                throw new Error('Order ID is required')
+            }
+            if (!reason || reason.trim() === '') {
+                throw new Error('Cancellation reason is required')
+            }
+
+            return adminOrderAPI.cancelOrder(orderId, { reason, processRefund })
+        },
+        onSuccess: (data, variables) => {
+            console.log('✅ Order cancelled successfully (Admin):', data)
+
+            // Invalidate admin order queries to refresh data
+            queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] })
+            queryClient.invalidateQueries({ queryKey: orderKeys.detail(variables.orderId) })
+            queryClient.invalidateQueries({ queryKey: orderKeys.lists() })
+
+            // Show success message
+            toast.success('Order cancelled successfully!')
+
+            return data
+        },
+        onError: (error) => {
+            console.error('❌ Admin order cancellation failed:', error)
+
+            // Show error message
+            const errorMessage = error.message || 'Failed to cancel order'
+            toast.error('Order Cancellation Failed', {
+                description: errorMessage
+            })
+
+            throw error
+        }
+    })
+}
+
+/**
+ * Hook to update order status (Admin only)
+ * @returns {Object} Mutation object with updateOrderStatus function
+ */
+export const useAdminUpdateOrderStatus = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: async ({ orderId, status, notes }) => {
+            // Validate inputs
+            if (!orderId) {
+                throw new Error('Order ID is required')
+            }
+            if (!status) {
+                throw new Error('Order status is required')
+            }
+
+            return adminOrderAPI.updateOrderStatus(orderId, { status, notes })
+        },
+        onSuccess: (data, variables) => {
+            console.log('✅ Order status updated successfully (Admin):', data)
+
+            // Invalidate admin order queries to refresh data
+            queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] })
+            queryClient.invalidateQueries({ queryKey: orderKeys.detail(variables.orderId) })
+
+            // Show success message
+            toast.success('Order status updated successfully!')
+
+            return data
+        },
+        onError: (error) => {
+            console.error('❌ Admin order status update failed:', error)
+
+            // Show error message
+            const errorMessage = error.message || 'Failed to update order status'
+            toast.error('Order Status Update Failed', {
+                description: errorMessage
+            })
+
+            throw error
+        }
+    })
+}
+
+/**
+ * Hook to process refund (Admin only)
+ * @returns {Object} Mutation object with processRefund function
+ */
+export const useAdminProcessRefund = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: async ({ orderId, refundAmount, reason }) => {
+            // Validate inputs
+            if (!orderId) {
+                throw new Error('Order ID is required')
+            }
+            if (!reason || reason.trim() === '') {
+                throw new Error('Refund reason is required')
+            }
+
+            return adminOrderAPI.processRefund(orderId, { refundAmount, reason })
+        },
+        onSuccess: (data, variables) => {
+            console.log('✅ Refund processed successfully (Admin):', data)
+
+            // Invalidate admin order queries to refresh data
+            queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] })
+            queryClient.invalidateQueries({ queryKey: orderKeys.detail(variables.orderId) })
+
+            // Show success message
+            toast.success('Refund processed successfully!')
+
+            return data
+        },
+        onError: (error) => {
+            console.error('❌ Admin refund processing failed:', error)
+
+            // Show error message
+            const errorMessage = error.message || 'Failed to process refund'
+            toast.error('Refund Processing Failed', {
+                description: errorMessage
+            })
 
             throw error
         }

@@ -1,10 +1,10 @@
 @baseUrl = http://localhost:5000/v1
 @contentType = application/json
 
-@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NDkxNDkxMzIsImV4cCI6MTc0OTIzNTUzMn0.EMXxd_KJGJCtP6oj54yonb7VtLNeWI6xz2vS79B82gM
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODVhNjZlZmU0ZmIzMTI1OGUwNjk3ZTAiLCJpYXQiOjE3NTMzNDg5NTksImV4cCI6MTc1MzQzNTM1OX0.58pQPSY3gaHYJHCn_Zx-WDKtZgdHriGdthn6OCuXhQo
 @couponId = 507f1f77bcf86cd799439011
-@userId = 684036f242050a21feb13451e
-@productId = 507f1f77bcf86cd799439012
+@userId = 68776029af164c36faf4d4bc
+@productId = 686ba61ebd55a1f437ff22af
 
 
 
@@ -21,7 +21,7 @@ POST {{baseUrl}}/coupons/apply
 Content-Type: {{contentType}}
 
 {
-    "code": "SAVE20",
+    "code": "SUMMER20",
     "orderAmount": 1000,
     "userId": "{{userId}}",
     "productIds": ["{{productId}}"]
@@ -43,10 +43,10 @@ POST {{baseUrl}}/coupons/apply
 Content-Type: {{contentType}}
 
 {
-    "code": "BULK15",
-    "orderAmount": 2500,
+    "code": "SUMMER23",
+    "orderAmount": 52,
     "userId": "{{userId}}",
-    "productIds": ["{{productId}}", "507f1f77bcf86cd799439013", "507f1f77bcf86cd799439014"]
+    "productIds": ["{{productId}}"]
 }
 
 ###
@@ -55,7 +55,7 @@ POST {{baseUrl}}/coupons/validate
 Content-Type: {{contentType}}
 
 {
-    "code": "SAVE20"
+    "code": "SUMMER20"
 }
 
 ###
@@ -90,8 +90,8 @@ Authorization: Bearer {{adminToken}}
     "discountType": "percentage",
     "minimumAmount": 500,
     "maximumDiscount": 200,
-    "startDate": "2025-06-01T00:00:00.000Z",
-    "expiryDate": "2025-08-31T23:59:59.000Z",
+    "startDate": "2025-07-01T00:00:00.000Z",
+    "expiryDate": "2025-10-31T23:59:59.000Z",
     "usageLimit": 1000,
     "description": "Summer sale coupon with 20% discount",
     "isActive": true
@@ -277,89 +277,3 @@ Authorization: Bearer {{adminToken}}
 
 
 
-### ERROR TESTING SCENARIOS ###
-
-###
-# 23. Try to Apply Invalid Coupon Code
-POST {{baseUrl}}/coupons/apply
-Content-Type: {{contentType}}
-
-{
-    "code": "INVALID123",
-    "orderAmount": 500
-}
-
-###
-# 24. Try to Apply Coupon with Amount Below Minimum
-POST {{baseUrl}}/coupons/apply
-Content-Type: {{contentType}}
-
-{
-    "code": "SUMMER20",
-    "orderAmount": 100
-}
-
-###
-# 25. Try to Create Coupon with Existing Code (Admin)
-POST {{baseUrl}}/admin/coupons
-Content-Type: {{contentType}}
-Authorization: Bearer {{adminToken}}
-
-{
-    "name": "Duplicate Code Test",
-    "code": "SUMMER20",
-    "discount": 10,
-    "discountType": "percentage",
-    "startDate": "2025-06-01T00:00:00.000Z",
-    "expiryDate": "2025-08-31T23:59:59.000Z"
-}
-
-###
-# 26. Try to Create Coupon with Invalid Dates (Admin)
-POST {{baseUrl}}/admin/coupons
-Content-Type: {{contentType}}
-Authorization: Bearer {{adminToken}}
-
-{
-    "name": "Invalid Date Test",
-    "code": "INVALID_DATE",
-    "discount": 10,
-    "discountType": "percentage",
-    "startDate": "2025-08-31T00:00:00.000Z",
-    "expiryDate": "2025-06-01T23:59:59.000Z"
-}
-
-###
-# 27. Try to Create Percentage Coupon Over 100% (Admin)
-POST {{baseUrl}}/admin/coupons
-Content-Type: {{contentType}}
-Authorization: Bearer {{adminToken}}
-
-{
-    "name": "Invalid Percentage Test",
-    "code": "INVALID_PERCENT",
-    "discount": 150,
-    "discountType": "percentage",
-    "startDate": "2025-06-01T00:00:00.000Z",
-    "expiryDate": "2025-08-31T23:59:59.000Z"
-}
-
-###
-# 28. Try to Access Admin Endpoints Without Token
-GET {{baseUrl}}/admin/coupons
-
-###
-# 29. Try to Update Non-Existent Coupon (Admin)
-PUT {{baseUrl}}/admin/coupons/507f1f77bcf86cd799999999
-Content-Type: {{contentType}}
-Authorization: Bearer {{adminToken}}
-
-{
-    "name": "Non-existent coupon update"
-}
-
-###
-# 30. Try to Delete Non-Existent Coupon (Admin)
-DELETE {{baseUrl}}/admin/coupons/507f1f77bcf86cd799999999
-Content-Type: {{contentType}}
-Authorization: Bearer {{adminToken}}

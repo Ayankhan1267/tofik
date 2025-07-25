@@ -1,84 +1,86 @@
-import responseMessage from "../../constant/responseMessage.js";
-import couponModel from "../../models/coupon.model.js";
-import httpError from "../../util/httpError.js";
-import httpResponse from "../../util/httpResponse.js";
-import quicker from "../../util/quicker.js";
+import responseMessage from '../../constant/responseMessage.js'
+import couponModel from '../../models/coupon.model.js'
+import orderModel from '../../models/order.model.js'
+import httpError from '../../util/httpError.js'
+import httpResponse from '../../util/httpResponse.js'
+import quicker from '../../util/quicker.js'
 
 export default {
     self: (req, res, next) => {
         try {
-            httpResponse(req, res, 200, responseMessage.SERVICE('Coupon'));
+            httpResponse(req, res, 200, responseMessage.SERVICE('Coupon'))
         } catch (err) {
-            httpError(next, err, req, 500);
+            httpError(next, err, req, 500)
         }
     },
 
     addNewCoupon: async (req, res, next) => {
         try {
-            const { code } = req.body;
-            
-            const existingCoupon = await couponModel.findOne({ code: code.toUpperCase() });
+            const { code } = req.body
+
+            const existingCoupon = await couponModel.findOne({ code: code.toUpperCase() })
             if (existingCoupon) {
-                return httpError(next, responseMessage.ERROR.ALREADY_EXISTS('Coupon'), req, 409);
+                return httpError(next, responseMessage.ERROR.ALREADY_EXISTS('Coupon'), req, 409)
             }
 
-            const coupon = new Coupon({
+            const coupon = new couponModel({
                 ...req.body,
                 code: code.toUpperCase()
-            });
+            })
 
-            await coupon.save();
-            httpResponse(req, res, 201, responseMessage.CREATED, coupon);
+            await coupon.save()
+            httpResponse(req, res, 201, responseMessage.CREATED, coupon)
         } catch (err) {
-            httpError(next, err, req, 500);
+            httpError(next, err, req, 500)
         }
     },
 
     getAllCoupons: async (req, res, next) => {
         try {
-            const { page = 1, limit = 20, isActive, discountType, search, sortBy = 'createdAt', sortOrder = 'desc', status = 'all' } = req.query;
+            const { page = 1, limit = 20, isActive, discountType, search, sortBy = 'createdAt', sortOrder = 'desc', status = 'all' } = req.query
 
-            const filter = {};
-            
+            const filter = {}
+
             if (isActive !== undefined) {
-                filter.isActive = isActive;
+                filter.isActive = isActive
             }
-            
+
             if (discountType) {
-                filter.discountType = discountType;
+                filter.discountType = discountType
             }
-            
+
             if (search) {
                 filter.$or = [
                     { name: { $regex: search, $options: 'i' } },
                     { code: { $regex: search, $options: 'i' } },
                     { description: { $regex: search, $options: 'i' } }
-                ];
+                ]
             }
 
-            const currentDate = new Date();
+            const currentDate = new Date()
             if (status !== 'all') {
                 switch (status) {
                     case 'active':
-                        filter.isActive = true;
-                        filter.expiryDate = { $gt: currentDate };
-                        break;
+                        filter.isActive = true
+                        filter.expiryDate = { $gt: currentDate }
+                        break
                     case 'expired':
-                        filter.expiryDate = { $lte: currentDate };
-                        break;
+                        filter.expiryDate = { $lte: currentDate }
+                        break
                     case 'inactive':
-                        filter.isActive = false;
-                        break;
+                        filter.isActive = false
+                        break
                 }
             }
 
-            const sortOptions = {};
-            sortOptions[sortBy] = sortOrder === 'asc' ? 1 : -1;
+            const sortOptions = {}
+            sortOptions[sortBy] = sortOrder === 'asc' ? 1 : -1
 
-            const skip = (page - 1) * limit;
+            const skip = (page - 1) * limit
 
             const [coupons, total] = await Promise.all([
-                couponModel.find(filter)
+                couponModel
+                    .find(filter)
                     .sort(sortOptions)
                     .skip(skip)
                     .limit(Number(limit))
@@ -86,7 +88,7 @@ export default {
                     .populate('excludedProducts', 'name slug')
                     .populate('userRestrictions.specificUsers', 'name email'),
                 couponModel.countDocuments(filter)
-            ]);
+            ])
 
             const pagination = {
                 page: Number(page),
@@ -95,140 +97,181 @@ export default {
                 pages: Math.ceil(total / limit),
                 hasNext: page * limit < total,
                 hasPrev: page > 1
-            };
+            }
 
-            httpResponse(req, res, 200, responseMessage.SUCCESS, { coupons, pagination });
+            httpResponse(req, res, 200, responseMessage.SUCCESS, { coupons, pagination })
         } catch (err) {
-            httpError(next, err, req, 500);
+            httpError(next, err, req, 500)
         }
     },
 
     getCouponById: async (req, res, next) => {
         try {
-            const { id } = req.params;
+            const { id } = req.params
 
-            const coupon = await couponModel.findById(id)
+            const coupon = await couponModel
+                .findById(id)
                 .populate('applicableProducts', 'name slug price')
                 .populate('excludedProducts', 'name slug price')
-                .populate('userRestrictions.specificUsers', 'name email');
+                .populate('userRestrictions.specificUsers', 'name email')
 
             if (!coupon) {
-                return httpError(next, responseMessage.ERROR.NOT_FOUND('Coupon'), req, 404);
+                return httpError(next, responseMessage.ERROR.NOT_FOUND('Coupon'), req, 404)
             }
 
-            httpResponse(req, res, 200, responseMessage.SUCCESS, coupon);
+            httpResponse(req, res, 200, responseMessage.SUCCESS, coupon)
         } catch (err) {
-            httpError(next, err, req, 500);
+            httpError(next, err, req, 500)
         }
     },
 
     updateCoupon: async (req, res, next) => {
         try {
-            const { id } = req.params;
-            const updateData = req.body;
+            const { id } = req.params
+            const updateData = req.body
 
             if (updateData.code) {
-                const existingCoupon = await couponModel.findOne({ 
+                const existingCoupon = await couponModel.findOne({
                     code: updateData.code.toUpperCase(),
                     _id: { $ne: id }
-                });
+                })
                 if (existingCoupon) {
-                    return httpError(next, responseMessage.ERROR.ALREADY_EXISTS('Coupon code'), req, 409);
+                    return httpError(next, responseMessage.ERROR.ALREADY_EXISTS('Coupon code'), req, 409)
                 }
-                updateData.code = updateData.code.toUpperCase();
+                updateData.code = updateData.code.toUpperCase()
             }
 
-            const coupon = await couponModel.findByIdAndUpdate(
-                id,
-                updateData,
-                { new: true, runValidators: true }
-            ).populate('applicableProducts', 'name slug')
-             .populate('excludedProducts', 'name slug')
-             .populate('userRestrictions.specificUsers', 'name email');
+            const coupon = await couponModel
+                .findByIdAndUpdate(id, updateData, { new: true, runValidators: true })
+                .populate('applicableProducts', 'name slug')
+                .populate('excludedProducts', 'name slug')
+                .populate('userRestrictions.specificUsers', 'name email')
 
             if (!coupon) {
-                return httpError(next, responseMessage.ERROR.NOT_FOUND('Coupon'), req, 404);
+                return httpError(next, responseMessage.ERROR.NOT_FOUND('Coupon'), req, 404)
             }
 
-            httpResponse(req, res, 200, responseMessage.UPDATED, coupon);
+            httpResponse(req, res, 200, responseMessage.UPDATED, coupon)
         } catch (err) {
-            httpError(next, err, req, 500);
+            httpError(next, err, req, 500)
         }
     },
 
     deleteCoupon: async (req, res, next) => {
         try {
-            const { id } = req.params;
+            const { id } = req.params
 
-            const coupon = await couponModel.findByIdAndDelete(id);
+            const coupon = await couponModel.findByIdAndDelete(id)
 
             if (!coupon) {
-                return httpError(next, responseMessage.ERROR.NOT_FOUND('Coupon'), req, 404);
+                return httpError(next, responseMessage.ERROR.NOT_FOUND('Coupon'), req, 404)
             }
 
-            httpResponse(req, res, 200, responseMessage.DELETED);
+            httpResponse(req, res, 200, responseMessage.DELETED)
         } catch (err) {
-            httpError(next, err, req, 500);
+            httpError(next, err, req, 500)
         }
     },
 
     applyCoupon: async (req, res, next) => {
         try {
-            const { code, orderAmount, userId, productIds } = req.body;
+            const { code, orderAmount, userId, productIds } = req.body
 
-            const coupon = await couponModel.findOne({ 
-                code: code.toUpperCase(),
-                isActive: true 
-            }).populate('applicableProducts excludedProducts userRestrictions.specificUsers');
+            // Validate coupon code format
+            if (!code || typeof code !== 'string' || code.trim().length === 0) {
+                return httpError(next, new Error('Please enter a valid coupon code'), req, 400)
+            }
 
+            // Find coupon with populated references
+            const coupon = await couponModel
+                .findOne({
+                    code: code.toUpperCase(),
+                    isActive: true
+                })
+                .populate('applicableProducts excludedProducts userRestrictions.specificUsers')
+
+            // Check if coupon exists
             if (!coupon) {
-                return httpError(next, responseMessage.ERROR.NOT_FOUND('Coupon'), req, 404);
+                return httpError(next, new Error(`Coupon code "${code.toUpperCase()}" not found or inactive`), req, 404)
             }
 
-            if (!coupon.canBeUsed()) {
-                return httpError(next, responseMessage.COMMON.ACTION_NOT_ALLOWED, req, 400);
+            // Validate coupon status with detailed error messages
+            if (!coupon.isActive) {
+                return httpError(next, new Error('This coupon is currently inactive'), req, 400)
             }
 
+            if (coupon.isExpired) {
+                const expiryDate = new Date(coupon.expiryDate).toLocaleDateString()
+                return httpError(next, new Error(`This coupon expired on ${expiryDate}`), req, 400)
+            }
+
+            if (new Date() < coupon.startDate) {
+                const startDate = new Date(coupon.startDate).toLocaleDateString()
+                return httpError(next, new Error(`This coupon will be valid from ${startDate}`), req, 400)
+            }
+
+            if (coupon.usageLimit !== null && coupon.usedCount >= coupon.usageLimit) {
+                return httpError(next, new Error('This coupon has reached its usage limit and is no longer available'), req, 400)
+            }
+
+            // Validate order amount
             if (orderAmount < coupon.minimumAmount) {
-                return httpError(next, `Minimum order amount is ${coupon.minimumAmount}`, req, 400);
+                const currency = '₹' // Assuming Indian Rupees based on the context
+                return httpError(next, new Error(`Minimum order amount required: ${currency}${coupon.minimumAmount}`), req, 400)
             }
 
+            // Validate user restrictions for new users only
             if (coupon.userRestrictions?.newUsersOnly && userId) {
-                const userOrderCount = await quicker.checkUserOrderCount(userId);
+                const userOrderCount = await orderModel.countDocuments({ user: userId })
+
                 if (userOrderCount > 0) {
-                    return httpError(next, responseMessage.COMMON.ACTION_NOT_ALLOWED, req, 400);
+                    return httpError(next, new Error("This coupon is exclusively for new customers who haven't placed any orders yet"), req, 400)
                 }
             }
 
+            // Validate specific user restrictions
             if (coupon.userRestrictions?.specificUsers?.length > 0 && userId) {
-                const isUserAllowed = coupon.userRestrictions.specificUsers.some(
-                    user => user._id.toString() === userId
-                );
+                const isUserAllowed = coupon.userRestrictions.specificUsers.some((user) => user._id.toString() === userId)
+
                 if (!isUserAllowed) {
-                    return httpError(next, responseMessage.COMMON.ACTION_NOT_ALLOWED, req, 400);
+                    return httpError(
+                        next,
+                        new Error("This coupon is not available for your account. It's restricted to specific users only"),
+                        req,
+                        400
+                    )
                 }
             }
 
+            // Validate applicable products
             if (coupon.applicableProducts?.length > 0 && productIds?.length > 0) {
-                const hasApplicableProduct = productIds.some(productId =>
-                    coupon.applicableProducts.some(product => product._id.toString() === productId)
-                );
+                const hasApplicableProduct = productIds.some((productId) =>
+                    coupon.applicableProducts.some((product) => product._id.toString() === productId)
+                )
+
                 if (!hasApplicableProduct) {
-                    return httpError(next, responseMessage.COMMON.ACTION_NOT_ALLOWED, req, 400);
+                    return httpError(next, new Error('This coupon can only be applied to specific products. Please check the coupon terms'), req, 400)
                 }
             }
 
+            // Validate excluded products
             if (coupon.excludedProducts?.length > 0 && productIds?.length > 0) {
-                const hasExcludedProduct = productIds.some(productId =>
-                    coupon.excludedProducts.some(product => product._id.toString() === productId)
-                );
+                const hasExcludedProduct = productIds.some((productId) =>
+                    coupon.excludedProducts.some((product) => product._id.toString() === productId)
+                )
                 if (hasExcludedProduct) {
-                    return httpError(next, responseMessage.COMMON.ACTION_NOT_ALLOWED, req, 400);
+                    return httpError(
+                        next,
+                        new Error('This coupon cannot be applied to some items in your cart. Please remove excluded products'),
+                        req,
+                        400
+                    )
                 }
             }
 
-            const discountAmount = coupon.calculateDiscount(orderAmount);
-            const finalAmount = orderAmount - discountAmount;
+            // Calculate discount and final amount
+            const discountAmount = coupon.calculateDiscount(orderAmount)
+            const finalAmount = orderAmount - discountAmount
 
             const result = {
                 coupon: {
@@ -242,93 +285,85 @@ export default {
                 discountAmount,
                 finalAmount,
                 savings: discountAmount
-            };
+            }
 
-            httpResponse(req, res, 200, responseMessage.SUCCESS, result);
+            httpResponse(req, res, 200, responseMessage.SUCCESS, result)
         } catch (err) {
-            httpError(next, err, req, 500);
+            httpError(next, err, req, 500)
         }
     },
 
     validateCoupon: async (req, res, next) => {
         try {
-            const { code } = req.body;
+            const { code } = req.body
 
-            const coupon = await couponModel.findOne({ 
+            const coupon = await couponModel.findOne({
                 code: code.toUpperCase(),
-                isActive: true 
-            });
+                isActive: true
+            })
 
             if (!coupon) {
-                return httpError(next, responseMessage.ERROR.NOT_FOUND('Coupon'), req, 404);
+                return httpError(next, responseMessage.ERROR.NOT_FOUND('Coupon'), req, 404)
             }
 
-            const isValid = coupon.canBeUsed();
+            const isValid = coupon.canBeUsed()
             const result = {
                 isValid,
-                coupon: isValid ? {
-                    id: coupon._id,
-                    code: coupon.code,
-                    name: coupon.name,
-                    discountType: coupon.discountType,
-                    discount: coupon.discount,
-                    minimumAmount: coupon.minimumAmount,
-                    maximumDiscount: coupon.maximumDiscount,
-                    expiryDate: coupon.expiryDate,
-                    remainingUses: coupon.remainingUses
-                } : null,
+                coupon: isValid
+                    ? {
+                          id: coupon._id,
+                          code: coupon.code,
+                          name: coupon.name,
+                          discountType: coupon.discountType,
+                          discount: coupon.discount,
+                          minimumAmount: coupon.minimumAmount,
+                          maximumDiscount: coupon.maximumDiscount,
+                          expiryDate: coupon.expiryDate,
+                          remainingUses: coupon.remainingUses
+                      }
+                    : null,
                 message: isValid ? 'Coupon is valid' : 'Coupon is not valid or expired'
-            };
+            }
 
-            httpResponse(req, res, 200, responseMessage.SUCCESS, result);
+            httpResponse(req, res, 200, responseMessage.SUCCESS, result)
         } catch (err) {
-            httpError(next, err, req, 500);
+            httpError(next, err, req, 500)
         }
     },
 
     bulkUpdateCoupons: async (req, res, next) => {
         try {
-            const { couponIds, updates } = req.body;
+            const { couponIds, updates } = req.body
 
-            const result = await couponModel.updateMany(
-                { _id: { $in: couponIds } },
-                updates,
-                { runValidators: true }
-            );
+            const result = await couponModel.updateMany({ _id: { $in: couponIds } }, updates, { runValidators: true })
 
             if (result.matchedCount === 0) {
-                return httpError(next, responseMessage.ERROR.NOT_FOUND('Coupons'), req, 404);
+                return httpError(next, responseMessage.ERROR.NOT_FOUND('Coupons'), req, 404)
             }
 
-            httpResponse(req, res, 200, responseMessage.ADMIN.BULK_UPDATE_SUCCESS(result.modifiedCount));
+            httpResponse(req, res, 200, responseMessage.ADMIN.BULK_UPDATE_SUCCESS(result.modifiedCount))
         } catch (err) {
-            httpError(next, err, req, 500);
+            httpError(next, err, req, 500)
         }
     },
 
     getCouponAnalytics: async (req, res, next) => {
         try {
-            const currentDate = new Date();
-            const thirtyDaysAgo = new Date(currentDate.getTime() - 30 * 24 * 60 * 60 * 1000);
+            const currentDate = new Date()
+            const thirtyDaysAgo = new Date(currentDate.getTime() - 30 * 24 * 60 * 60 * 1000)
 
-            const [
-                totalCoupons,
-                activeCoupons,
-                expiredCoupons,
-                usedCoupons,
-                recentCoupons,
-                topCoupons
-            ] = await Promise.all([
+            const [totalCoupons, activeCoupons, expiredCoupons, usedCoupons, recentCoupons, topCoupons] = await Promise.all([
                 couponModel.countDocuments(),
                 couponModel.countDocuments({ isActive: true, expiryDate: { $gt: currentDate } }),
                 couponModel.countDocuments({ expiryDate: { $lte: currentDate } }),
                 couponModel.countDocuments({ usedCount: { $gt: 0 } }),
                 couponModel.countDocuments({ createdAt: { $gte: thirtyDaysAgo } }),
-                couponModel.find({ usedCount: { $gt: 0 } })
+                couponModel
+                    .find({ usedCount: { $gt: 0 } })
                     .sort({ usedCount: -1 })
                     .limit(10)
                     .select('name code usedCount discountType discount')
-            ]);
+            ])
 
             const analytics = {
                 totalCoupons,
@@ -340,11 +375,11 @@ export default {
                 recentCoupons,
                 topCoupons,
                 usageRate: totalCoupons > 0 ? ((usedCoupons / totalCoupons) * 100).toFixed(2) : 0
-            };
+            }
 
-            httpResponse(req, res, 200, responseMessage.ADMIN.ANALYTICS_GENERATED, analytics);
+            httpResponse(req, res, 200, responseMessage.ADMIN.ANALYTICS_GENERATED, analytics)
         } catch (err) {
-            httpError(next, err, req, 500);
+            httpError(next, err, req, 500)
         }
     }
-};
+}

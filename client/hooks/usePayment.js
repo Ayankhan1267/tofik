@@ -59,7 +59,7 @@ export const usePayment = () => {
                 orderNumber: order.orderNumber,
                 customer: customerData,
                 onSuccess: (paymentResponse) => {
-                    handlePaymentSuccess(order.id, paymentResponse)
+                    handlePaymentSuccess(order.id, paymentResponse, options.onSuccess)
                 },
                 onError: (error) => {
                     handlePaymentError(error)
@@ -87,8 +87,9 @@ export const usePayment = () => {
      * Handle successful payment
      * @param {string} orderId - Internal order ID
      * @param {Object} paymentResponse - Razorpay payment response
+     * @param {Function} onSuccessCallback - Optional callback to call on success
      */
-    const handlePaymentSuccess = async (orderId, paymentResponse) => {
+    const handlePaymentSuccess = async (orderId, paymentResponse, onSuccessCallback) => {
         try {
             // Verify payment on backend
             const verificationData = {
@@ -103,6 +104,11 @@ export const usePayment = () => {
             toast.success('Payment completed successfully!', {
                 description: 'Your order has been confirmed'
             })
+
+            // Call the success callback if provided
+            if (onSuccessCallback) {
+                onSuccessCallback()
+            }
 
             // Redirect to order confirmation page
             router.push(`/order-confirmation?orderId=${orderId}`)

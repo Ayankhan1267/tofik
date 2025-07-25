@@ -105,81 +105,73 @@ const SkinProfilePage = () => {
     }
 
     return (
-        <div>
-            {/* Header */}
-            <div className="bg-[#D4F2F4] px-6 py-4 border-b border-gray-200">
-                <h1 className="text-xl font-semibold text-gray-900">Skin Profile</h1>
-            </div>
-
-            {/* Content */}
-            <div className="p-6">
-                <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-                    {/* Skin Details */}
-                    <div className="lg:col-span-2">
-                        <div className="border border-teal-100 bg-[#D4F2F4] rounded-lg">
-                            <h2 className="text-lg font-medium text-gray-900 p-6">Skin Details</h2>
-                            <div className="space-y-3 bg-white py-6 rounded-b-lg">
-                                {skinDetails.map((detail, index) => (
-                                    <div
-                                        key={index}
-                                        className="flex justify-between items-center py-1.5 border-b border-teal-100 last:border-b-0 px-4">
-                                        <span className="text-sm text-gray-700 font-medium">{detail.label} :</span>
-                                        <span className="text-sm font-semibold text-gray-900">{detail.value}</span>
-                                    </div>
-                                ))}
-                            </div>
+        <div className="p-4 lg:p-6">
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8">
+                {/* Skin Details */}
+                <div className="lg:col-span-2">
+                    <div className="border border-teal-100 bg-[#D4F2F4] rounded-lg">
+                        <h2 className="text-lg font-medium text-gray-900 p-4 lg:p-6">Skin Details</h2>
+                        <div className="space-y-3 bg-white py-4 lg:py-6 rounded-b-lg">
+                            {skinDetails.map((detail, index) => (
+                                <div
+                                    key={index}
+                                    className="flex justify-between items-center py-1.5 border-b border-teal-100 last:border-b-0 px-4">
+                                    <span className="text-sm text-gray-700 font-medium">{detail.label} :</span>
+                                    <span className="text-sm font-semibold text-gray-900">{detail.value}</span>
+                                </div>
+                            ))}
                         </div>
                     </div>
+                </div>
 
-                    {/* Recommended Products */}
-                    <div className="lg:col-span-3">
-                        <div className="border border-teal-100 bg-[#D4F2F4] rounded-lg">
-                            <h2 className="text-lg font-medium text-gray-900 p-6">Recommended Products</h2>
-                            <div className="bg-white py-6 rounded-b-lg relative">
-                                {/* Carousel Navigation */}
-                                <div className="flex items-center justify-between mb-4 px-4">
-                                    <div className="flex space-x-2">
-                                        <button
-                                            onClick={scrollLeft}
-                                            disabled={!canScrollLeft}
-                                            className={`p-2 rounded-full border transition-colors ${
-                                                canScrollLeft
-                                                    ? 'border-primary text-primary hover:bg-primary hover:text-white'
-                                                    : 'border-gray-300 text-gray-400 cursor-not-allowed'
-                                            }`}>
-                                            <ChevronLeft className="h-4 w-4" />
-                                        </button>
-                                        <button
-                                            onClick={scrollRight}
-                                            disabled={!canScrollRight}
-                                            className={`p-2 rounded-full border transition-colors ${
-                                                canScrollRight
-                                                    ? 'border-primary text-primary hover:bg-primary hover:text-white'
-                                                    : 'border-gray-300 text-gray-400 cursor-not-allowed'
-                                            }`}>
-                                            <ChevronRight className="h-4 w-4" />
-                                        </button>
+                {/* Recommended Products */}
+                <div className="lg:col-span-3">
+                    <div className="border border-teal-100 bg-[#D4F2F4] rounded-lg">
+                        <h2 className="text-lg font-medium text-gray-900 p-4 lg:p-6">Recommended Products</h2>
+                        <div className="bg-white py-4 lg:py-6 rounded-b-lg relative">
+                            {/* Carousel Navigation */}
+                            <div className="flex items-center justify-between mb-4 px-4">
+                                <div className="flex space-x-2">
+                                    <button
+                                        onClick={scrollLeft}
+                                        disabled={!canScrollLeft}
+                                        className={`p-2 rounded-full border transition-colors ${
+                                            canScrollLeft
+                                                ? 'border-primary text-primary hover:bg-primary hover:text-white'
+                                                : 'border-gray-300 text-gray-400 cursor-not-allowed'
+                                        }`}>
+                                        <ChevronLeft className="h-4 w-4" />
+                                    </button>
+                                    <button
+                                        onClick={scrollRight}
+                                        disabled={!canScrollRight}
+                                        className={`p-2 rounded-full border transition-colors ${
+                                            canScrollRight
+                                                ? 'border-primary text-primary hover:bg-primary hover:text-white'
+                                                : 'border-gray-300 text-gray-400 cursor-not-allowed'
+                                        }`}>
+                                        <ChevronRight className="h-4 w-4" />
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Products Carousel */}
+                            <div
+                                ref={scrollContainerRef}
+                                onScroll={handleScroll}
+                                className="flex overflow-x-auto gap-4 px-4 pb-2 scrollbar-hide scroll-smooth"
+                                style={{
+                                    scrollbarWidth: 'none',
+                                    msOverflowStyle: 'none',
+                                    WebkitScrollbar: { display: 'none' }
+                                }}>
+                                {recommendedProducts.map((product) => (
+                                    <div
+                                        key={product.id}
+                                        className="flex-none w-72 lg:w-80">
+                                        <ProductCard product={product} />
                                     </div>
-                                </div>
-
-                                {/* Products Carousel */}
-                                <div
-                                    ref={scrollContainerRef}
-                                    onScroll={handleScroll}
-                                    className="flex overflow-x-auto gap-4 px-4 pb-2 scrollbar-hide scroll-smooth"
-                                    style={{
-                                        scrollbarWidth: 'none',
-                                        msOverflowStyle: 'none',
-                                        WebkitScrollbar: { display: 'none' }
-                                    }}>
-                                    {recommendedProducts.map((product) => (
-                                        <div
-                                            key={product.id}
-                                            className="flex-none w-80">
-                                            <ProductCard product={product} />
-                                        </div>
-                                    ))}
-                                </div>
+                                ))}
                             </div>
                         </div>
                     </div>

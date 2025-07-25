@@ -1,14 +1,14 @@
 @baseUrl = http://localhost:5000/v1
 @contentType = application/json
 
-@adminToken =eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NTI1ODc2MDksImV4cCI6MTc1MjY3NDAwOX0.ltBnhxHrLWPtFtrCpPxVUvHfxBdQcywet3rR7yQt2U0
-@userToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODc3NjAyOWFmMTY0YzM2ZmFmNGQ0YmMiLCJpYXQiOjE3NTI4NDA5OTMsImV4cCI6MTc1MjkyNzM5M30.YLwcq2YHz46VaHGbvndS7vY8HWvEWFYAtSH8sMhhEp0
-@orderId = 686e543d9f0a783a4883db39
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODVhNjZlZmU0ZmIzMTI1OGUwNjk3ZTAiLCJpYXQiOjE3NTMxMDU4NDksImV4cCI6MTc1MzE5MjI0OX0.0zMFoOTI3wpEEZDpEBlvoQVE41QQkCIw9FyF6LBo1Ss
+@userToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODc3NjAyOWFmMTY0YzM2ZmFmNGQ0YmMiLCJpYXQiOjE3NTMyOTIwMTksImV4cCI6MTc1MzM3ODQxOX0.l9SFQvW1pRQO8ItSCOtj9kv3rmggEoMp21RDTlHskaI
+@orderId = 687a740c98af0b08fa959b22
 @subscriptionId = 507f1f77bcf86cd799439016
-@productId = 686cff76631d1a85ef00fd3f
+@productId = 686ba61ebd55a1f437ff22af
 @variantId = 686e736167b8e40341241adf
 @addressId = 686ba61ebd55a1f437ff22af
-@couponCode = WELCOME10
+@couponCode = SUMMER23
 
 ### USER ORDER ENDPOINTS ###
 
@@ -39,7 +39,7 @@ Authorization: Bearer {{userToken}}
         "deliveryInstructions": "Ring doorbell twice",
         "landmark": "Near blue gate"
     },
-    
+    "couponCode": "{{couponCode}}",
     "paymentMethod": "razorpay",
     "notes": {
         "customer": ""
@@ -220,7 +220,6 @@ Authorization: Bearer {{adminToken}}
 {
     "refundAmount": 799,
     "reason": "Product damaged during shipping",
-    "refundId": "ref_29QQoUBi66xm2f"
 }
 
 ###

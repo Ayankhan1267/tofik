@@ -38,7 +38,8 @@ import {
     Users,
     TrendingUp,
     Eye,
-    Edit
+    Edit,
+    Tag
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -69,10 +70,10 @@ const sidebarItems = [
         isActive: (path) => path.startsWith('/admin/orders')
     },
     {
-        title: 'Customers',
-        icon: Users,
-        href: '/admin/customers',
-        isActive: (path) => path.startsWith('/admin/customers')
+        title: 'Coupons',
+        icon: Tag,
+        href: '/admin/coupons',
+        isActive: (path) => path.startsWith('/admin/coupons')
     },
     {
         title: 'Analytics',
@@ -249,7 +250,7 @@ export default function AdminLayout({ children }) {
                                 <div className="ml-auto">
                                     <Button
                                         asChild
-                                        className="bg-teal-600 hover:bg-teal-700">
+                                        className="">
                                         <Link
                                             href="/admin/products/add"
                                             className="flex items-center gap-2">

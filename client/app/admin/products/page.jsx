@@ -127,14 +127,12 @@ export default function ProductsPage() {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Products</h1>
-                    <p className="text-gray-600 mt-2">Manage your product catalog</p>
+                    <h1 className="text-3xl font-bold tracking-tight">Products</h1>
+                    <p className="text-muted-foreground">Manage your product catalog</p>
                 </div>
-                <Button
-                    asChild
-                    className="bg-teal-600 hover:bg-teal-700">
+                <Button asChild>
                     <Link href="/admin/products/add">
                         <Plus className="w-4 h-4 mr-2" />
                         Add Product
@@ -145,47 +143,39 @@ export default function ProductsPage() {
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <Card>
-                    <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-gray-600">Total Products</p>
-                                <p className="text-2xl font-bold text-gray-900">{pagination.totalItems || 0}</p>
-                            </div>
-                            <Package className="h-8 w-8 text-teal-600" />
-                        </div>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Total Products</CardTitle>
+                        <Package className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{pagination.totalItems || 0}</div>
                     </CardContent>
                 </Card>
                 <Card>
-                    <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-gray-600">Active Products</p>
-                                <p className="text-2xl font-bold text-gray-900">{products.filter((p) => p.status === 'active').length}</p>
-                            </div>
-                            <TrendingUp className="h-8 w-8 text-green-600" />
-                        </div>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Active Products</CardTitle>
+                        <TrendingUp className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{products.filter((p) => p.status === 'active').length}</div>
                     </CardContent>
                 </Card>
                 <Card>
-                    <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-gray-600">Low Stock</p>
-                                <p className="text-2xl font-bold text-gray-900">{products.filter((p) => getStockCount(p.variants) < 10).length}</p>
-                            </div>
-                            <TrendingDown className="h-8 w-8 text-yellow-600" />
-                        </div>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Low Stock</CardTitle>
+                        <TrendingDown className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{products.filter((p) => getStockCount(p.variants) < 10).length}</div>
                     </CardContent>
                 </Card>
                 <Card>
-                    <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-gray-600">Current Page</p>
-                                <p className="text-2xl font-bold text-gray-900">{pagination.current || 1}</p>
-                            </div>
-                            <Star className="h-8 w-8 text-yellow-500" />
-                        </div>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle className="text-sm font-medium">Current Page</CardTitle>
+                        <Star className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div className="text-2xl font-bold">{pagination.current || 1}</div>
                     </CardContent>
                 </Card>
             </div>
@@ -193,22 +183,34 @@ export default function ProductsPage() {
             {/* Filters and Search */}
             <Card>
                 <CardHeader>
-                    <div className="flex flex-col sm:flex-row gap-4 items-center justify-between">
-                        <div className="relative flex-1 max-w-sm">
-                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                            <Input
-                                placeholder="Search products..."
-                                value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
-                                className="pl-10"
-                            />
+                    <CardTitle className="flex items-center gap-2">
+                        <Filter className="h-5 w-5" />
+                        Filters & Search
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Search</label>
+                            <div className="relative">
+                                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                                <Input
+                                    placeholder="Search products..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    className="pl-10"
+                                />
+                            </div>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Status</label>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="outline">
+                                    <Button
+                                        variant="outline"
+                                        className="w-full justify-start">
                                         <Filter className="w-4 h-4 mr-2" />
-                                        Status: {statusFilter === 'all' ? 'All' : statusFilter}
+                                        {statusFilter === 'all' ? 'All Status' : statusFilter}
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent>
@@ -218,12 +220,16 @@ export default function ProductsPage() {
                                     <DropdownMenuItem onClick={() => setStatusFilter('inactive')}>Inactive</DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>
-
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Category</label>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="outline">
+                                    <Button
+                                        variant="outline"
+                                        className="w-full justify-start">
                                         <Filter className="w-4 h-4 mr-2" />
-                                        Category: {categoryFilter === 'all' ? 'All' : categoryFilter}
+                                        {categoryFilter === 'all' ? 'All Categories' : categoryFilter}
                                     </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent>
@@ -236,7 +242,7 @@ export default function ProductsPage() {
                             </DropdownMenu>
                         </div>
                     </div>
-                </CardHeader>
+                </CardContent>
                 <CardContent>
                     {isLoading ? (
                         <div className="flex items-center justify-center py-12">
@@ -408,16 +414,14 @@ export default function ProductsPage() {
 
                             {products.length === 0 && (
                                 <div className="text-center py-12">
-                                    <Package className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                                    <h3 className="text-lg font-medium text-gray-900 mb-2">No products found</h3>
-                                    <p className="text-gray-500 mb-4">
+                                    <Package className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                                    <h3 className="text-lg font-medium mb-2">No products found</h3>
+                                    <p className="text-muted-foreground mb-4">
                                         {searchTerm || statusFilter !== 'all' || categoryFilter !== 'all'
                                             ? 'Try adjusting your search or filters'
                                             : 'Get started by adding your first product'}
                                     </p>
-                                    <Button
-                                        asChild
-                                        className="bg-teal-600 hover:bg-teal-700">
+                                    <Button asChild>
                                         <Link href="/admin/products/add">
                                             <Plus className="w-4 h-4 mr-2" />
                                             Add Product
@@ -428,11 +432,11 @@ export default function ProductsPage() {
 
                             {pagination.total > 1 && (
                                 <div className="flex items-center justify-between pt-4">
-                                    <div className="text-sm text-gray-700">
+                                    <p className="text-sm text-muted-foreground">
                                         Showing {(pagination.current - 1) * limit + 1} to{' '}
                                         {Math.min(pagination.current * limit, pagination.totalItems)} of {pagination.totalItems} products
-                                    </div>
-                                    <div className="flex gap-2">
+                                    </p>
+                                    <div className="flex items-center space-x-2">
                                         <Button
                                             variant="outline"
                                             size="sm"
@@ -440,7 +444,7 @@ export default function ProductsPage() {
                                             disabled={page <= 1 || isLoading}>
                                             Previous
                                         </Button>
-                                        <span className="flex items-center px-3 py-1 text-sm">
+                                        <span className="text-sm text-muted-foreground">
                                             Page {pagination.current} of {pagination.total}
                                         </span>
                                         <Button
