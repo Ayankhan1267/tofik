@@ -1,11 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-import { Mail, Phone } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
-import { FaFacebook, FaTwitter, FaInstagram, FaLinkedin, FaGoogle } from 'react-icons/fa'
+import { FaFacebook, FaInstagram } from 'react-icons/fa'
 
 const Footer = () => {
     const [email, setEmail] = useState('')
@@ -15,24 +14,17 @@ const Footer = () => {
         setEmail('')
     }
 
-    const companyLinks = [
-        { name: 'Reseller Page', href: '/reseller' },
-        { name: 'Testimonial', href: '/testimonials' },
-        { name: 'About Us', href: '/about' }
-    ]
-
     const supportLinks = [
+        { name: 'About Us', href: '/about' },
         { name: 'Privacy Policy', href: '/privacy' },
-        { name: 'Terms & Condition', href: '/terms' },
-        { name: 'Contact Us', href: '/contact' }
+        { name: 'Terms & Conditions', href: '/terms' },
+        { name: 'Shipping Policy', href: '/shipping-policy' },
+        { name: 'Refund Policy', href: '/refund-policy' }
     ]
 
     const socialLinks = [
-        { name: 'Facebook', icon: <FaFacebook className="w-5 h-5 text-blue-500" />, href: '#' },
-        { name: 'Twitter', icon: <FaTwitter className="w-5 h-5 text-blue-400" />, href: '#' },
-        { name: 'Instagram', icon: <FaInstagram className="w-5 h-5 text-pink-500" />, href: '#' },
-        { name: 'LinkedIn', icon: <FaLinkedin className="w-5 h-5 text-blue-700" />, href: '#' },
-        { name: 'Google', icon: <FaGoogle className="w-5 h-5 text-red-500" />, href: '#' }
+        { name: 'Facebook', icon: <FaFacebook className="w-5 h-5" />, href: 'https://www.facebook.com/rabtnaturals' },
+        { name: 'Instagram', icon: <FaInstagram className="w-5 h-5" />, href: 'https://www.instagram.com/rabt_naturals/?hl=en' }
     ]
 
     return (
@@ -60,18 +52,17 @@ const Footer = () => {
                                     onSubmit={handleSubscribe}
                                     className="relative max-w-xl">
                                     <div className="relative max-w-md">
-                                        <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                                         <input
                                             type="email"
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
                                             placeholder="Enter your email"
-                                            className="w-full pl-12 pr-32 py-2 rounded-full border-2 border-teal-200 focus:border-[#D4F2F4]0 focus:outline-none text-gray-700"
+                                            className="w-full pl-6 pr-32 py-3 rounded-full border-2 border-teal-200 focus:border-[#003D40] focus:outline-none text-gray-700"
                                             required
                                         />
                                         <Button
                                             type="submit"
-                                            className="absolute right-2 top-1/2 transform -translate-y-1/2 rounded-full">
+                                            className="absolute right-2 top-1/2 transform -translate-y-1/2 rounded-full bg-[#003D40] hover:bg-[#002D30]">
                                             Subscribe
                                         </Button>
                                     </div>
@@ -84,43 +75,33 @@ const Footer = () => {
 
             <div className="md:pt-32 pb-12">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
                         <div className="lg:col-span-1">
                             <Image
                                 src="/images/white-logo.png"
-                                alt="logo"
-                                width={100}
-                                height={100}
-                                className="w-32 h-32"
+                                alt="Rabt Naturals Logo"
+                                width={120}
+                                height={120}
+                                className="w-32 h-auto"
                             />
 
-                            <p className="text-teal-100 mb-8 leading-relaxed">Lorem ipsum dolor sit amet consectetur. In massa quis a purus eget.</p>
+                            <p className="text-teal-100 mb-8 leading-relaxed">
+                                Where Nature Bonds with Skin. Crafted with love and backed by science, each Rabt product is made using the natural
+                                goodness of pulses, grains, and Ayurvedic wisdom.
+                            </p>
 
                             <div className="flex gap-4">
                                 {socialLinks.map((social) => (
                                     <Link
                                         key={social.name}
                                         href={social.href}
-                                        className="w-12 h-12  rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 ">
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center transition-all duration-200 hover:bg-white/20 hover:scale-110">
                                         {social.icon}
                                     </Link>
                                 ))}
                             </div>
-                        </div>
-
-                        <div>
-                            <h3 className="text-xl font-semibold text-white mb-6">Company</h3>
-                            <ul className="space-y-4">
-                                {companyLinks.map((link) => (
-                                    <li key={link.name}>
-                                        <Link
-                                            href={link.href}
-                                            className="text-teal-100 hover:text-white transition-colors duration-200 underline hover:no-underline">
-                                            {link.name}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
                         </div>
 
                         <div>
@@ -130,7 +111,7 @@ const Footer = () => {
                                     <li key={link.name}>
                                         <Link
                                             href={link.href}
-                                            className="text-teal-100 hover:text-white transition-colors duration-200 underline hover:no-underline">
+                                            className="text-teal-100 hover:text-white transition-colors duration-200">
                                             {link.name}
                                         </Link>
                                     </li>
@@ -142,12 +123,13 @@ const Footer = () => {
                             <h3 className="text-xl font-semibold text-white mb-6">Contact Us</h3>
                             <div className="space-y-4">
                                 <div className="flex items-center gap-3">
-                                    <Phone className="w-5 h-5 text-teal-300" />
-                                    <span className="text-teal-100">+91 7668009623</span>
+                                    <span className="text-teal-100 font-medium">+91-9755535872</span>
                                 </div>
                                 <div className="flex items-center gap-3">
-                                    <Mail className="w-5 h-5 text-teal-300" />
-                                    <span className="text-teal-100">mukulparmar470@gmail.com</span>
+                                    <span className="text-teal-100 font-medium">support@rabtnaturals.in</span>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    <span className="text-teal-100 font-medium">+91-74000701267</span>
                                 </div>
                             </div>
                         </div>
@@ -158,8 +140,8 @@ const Footer = () => {
             <div className="border-t border-teal-700">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
                     <div className="text-center">
-                        <p className="text-teal-200">Made with ❣️ by the EasyTechInnovate Team</p>
-                        <p className="text-teal-200"> © 2025 Rabt Naturals. All rights reserved.</p>
+                        <p className="text-teal-200">Made with ❣️ by the EasyTechInnovate Team</p>
+                        <p className="text-teal-200">© 2025 Rabt Naturals. All rights reserved.</p>
                     </div>
                 </div>
             </div>
@@ -168,3 +150,4 @@ const Footer = () => {
 }
 
 export default Footer
+

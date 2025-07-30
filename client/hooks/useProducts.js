@@ -138,6 +138,7 @@ export const transformProductData = (apiProduct) => {
         sizes: variants.map((v) => v.size),
         defaultSize: defaultVariant?.size || '100g',
         defaultVariantId: defaultVariant?._id || defaultVariant?.id,
-        bestseller: apiProduct.badges?.includes('bestseller') || false
+        bestseller: apiProduct.badges?.includes('bestseller') || false,
+        skinConcerns: apiProduct.skinConcerns || []
     }
 }

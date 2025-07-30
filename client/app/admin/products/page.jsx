@@ -384,7 +384,7 @@ export default function ProductsPage() {
                                                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                                             <DropdownMenuSeparator />
                                                             <DropdownMenuItem asChild>
-                                                                <Link href={`/products/${product.slug || product._id}`}>
+                                                                <Link href={`/products/${product._id}`}>
                                                                     <Eye className="w-4 h-4 mr-2" />
                                                                     View Product
                                                                 </Link>

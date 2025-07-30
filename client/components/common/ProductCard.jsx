@@ -133,6 +133,24 @@ export const ProductCard = ({ product }) => {
                             </div>
                             <span className="text-xs text-gray-500">({product.reviewCount} reviews)</span>
                         </div>
+
+                        {/* Skin Concerns */}
+                        {product.skinConcerns && product.skinConcerns.length > 0 && (
+                            <div className="mb-3">
+                                <div className="flex flex-wrap gap-1">
+                                    {product.skinConcerns.slice(0, 3).map((concern, index) => (
+                                        <span
+                                            key={index}
+                                            className="text-xs bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full font-medium">
+                                            {concern}
+                                        </span>
+                                    ))}
+                                    {product.skinConcerns.length > 3 && (
+                                        <span className="text-xs text-gray-500 font-medium">+{product.skinConcerns.length - 3} more</span>
+                                    )}
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     <div className="flex gap-2">
@@ -161,7 +179,7 @@ export const ProductCard = ({ product }) => {
                             )}
                         </div>
                         {product.discount && (
-                            <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-medium">{product.discount}</span>
+                            <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">{product.discount}</span>
                         )}
                     </div>
 
