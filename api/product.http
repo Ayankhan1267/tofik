@@ -1,10 +1,10 @@
 @baseUrl = http://localhost:5000/v1
 @contentType = application/json
 
-@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODQwMzZmMjQyMDVhMjFmZWIxMzQ1MWUiLCJpYXQiOjE3NTI1ODc2MDksImV4cCI6MTc1MjY3NDAwOX0.ltBnhxHrLWPtFtrCpPxVUvHfxBdQcywet3rR7yQt2U0
-@productId = 6866a2bb2b229cad66d80419
-@variantId = 507f1f77bcf86cd799439012
-@productSlug = pure-radiance-oil
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODVmNTJkMTUyOTJkZDA4MTc5NDFlYzQiLCJpYXQiOjE3NTM4OTMzMTYsImV4cCI6MTc1Mzk3OTcxNn0.6kXo-PVQ85nvZWR3Z_FWAXuAo5_8Tybq5M6gtzVWgY8
+@productId = 688a4a89a64eb2555ff40d1e
+@variantId = 688a4a89a64eb2555ff40d1e
+@productSlug = pure-radiance-oil-new
 
 
 
@@ -52,7 +52,7 @@ Authorization: Bearer {{adminToken}}
 
 {
     "name": "Pure Radiance Oil",
-    "slug": "pure-radiance-oil",
+    "slug": "pure-radiance-oil-new",
     "description": {
         "short": "Our best-selling face oil that fights signs of aging and outperforms leading anti-aging moisturizers.",
         "long": "This luxurious face oil is formulated with premium ingredients to provide deep hydration while fighting visible signs of aging. Clinical studies show it outperforms leading anti-aging moisturizers in reducing fine lines and improving skin texture."
@@ -90,7 +90,7 @@ Authorization: Bearer {{adminToken}}
                 "currency": "INR"
             },
             "stock": 100,
-            "sku": "PRO-100G-001",
+            "sku": "PRO-100G-006",
             "weight": 100,
             "isDefault": true
         },
@@ -102,7 +102,7 @@ Authorization: Bearer {{adminToken}}
                 "currency": "INR"
             },
             "stock": 150,
-            "sku": "PRO-80G-001",
+            "sku": "PRO-80G-002",
             "weight": 80,
             "isDefault": false
         },
@@ -114,7 +114,7 @@ Authorization: Bearer {{adminToken}}
                 "currency": "INR"
             },
             "stock": 200,
-            "sku": "PRO-50G-001",
+            "sku": "PRO-50G-002",
             "weight": 50,
             "isDefault": false
         }
@@ -201,7 +201,11 @@ Authorization: Bearer {{adminToken}}
         "trackQuantity": true,
         "continueSellingWhenOutOfStock": false,
         "lowStockThreshold": 10
-    }
+    },
+    "frequentlyUsedProducts": [
+        "6866a2bb2b229cad66d80419", 
+        "686cff76631d1a85ef00fd3f"
+    ]
 }
 
 ###
@@ -230,7 +234,10 @@ Authorization: Bearer {{adminToken}}
     },
     "basePrice": 549,
     "discountPercentage": 25,
-    "badges": ["bestseller", "editor-choice"]
+    "badges": ["bestseller", "editor-choice"],
+    "frequentlyUsedProducts": [
+         "6866a2bb2b229cad66d80419"
+    ]
 }
 
 ###
