@@ -15,7 +15,8 @@ const nextConfig = {
                 hostname: 'ik.imagekit.io',
                 pathname: '/**'
             }
-        ]
+        ],
+        unoptimized: true
     }
 }
 

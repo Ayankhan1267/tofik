@@ -78,6 +78,7 @@ export const ProductCard = ({ product }) => {
                         fill
                         sizes="(max-width: 640px) 80vw, (max-width: 1024px) 40vw, 25vw"
                         className="object-contain transition-transform duration-300 group-hover:scale-105"
+                        unoptimized
                     />
                 </Link>
 

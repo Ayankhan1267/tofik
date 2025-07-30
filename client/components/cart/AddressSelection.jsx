@@ -5,13 +5,15 @@ import { SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
-import { ArrowLeft, MapPin, Plus, Edit2, Loader2, Check } from 'lucide-react'
+import { ArrowLeft, MapPin, Plus, Edit2, Loader2, Check, CreditCard, DollarSign } from 'lucide-react'
 import { useGetProfile, useAddAddress, useUpdateAddress } from '@/hooks/useAuth'
 import useUserStore from '@/store/userStore'
+import useCartStore from '@/store/cartStore'
 import { toast } from 'sonner'
 
 const AddressSelection = ({ onBack, onSubmit }) => {
     const { user } = useUserStore()
+    const { paymentMethod, setPaymentMethod } = useCartStore()
     const { data: profileData, isLoading: profileLoading, refetch } = useGetProfile()
     const addAddressMutation = useAddAddress()
     const updateAddressMutation = useUpdateAddress()
@@ -224,7 +226,7 @@ const AddressSelection = ({ onBack, onSubmit }) => {
             return
         }
 
-        // Create submission data with user info
+        // Create submission data with user info and payment method
         const submissionData = {
             // Address data
             pincode: selectedAddress.pincode,
@@ -235,9 +237,10 @@ const AddressSelection = ({ onBack, onSubmit }) => {
             country: selectedAddress.country || 'India',
             // User data
             name: formData.name,
-
             email: formData.email,
-            isDefault: selectedAddress.isDefault
+            isDefault: selectedAddress.isDefault,
+            // Payment method
+            paymentMethod: paymentMethod
         }
 
         onSubmit(submissionData)
@@ -293,6 +296,48 @@ const AddressSelection = ({ onBack, onSubmit }) => {
                                     <span className="text-sm font-medium text-gray-700">Email:</span>
                                     <span className="text-sm text-gray-900">{formData.email}</span>
                                 </div>
+                            </div>
+                        </div>
+
+                        {/* Payment Method Selection */}
+                        <div className="bg-white rounded-lg border border-gray-200 p-4">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-4">Payment Method</h3>
+                            <div className="grid grid-cols-2 gap-3">
+                                <label
+                                    className={`flex items-center p-3 border rounded-lg cursor-pointer transition-all ${
+                                        paymentMethod === 'razorpay' ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'
+                                    }`}>
+                                    <input
+                                        type="radio"
+                                        name="paymentMethod"
+                                        value="razorpay"
+                                        checked={paymentMethod === 'razorpay'}
+                                        onChange={(e) => setPaymentMethod(e.target.value)}
+                                        className="mr-2"
+                                    />
+                                    <div className="flex items-center">
+                                        <CreditCard className="h-4 w-4 text-blue-600 mr-2" />
+                                        <span className="font-medium text-sm">Online</span>
+                                    </div>
+                                </label>
+
+                                <label
+                                    className={`flex items-center p-3 border rounded-lg cursor-pointer transition-all ${
+                                        paymentMethod === 'cod' ? 'border-green-500 bg-green-50' : 'border-gray-200 hover:border-gray-300'
+                                    }`}>
+                                    <input
+                                        type="radio"
+                                        name="paymentMethod"
+                                        value="cod"
+                                        checked={paymentMethod === 'cod'}
+                                        onChange={(e) => setPaymentMethod(e.target.value)}
+                                        className="mr-2"
+                                    />
+                                    <div className="flex items-center">
+                                        <DollarSign className="h-4 w-4 text-green-600 mr-2" />
+                                        <span className="font-medium text-sm">COD</span>
+                                    </div>
+                                </label>
                             </div>
                         </div>
 
@@ -517,7 +562,17 @@ const AddressSelection = ({ onBack, onSubmit }) => {
                         onClick={handleSubmitWithAddress}
                         disabled={!selectedAddressId}
                         className="w-full bg-primary hover:bg-primary/90 text-white py-4 rounded-lg font-medium text-md">
-                        CONTINUE TO PAYMENT
+                        {paymentMethod === 'cod' ? (
+                            <>
+                                <DollarSign className="h-4 w-4 mr-2" />
+                                PLACE ORDER
+                            </>
+                        ) : (
+                            <>
+                                <CreditCard className="h-4 w-4 mr-2" />
+                                PAY NOW
+                            </>
+                        )}
                     </Button>
                 </div>
             )}

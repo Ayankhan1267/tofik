@@ -12,6 +12,8 @@ const useCartStore = create(
             appliedCoupon: null,
             couponDiscount: 0,
             couponCode: '',
+            // Payment method state
+            paymentMethod: 'razorpay', // Default to razorpay
 
             addToCart: (product) => {
                 const { items } = get()
@@ -79,8 +81,14 @@ const useCartStore = create(
                     totalPrice: 0,
                     appliedCoupon: null,
                     couponDiscount: 0,
-                    couponCode: ''
+                    couponCode: '',
+                    paymentMethod: 'razorpay'
                 })
+            },
+
+            // Payment method methods
+            setPaymentMethod: (method) => {
+                set({ paymentMethod: method })
             },
 
             // Coupon methods
@@ -109,13 +117,18 @@ const useCartStore = create(
 
             // Get final total after discount
             getFinalTotal: () => {
-                const { totalPrice, couponDiscount } = get()
+                const { totalPrice, couponDiscount, paymentMethod } = get()
                 const subtotal = totalPrice - couponDiscount
                 const shipping = subtotal >= 499 ? 0 : 50
+
+                // No COD charges - backend doesn't apply any
+                const codCharges = 0
+
                 return {
                     subtotal,
                     shipping,
-                    finalTotal: subtotal + shipping,
+                    codCharges,
+                    finalTotal: subtotal + shipping + codCharges,
                     couponDiscount
                 }
             }
@@ -128,7 +141,8 @@ const useCartStore = create(
                 totalPrice: state.totalPrice,
                 appliedCoupon: state.appliedCoupon,
                 couponDiscount: state.couponDiscount,
-                couponCode: state.couponCode
+                couponCode: state.couponCode,
+                paymentMethod: state.paymentMethod
             })
         }
     )

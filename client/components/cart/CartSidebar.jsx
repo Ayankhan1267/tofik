@@ -44,8 +44,8 @@ const CartSidebar = ({ isOpen, onClose }) => {
     const [showLoginModal, setShowLoginModal] = useState(false)
     const [selectedAddress, setSelectedAddress] = useState(null)
 
-    // Get final totals including shipping
-    const { subtotal, shipping, finalTotal } = getFinalTotal()
+    // Get final totals including shipping and COD charges
+    const { subtotal, shipping, codCharges, finalTotal } = getFinalTotal()
 
     // Reset to cart step whenever cart is opened
     useEffect(() => {
@@ -123,7 +123,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
                     deliveryInstructions: '' // Optional field
                 },
                 couponCode: appliedCoupon?.code,
-                paymentMethod: 'razorpay',
+                paymentMethod: addressData.paymentMethod || 'razorpay',
                 notes: {
                     customer: '' // Optional field
                 }
@@ -137,7 +137,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
                 }
             })
         } catch (error) {
-            console.error('Payment flow failed:', error)
+            console.error('Order flow failed:', error)
         }
     }
 
