@@ -70,7 +70,43 @@ function ProductDetails() {
               socialProof: {
                   soldRecently: '19.2k', // Default
                   viewsThisWeek: '5k+' // Default
-              }
+              },
+              frequentlyBoughtTogether: (product.frequentlyUsedProducts || [])
+                  .map((frequentlyProduct) => {
+                      const defaultVariant = frequentlyProduct.variants?.find((v) => v.isDefault) || frequentlyProduct.variants?.[0]
+                      const primaryImage = frequentlyProduct.images?.find((img) => img.isPrimary)?.url || frequentlyProduct.images?.[0]?.url
+
+                      const variants =
+                          frequentlyProduct.variants?.map((variant) => ({
+                              id: variant._id || variant.id,
+                              size: variant.size,
+                              price: variant.price?.discounted || variant.price,
+                              originalPrice: variant.price?.original || variant.price,
+                              stock: variant.stock,
+                              sku: variant.sku,
+                              weight: variant.weight,
+                              isDefault: variant.isDefault || false
+                          })) || []
+
+                      return {
+                          id: frequentlyProduct._id || frequentlyProduct.id,
+                          name: frequentlyProduct.name,
+                          category: frequentlyProduct.category,
+                          image: primaryImage,
+                          rating: 4.8,
+                          reviewCount: 156,
+                          price: defaultVariant?.price?.discounted || frequentlyProduct.currentPrice || frequentlyProduct.basePrice,
+                          originalPrice: defaultVariant?.price?.original || frequentlyProduct.basePrice,
+                          discount: frequentlyProduct.discountPercentage ? `${frequentlyProduct.discountPercentage}% OFF` : null,
+                          variants: variants,
+                          sizes: variants.map((v) => v.size),
+                          defaultSize: defaultVariant?.size || '100g',
+                          defaultVariantId: defaultVariant?._id || defaultVariant?.id,
+                          bestseller: frequentlyProduct.badges?.includes('bestseller') || false,
+                          skinConcerns: frequentlyProduct.skinConcerns || []
+                      }
+                  })
+                  .filter(Boolean)
           }
         : null
 
@@ -534,11 +570,11 @@ function ProductDetails() {
             </div>
 
             <Separator className="my-8" />
-            <FrequentlyBoughtTogether />
+            <FrequentlyBoughtTogether products={transformedProduct?.frequentlyBoughtTogether || []} />
 
             {/* Sticky Action Buttons */}
             {showStickyButton && (
-                <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
+                <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 mb-20">
                     <Button
                         variant="outline"
                         onClick={handleAddToCart}

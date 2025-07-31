@@ -33,20 +33,10 @@ const Footer = () => {
                 <div className="absolute -top-50 left-1/2 transform -translate-x-1/2 w-full max-w-5xl mx-auto px-4 hidden md:block">
                     <div className="bg-[#D4F2F4] rounded-[10px] p-0 shadow-lg overflow-hidden">
                         <div className="flex flex-col lg:flex-row">
-                            <div className="relative h-0 md:h-[250px] lg:h-auto lg:w-1/3 -ml-4">
-                                <Image
-                                    src="/images/newsletter-img.png"
-                                    alt="Hands with skincare products"
-                                    fill
-                                    className="hidden md:block object-contain object-center rotate-y-180"
-                                />
-                            </div>
-
-                            <div className="p-8 lg:p-12 lg:w-2/3">
+                            <div className="p-8 lg:p-12 lg:w-full">
                                 <h3 className="text-2xl font-semibold text-gray-900 mb-4">
                                     Making your beauty routine easier, better, and more fabulous—one email at a time.
                                 </h3>
-                                <p className="text-gray-600 mb-6 text-md">23% off on your first order just by subscribing to our newsletter</p>
 
                                 <form
                                     onSubmit={handleSubscribe}

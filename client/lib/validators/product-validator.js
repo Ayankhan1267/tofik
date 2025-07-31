@@ -179,5 +179,9 @@ export const productSchema = z.object({
                 .min(0, 'Low stock threshold cannot be negative')
                 .default(10)
         })
+        .optional(),
+    frequentlyBoughtTogether: z
+        .array(z.string().min(1, 'Product ID cannot be empty'))
+        .max(10, 'Cannot have more than 10 frequently bought together products')
         .optional()
 })

@@ -121,38 +121,37 @@ export const ProductCard = ({ product }) => {
                         href={`/products/${product.id}`}
                         className="font-semibold text-gray-900 text-base leading-tight group-hover:text-primary transition-colors duration-200 line-clamp-2 mb-2">
                         {product.name}
-                    </Link>
 
-                    <div>
-                        <p className="text-gray-500 text-xs font-medium mb-2">{product.category}</p>
+                        <div>
+                            <p className="text-gray-500 text-xs font-medium mb-2">{product.category}</p>
 
-                        <div className="flex items-center gap-2 mb-3">
-                            <div className="flex items-center">
-                                <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                                <span className="text-sm font-medium text-gray-700 ml-1">{product.rating}</span>
-                            </div>
-                            <span className="text-xs text-gray-500">({product.reviewCount} reviews)</span>
-                        </div>
-
-                        {/* Skin Concerns */}
-                        {product.skinConcerns && product.skinConcerns.length > 0 && (
-                            <div className="mb-3">
-                                <div className="flex flex-wrap gap-1">
-                                    {product.skinConcerns.slice(0, 3).map((concern, index) => (
-                                        <span
-                                            key={index}
-                                            className="text-xs bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full font-medium">
-                                            {concern}
-                                        </span>
-                                    ))}
-                                    {product.skinConcerns.length > 3 && (
-                                        <span className="text-xs text-gray-500 font-medium">+{product.skinConcerns.length - 3} more</span>
-                                    )}
+                            <div className="flex items-center gap-2 mb-3">
+                                <div className="flex items-center">
+                                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                                    <span className="text-sm font-medium text-gray-700 ml-1">{product.rating}</span>
                                 </div>
+                                <span className="text-xs text-gray-500">({product.reviewCount} reviews)</span>
                             </div>
-                        )}
-                    </div>
 
+                            {/* Skin Concerns */}
+                            {product.skinConcerns && product.skinConcerns.length > 0 && (
+                                <div className="mb-3">
+                                    <div className="flex flex-wrap gap-1">
+                                        {product.skinConcerns.slice(0, 3).map((concern, index) => (
+                                            <span
+                                                key={index}
+                                                className="text-xs bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full font-medium">
+                                                {concern}
+                                            </span>
+                                        ))}
+                                        {product.skinConcerns.length > 3 && (
+                                            <span className="text-xs text-gray-500 font-medium">+{product.skinConcerns.length - 3} more</span>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </Link>
                     <div className="flex gap-2">
                         {product.variants.map((variant) => (
                             <Button
@@ -194,3 +193,4 @@ export const ProductCard = ({ product }) => {
         </div>
     )
 }
+

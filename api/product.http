@@ -1,8 +1,8 @@
 @baseUrl = http://localhost:5000/v1
 @contentType = application/json
 
-@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODVmNTJkMTUyOTJkZDA4MTc5NDFlYzQiLCJpYXQiOjE3NTM4OTMzMTYsImV4cCI6MTc1Mzk3OTcxNn0.6kXo-PVQ85nvZWR3Z_FWAXuAo5_8Tybq5M6gtzVWgY8
-@productId = 688a4a89a64eb2555ff40d1e
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODVhNjZlZmU0ZmIzMTI1OGUwNjk3ZTAiLCJpYXQiOjE3NTM5NzExODksImV4cCI6MTc1NDA1NzU4OX0.D-wmqHoRHPGh9KRD9nYQBQukKAHLefOTG5cDoSACbno
+@productId = 688b8668c25488e16242b4c7
 @variantId = 688a4a89a64eb2555ff40d1e
 @productSlug = pure-radiance-oil-new
 

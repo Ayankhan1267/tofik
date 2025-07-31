@@ -21,9 +21,20 @@ import { Switch } from '@/components/ui/switch'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Upload, X, Plus, ArrowLeft, ImageIcon, Save, Eye, Loader2, AlertCircle } from 'lucide-react'
+
+// Error component for consistent error display
+const FieldError = ({ error }) => {
+    if (!error) return null
+    return (
+        <div className="flex items-center gap-1 mt-1">
+            <AlertCircle className="w-3 h-3 text-red-500" />
+            <p className="text-xs text-red-600">{error.message}</p>
+        </div>
+    )
+}
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { useAdminProduct, useUpdateProduct } from '@/hooks/useAdminProducts'
+import { useAdminProduct, useUpdateProduct, useAdminProducts } from '@/hooks/useAdminProducts'
 import { useUploadMultipleFiles } from '@/hooks/useUpload'
 
 export default function EditProductPage() {
@@ -34,6 +45,7 @@ export default function EditProductPage() {
     const { data: productData, isLoading: isLoadingProduct, isError, error: productError } = useAdminProduct(productId)
     const updateProductMutation = useUpdateProduct()
     const uploadFilesMutation = useUploadMultipleFiles()
+    const { data: allProductsData } = useAdminProducts({ limit: 100 }) // Fetch all products for selection
 
     const {
         register,
@@ -99,7 +111,8 @@ export default function EditProductPage() {
                         height: product.shipping.dimensions.height?.toString() || '0'
                     }
                 },
-                inventory: product.inventory
+                inventory: product.inventory,
+                frequentlyBoughtTogether: product.frequentlyUsedProducts?.map((p) => p._id) || []
             })
 
             // Set up local image state (to handle both existing and new files)
@@ -242,7 +255,8 @@ export default function EditProductPage() {
                     stock: parseInt(v.stock),
                     weight: parseInt(v.weight)
                 })),
-                subscription: { ...data.subscription, discount: parseInt(data.subscription.discount) }
+                subscription: { ...data.subscription, discount: parseInt(data.subscription.discount) },
+                frequentlyUsedProducts: data.frequentlyBoughtTogether || []
             }
 
             await updateProductMutation.mutateAsync({ id: productId, productData })
@@ -1071,6 +1085,101 @@ export default function EditProductPage() {
                                                 </Badge>
                                             ))}
                                         </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </CardContent>
+                </Card>
+
+                {/* Frequently Bought Together */}
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-lg font-semibold">Frequently Bought Together</CardTitle>
+                        <CardDescription>Select products that are commonly purchased together with this product</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="space-y-4">
+                            <div className="flex items-center justify-between mb-4">
+                                <label className="text-sm font-medium text-gray-700">Related Products</label>
+                                <span className="text-xs text-gray-500">{watch('frequentlyBoughtTogether')?.length || 0}/10 selected</span>
+                            </div>
+                            <FieldError error={errors.frequentlyBoughtTogether} />
+
+                            {allProductsData?.data?.products?.length > 0 ? (
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-96 overflow-y-auto">
+                                    {allProductsData.data.products
+                                        .filter((product) => product._id !== productId) // Exclude current product
+                                        .map((product) => {
+                                            const isSelected = watch('frequentlyBoughtTogether')?.includes(product._id)
+                                            return (
+                                                <div
+                                                    key={product._id}
+                                                    className={`p-3 border rounded-lg cursor-pointer transition-colors ${
+                                                        isSelected ? 'border-teal-500 bg-teal-50' : 'border-gray-200 hover:border-gray-300'
+                                                    }`}
+                                                    onClick={() => {
+                                                        const currentSelected = watch('frequentlyBoughtTogether') || []
+                                                        const newSelected = isSelected
+                                                            ? currentSelected.filter((id) => id !== product._id)
+                                                            : [...currentSelected, product._id]
+                                                        handleInputChange('frequentlyBoughtTogether', newSelected)
+                                                    }}>
+                                                    <div className="flex items-center gap-3">
+                                                        <div className="w-12 h-12 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                                                            {product.images?.[0]?.url ? (
+                                                                <img
+                                                                    src={product.images[0].url}
+                                                                    alt={product.name}
+                                                                    className="w-full h-full object-cover"
+                                                                />
+                                                            ) : (
+                                                                <div className="w-full h-full flex items-center justify-center">
+                                                                    <ImageIcon className="w-6 h-6 text-gray-400" />
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                        <div className="flex-1 min-w-0">
+                                                            <h4 className="text-sm font-medium text-gray-900 truncate">{product.name}</h4>
+                                                            <p className="text-xs text-gray-500 truncate">{product.category}</p>
+                                                            <p className="text-xs text-gray-600">
+                                                                ₹{product.basePrice || product.variants?.[0]?.price?.original || 'N/A'}
+                                                            </p>
+                                                        </div>
+                                                        <div className="flex-shrink-0">
+                                                            <div
+                                                                className={`w-4 h-4 rounded border-2 flex items-center justify-center ${
+                                                                    isSelected ? 'bg-teal-500 border-teal-500' : 'border-gray-300'
+                                                                }`}>
+                                                                {isSelected && <div className="w-2 h-2 bg-white rounded-sm" />}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )
+                                        })}
+                                </div>
+                            ) : (
+                                <div className="text-center py-8">
+                                    <p className="text-gray-500">No products available for selection</p>
+                                </div>
+                            )}
+
+                            {watch('frequentlyBoughtTogether')?.length > 0 && (
+                                <div className="mt-4">
+                                    <h4 className="text-sm font-medium text-gray-700 mb-2">Selected Products:</h4>
+                                    <div className="flex flex-wrap gap-2">
+                                        {watch('frequentlyBoughtTogether').map((productId) => {
+                                            const product = allProductsData?.data?.products?.find((p) => p._id === productId)
+                                            return (
+                                                <Badge
+                                                    key={productId}
+                                                    variant="secondary"
+                                                    className="bg-teal-100 text-teal-700 border-teal-200">
+                                                    {product?.name || productId}
+                                                </Badge>
+                                            )
+                                        })}
                                     </div>
                                 </div>
                             )}

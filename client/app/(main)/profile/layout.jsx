@@ -95,6 +95,12 @@ const ProfileLayout = ({ children }) => {
                             </Link>
                             <h1 className="text-lg font-semibold text-gray-900">{getCurrentPageTitle()}</h1>
                         </div>
+                        <button
+                            onClick={handleLogout}
+                            className="flex items-center space-x-2 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                            <LogOut className="h-4 w-4" />
+                            <span className="hidden sm:inline">Logout</span>
+                        </button>
                     </div>
                 </div>
 
@@ -163,16 +169,19 @@ const ProfileLayout = ({ children }) => {
                                 </div>
                             </div>
 
-                            {/* More Options Dropdown */}
+                            {/* Logout Button for Mobile */}
                             <div className="mt-3">
-                                <Link
-                                    href="/profile/account"
-                                    className="block w-full bg-white rounded-lg shadow-sm border border-gray-200 p-4 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">
+                                <button
+                                    onClick={handleLogout}
+                                    className="block w-full bg-white rounded-lg shadow-sm border border-gray-200 p-4 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors">
                                     <div className="flex items-center justify-between">
-                                        <span>More Options</span>
+                                        <div className="flex items-center space-x-3">
+                                            <LogOut className="h-5 w-5" />
+                                            <span>Logout</span>
+                                        </div>
                                         <ChevronRight className="h-4 w-4" />
                                     </div>
-                                </Link>
+                                </button>
                             </div>
                         </div>
 

@@ -37,7 +37,7 @@ export default {
                     _id: { $in: productData.frequentlyUsedProducts },
                     status: 'active'
                 })
-                
+
                 if (validProducts.length !== productData.frequentlyUsedProducts.length) {
                     return httpError(next, new Error('Some frequently used products are invalid or inactive'), req, 400)
                 }
@@ -146,7 +146,7 @@ export default {
                     _id: { $in: updateData.frequentlyUsedProducts },
                     status: 'active'
                 })
-                
+
                 if (validProducts.length !== updateData.frequentlyUsedProducts.length) {
                     return httpError(next, new Error('Some frequently used products are invalid or inactive'), req, 400)
                 }
@@ -271,3 +271,4 @@ export default {
         }
     }
 }
+
