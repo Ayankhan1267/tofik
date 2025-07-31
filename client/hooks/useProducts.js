@@ -104,6 +104,45 @@ export const useSearchProducts = (params = {}) => {
     })
 }
 
+// Transform frequently bought together product data
+const transformFrequentlyBoughtProduct = (apiProduct) => {
+    if (!apiProduct) return null
+
+    const defaultVariant = apiProduct.variants?.find((v) => v.isDefault) || apiProduct.variants?.[0]
+    const primaryImage = apiProduct.images?.find((img) => img.isPrimary)?.url || apiProduct.images?.[0]?.url
+
+    // Transform variants to include all necessary data
+    const variants =
+        apiProduct.variants?.map((variant) => ({
+            id: variant._id || variant.id,
+            size: variant.size,
+            price: variant.price?.discounted || variant.price,
+            originalPrice: variant.price?.original || variant.price,
+            stock: variant.stock,
+            sku: variant.sku,
+            weight: variant.weight,
+            isDefault: variant.isDefault || false
+        })) || []
+
+    return {
+        id: apiProduct._id || apiProduct.id,
+        name: apiProduct.name,
+        category: apiProduct.category,
+        image: primaryImage,
+        rating: 4.8, // Default rating since it's not in API response
+        reviewCount: 156, // Default review count since it's not in API response
+        price: defaultVariant?.price?.discounted || apiProduct.currentPrice || apiProduct.basePrice,
+        originalPrice: defaultVariant?.price?.original || apiProduct.basePrice,
+        discount: apiProduct.discountPercentage ? `${apiProduct.discountPercentage}% OFF` : null,
+        variants: variants,
+        sizes: variants.map((v) => v.size),
+        defaultSize: defaultVariant?.size || '100g',
+        defaultVariantId: defaultVariant?._id || defaultVariant?.id,
+        bestseller: apiProduct.badges?.includes('bestseller') || false,
+        skinConcerns: apiProduct.skinConcerns || []
+    }
+}
+
 // Transform API product data to ProductCard format
 export const transformProductData = (apiProduct) => {
     if (!apiProduct) return null
@@ -138,6 +177,11 @@ export const transformProductData = (apiProduct) => {
         sizes: variants.map((v) => v.size),
         defaultSize: defaultVariant?.size || '100g',
         defaultVariantId: defaultVariant?._id || defaultVariant?.id,
-        bestseller: apiProduct.badges?.includes('bestseller') || false
+        bestseller: apiProduct.badges?.includes('bestseller') || false,
+        skinConcerns: apiProduct.skinConcerns || [],
+        frequentlyBoughtTogether: (apiProduct.frequentlyUsedProducts || [])
+            .map((product) => transformFrequentlyBoughtProduct(product))
+            .filter(Boolean)
     }
 }
+

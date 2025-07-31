@@ -6,20 +6,20 @@ import { EProductStatus } from '../../constant/application.js'
 
 export default {
     self: (req, res, next) => {
-            try {
-                httpResponse(req, res, 200, responseMessage.SERVICE('Product API'))
-            } catch (err) {
-                httpError(next, err, req, 500)
-            }
-        },
+        try {
+            httpResponse(req, res, 200, responseMessage.SERVICE('Product API'))
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
     getAllProducts: async (req, res, next) => {
         try {
-            const { 
-                page = 1, 
-                limit = 20, 
-                category, 
-                skinType, 
-                skinConcerns, 
+            const {
+                page = 1,
+                limit = 20,
+                category,
+                skinType,
+                skinConcerns,
                 status = EProductStatus.ACTIVE,
                 minPrice,
                 maxPrice,
@@ -30,18 +30,18 @@ export default {
             } = req.query
 
             const filter = { status }
-            
+
             if (category) filter.category = category
             if (skinType) filter.skinType = { $in: [skinType] }
             if (skinConcerns) filter.skinConcerns = { $in: [skinConcerns] }
             if (badges) filter.badges = { $in: [badges] }
-            
+
             if (minPrice || maxPrice) {
                 filter['variants.price.discounted'] = {}
                 if (minPrice) filter['variants.price.discounted'].$gte = Number(minPrice)
                 if (maxPrice) filter['variants.price.discounted'].$lte = Number(maxPrice)
             }
-            
+
             if (search) {
                 filter.$or = [
                     { name: { $regex: search, $options: 'i' } },
@@ -80,13 +80,19 @@ export default {
         try {
             const { slug } = req.params
 
-            const product = await productModel.findOne({ 
-                slug, 
-                status: EProductStatus.ACTIVE 
-            })
+            const product = await productModel.findOne({
+                slug,
+                status: EProductStatus.ACTIVE
+            }).populate('frequentlyUsedProducts', 'name slug images variants basePrice status')
 
             if (!product) {
                 return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Product')), req, 404)
+            }
+
+            if (product.frequentlyUsedProducts) {
+                product.frequentlyUsedProducts = product.frequentlyUsedProducts.filter(
+                    product => product.status === EProductStatus.ACTIVE
+                )
             }
 
             httpResponse(req, res, 200, responseMessage.SUCCESS, product)
@@ -99,10 +105,16 @@ export default {
         try {
             const { id } = req.params
 
-            const product = await productModel.findById(id)
+            const product = await productModel.findById(id).populate('frequentlyUsedProducts', 'name slug images variants basePrice status')
 
             if (!product) {
                 return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Product')), req, 404)
+            }
+
+            if (product.frequentlyUsedProducts) {
+                product.frequentlyUsedProducts = product.frequentlyUsedProducts.filter(
+                    product => product.status === EProductStatus.ACTIVE
+                )
             }
 
             httpResponse(req, res, 200, responseMessage.SUCCESS, product)
@@ -116,9 +128,9 @@ export default {
             const { category } = req.params
             const { page = 1, limit = 20 } = req.query
 
-            const filter = { 
-                category, 
-                status: EProductStatus.ACTIVE 
+            const filter = {
+                category,
+                status: EProductStatus.ACTIVE
             }
 
             const skip = (Number(page) - 1) * Number(limit)

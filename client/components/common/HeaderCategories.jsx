@@ -56,14 +56,24 @@ const HeaderCategories = () => {
 
             {/* Desktop Navigation */}
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="hidden md:flex items-center justify-between space-x-8 py-4">
+                <div className="hidden md:flex items-center justify-center space-x-6 py-6">
                     {headerCategoriesItems.map((item, index) => (
                         <button
                             key={index}
                             onClick={() => router.push(`/products?category=${item.name}`)}
-                            className="text-gray-700 hover:text-teal-600 text-lg font-medium transition-colors duration-200 relative group flex items-center gap-2 cursor-pointer">
-                            {item.name} <ChevronUp className="w-4 h-4 rotate-180 group-hover:rotate-0 transition-transform duration-200" />
-                            <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-200 group-hover:w-full"></span>
+                            className="flex flex-col items-center gap-3 text-center group cursor-pointer transition-all duration-200 hover:scale-105">
+                            <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-primary/20 group-hover:border-primary/40 transition-colors duration-200 shadow-sm group-hover:shadow-md">
+                                <Image
+                                    src={item.image}
+                                    alt={item.name}
+                                    width={96}
+                                    height={96}
+                                    className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-200"
+                                />
+                            </div>
+                            <span className="text-base font-medium text-gray-700 group-hover:text-primary transition-colors duration-200">
+                                {item.name}
+                            </span>
                         </button>
                     ))}
                 </div>
@@ -73,3 +83,4 @@ const HeaderCategories = () => {
 }
 
 export default HeaderCategories
+

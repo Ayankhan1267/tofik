@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import { Star, Heart, ShoppingCart, Crown, Check, Loader2 } from 'lucide-react'
 import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator, BreadcrumbPage } from '@/components/ui/breadcrumb'
@@ -31,6 +31,7 @@ function ProductDetails() {
     const [purchaseOption, setPurchaseOption] = useState('subscribe')
     const [isFavorite, setIsFavorite] = useState(false)
     const [quantity, setQuantity] = useState(1)
+    const [showStickyButton, setShowStickyButton] = useState(false)
 
     // Set default variant when product data loads
     const defaultVariant = product?.variants?.find((v) => v.isDefault) || product?.variants?.[0]
@@ -69,22 +70,57 @@ function ProductDetails() {
               socialProof: {
                   soldRecently: '19.2k', // Default
                   viewsThisWeek: '5k+' // Default
-              }
+              },
+              frequentlyBoughtTogether: (product.frequentlyUsedProducts || [])
+                  .map((frequentlyProduct) => {
+                      const defaultVariant = frequentlyProduct.variants?.find((v) => v.isDefault) || frequentlyProduct.variants?.[0]
+                      const primaryImage = frequentlyProduct.images?.find((img) => img.isPrimary)?.url || frequentlyProduct.images?.[0]?.url
+
+                      const variants =
+                          frequentlyProduct.variants?.map((variant) => ({
+                              id: variant._id || variant.id,
+                              size: variant.size,
+                              price: variant.price?.discounted || variant.price,
+                              originalPrice: variant.price?.original || variant.price,
+                              stock: variant.stock,
+                              sku: variant.sku,
+                              weight: variant.weight,
+                              isDefault: variant.isDefault || false
+                          })) || []
+
+                      return {
+                          id: frequentlyProduct._id || frequentlyProduct.id,
+                          name: frequentlyProduct.name,
+                          category: frequentlyProduct.category,
+                          image: primaryImage,
+                          rating: 4.8,
+                          reviewCount: 156,
+                          price: defaultVariant?.price?.discounted || frequentlyProduct.currentPrice || frequentlyProduct.basePrice,
+                          originalPrice: defaultVariant?.price?.original || frequentlyProduct.basePrice,
+                          discount: frequentlyProduct.discountPercentage ? `${frequentlyProduct.discountPercentage}% OFF` : null,
+                          variants: variants,
+                          sizes: variants.map((v) => v.size),
+                          defaultSize: defaultVariant?.size || '100g',
+                          defaultVariantId: defaultVariant?._id || defaultVariant?.id,
+                          bestseller: frequentlyProduct.badges?.includes('bestseller') || false,
+                          skinConcerns: frequentlyProduct.skinConcerns || []
+                      }
+                  })
+                  .filter(Boolean)
           }
         : null
 
     const handleAddToCart = () => {
         if (!transformedProduct || !selectedVariant) return
 
-        const finalPrice =
-            purchaseOption === 'subscribe' && transformedProduct.subscription.available
-                ? transformedProduct.price * (1 - transformedProduct.subscription.discount / 100)
-                : transformedProduct.price
+        const finalPrice = transformedProduct.subscription.available
+            ? Math.round(transformedProduct.price * (1 - transformedProduct.subscription.discount / 100))
+            : transformedProduct.price
 
         addToCart({
             id: transformedProduct.id,
             name: transformedProduct.name,
-            price: Math.round(finalPrice),
+            price: finalPrice,
             image: transformedProduct.images[0],
             selectedSize: selectedVariant.size,
             variantId: selectedVariant._id, // Add actual variant ID
@@ -92,22 +128,21 @@ function ProductDetails() {
         })
 
         toast.success(`Added ${transformedProduct.name} to cart!`, {
-            description: `₹${Math.round(finalPrice)} • Size: ${selectedVariant.size} • Qty: ${quantity}`
+            description: `₹${finalPrice} • Size: ${selectedVariant.size} • Qty: ${quantity}`
         })
     }
 
     const handleBuyNow = () => {
         if (!transformedProduct || !selectedVariant) return
 
-        const finalPrice =
-            purchaseOption === 'subscribe' && transformedProduct.subscription.available
-                ? transformedProduct.price * (1 - transformedProduct.subscription.discount / 100)
-                : transformedProduct.price
+        const finalPrice = transformedProduct.subscription.available
+            ? Math.round(transformedProduct.price * (1 - transformedProduct.subscription.discount / 100))
+            : transformedProduct.price
 
         buyNow({
             id: transformedProduct.id,
             name: transformedProduct.name,
-            price: Math.round(finalPrice),
+            price: finalPrice,
             image: transformedProduct.images[0],
             selectedSize: selectedVariant.size,
             variantId: selectedVariant._id, // Add actual variant ID
@@ -115,7 +150,7 @@ function ProductDetails() {
         })
 
         toast.success(`Added ${transformedProduct.name} to cart for quick purchase!`, {
-            description: `₹${Math.round(finalPrice)} • Size: ${selectedVariant.size} • Qty: ${quantity}`
+            description: `₹${finalPrice} • Size: ${selectedVariant.size} • Qty: ${quantity}`
         })
     }
 
@@ -123,6 +158,25 @@ function ProductDetails() {
         setIsFavorite(!isFavorite)
         toast.success(isFavorite ? 'Removed from favorites' : 'Added to favorites')
     }
+
+    // Handle scroll for sticky button
+    useEffect(() => {
+        const handleScroll = () => {
+            const scrollPosition = window.scrollY
+            const windowHeight = window.innerHeight
+            const documentHeight = document.documentElement.scrollHeight
+
+            // Show sticky button when user scrolls past 50% of the viewport
+            if (scrollPosition > windowHeight * 0.5) {
+                setShowStickyButton(true)
+            } else {
+                setShowStickyButton(false)
+            }
+        }
+
+        window.addEventListener('scroll', handleScroll)
+        return () => window.removeEventListener('scroll', handleScroll)
+    }, [])
 
     // Loading state
     if (isLoading) {
@@ -225,14 +279,6 @@ function ProductDetails() {
                     <div className="space-y-4 lg:space-y-6">
                         <div>
                             <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">{transformedProduct.name}</h1>
-                            <p className="text-sm lg:text-base text-gray-600">
-                                <span className="text-red-500">Skin Type:</span> {transformedProduct.skinType}
-                            </p>
-                            {transformedProduct.subcategory && (
-                                <p className="text-sm text-gray-500">
-                                    Category: {transformedProduct.category} • {transformedProduct.subcategory}
-                                </p>
-                            )}
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -269,6 +315,26 @@ function ProductDetails() {
                             <p className="text-gray-700 leading-relaxed text-sm lg:text-base">{transformedProduct.shortDescription}</p>
                         )}
 
+                        {/* Product Details */}
+                        <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+                            <div className="flex items-center gap-2">
+                                <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                                <span className="text-sm font-medium text-gray-700">Skin Type:</span>
+                                <span className="text-sm text-gray-900">{transformedProduct.skinType}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                <span className="text-sm font-medium text-gray-700">Category:</span>
+                                <span className="text-sm text-gray-900">{transformedProduct.category}</span>
+                                {transformedProduct.subcategory && (
+                                    <>
+                                        <span className="text-gray-400">•</span>
+                                        <span className="text-sm text-gray-900">{transformedProduct.subcategory}</span>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+
                         {/* Key Benefits */}
                         {transformedProduct.keyBenefits.length > 0 && (
                             <div className="space-y-2">
@@ -284,7 +350,7 @@ function ProductDetails() {
                         {/* Skin Concerns */}
                         {transformedProduct.skinConcerns.length > 0 && (
                             <div className="space-y-2">
-                                <h3 className="font-semibold text-gray-900">Addresses:</h3>
+                                <h3 className="font-semibold text-gray-900">Skin Concerns:</h3>
                                 <div className="flex flex-wrap gap-2">
                                     {transformedProduct.skinConcerns.map((concern, index) => (
                                         <Badge
@@ -302,110 +368,23 @@ function ProductDetails() {
                         {transformedProduct.variants.length > 0 && (
                             <div className="space-y-4">
                                 <h3 className="font-semibold text-gray-900 text-lg">Choose Size:</h3>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                                <div className="flex flex-wrap gap-2">
                                     {transformedProduct.variants.map((variant) => (
-                                        <div
+                                        <button
                                             key={variant._id}
                                             onClick={() => setSelectedVariantId(variant._id)}
                                             className={cn(
-                                                'relative p-4 border-2 rounded-xl cursor-pointer transition-all duration-200',
-                                                'hover:shadow-md hover:scale-[1.02]',
+                                                'px-4 py-2 border-2 rounded-lg cursor-pointer transition-all duration-200 text-sm font-medium',
                                                 selectedVariant?._id === variant._id
-                                                    ? 'border-primary bg-primary/5 shadow-lg'
-                                                    : 'border-gray-200 bg-white hover:border-gray-300'
+                                                    ? 'border-primary bg-primary text-white'
+                                                    : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
                                             )}>
-                                            {/* Selection indicator */}
-                                            {selectedVariant?._id === variant._id && (
-                                                <div className="absolute top-2 right-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
-                                                    <Check className="w-3 h-3 text-white" />
-                                                </div>
-                                            )}
-
-                                            {/* Size */}
-                                            <div className="font-semibold text-gray-900 text-lg mb-1">{variant.size}</div>
-
-                                            {/* Price */}
-                                            <div className="flex items-center gap-2 mb-2">
-                                                <span className="text-xl font-bold text-primary">₹{variant.price.discounted}</span>
-                                                {variant.price.original > variant.price.discounted && (
-                                                    <span className="text-sm text-gray-500 line-through">₹{variant.price.original}</span>
-                                                )}
-                                            </div>
-
-                                            {/* Stock status */}
-                                            <div className="flex items-center gap-1">
-                                                <div
-                                                    className={cn(
-                                                        'w-2 h-2 rounded-full',
-                                                        variant.stock > 10 ? 'bg-green-500' : variant.stock > 0 ? 'bg-yellow-500' : 'bg-red-500'
-                                                    )}
-                                                />
-                                                <span
-                                                    className={cn(
-                                                        'text-xs font-medium',
-                                                        variant.stock > 10 ? 'text-green-600' : variant.stock > 0 ? 'text-yellow-600' : 'text-red-600'
-                                                    )}>
-                                                    {variant.stock > 10
-                                                        ? 'In Stock'
-                                                        : variant.stock > 0
-                                                          ? `Only ${variant.stock} left`
-                                                          : 'Out of Stock'}
-                                                </span>
-                                            </div>
-
-                                            {/* SKU */}
-                                            {variant.sku && <div className="text-xs text-gray-400 mt-1">SKU: {variant.sku}</div>}
-                                        </div>
+                                            {variant.size}
+                                        </button>
                                     ))}
                                 </div>
                             </div>
                         )}
-
-                        {/* Purchase Options */}
-                        <div className="space-y-3 lg:space-y-4 bg-gray-50 p-3 lg:p-4 rounded-lg">
-                            {transformedProduct.subscription.available && (
-                                <label className="flex items-start lg:items-center justify-between cursor-pointer">
-                                    <div className="flex items-start lg:items-center gap-2 lg:gap-3 flex-1">
-                                        <input
-                                            type="radio"
-                                            name="purchase-option"
-                                            value="subscribe"
-                                            checked={purchaseOption === 'subscribe'}
-                                            onChange={(e) => setPurchaseOption(e.target.value)}
-                                            className="w-4 h-4 text-primary mt-0.5 lg:mt-0"
-                                        />
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-1 lg:gap-2">
-                                                <span className="font-medium text-gray-900 text-sm lg:text-base">
-                                                    Subscribe & save {transformedProduct.subscription.discount}%
-                                                </span>
-                                                <Crown className="w-3 h-3 lg:w-4 lg:h-4 text-yellow-500" />
-                                            </div>
-                                            <p className="text-xs lg:text-sm text-gray-600">Exclusive saving | Cancel anytime</p>
-                                        </div>
-                                    </div>
-                                    <div className="text-right ml-2">
-                                        <div className="line-through text-gray-500 text-xs lg:text-sm">₹{transformedProduct.price}</div>
-                                        <div className="font-bold text-gray-900 text-sm lg:text-base">₹{subscriptionPrice}</div>
-                                    </div>
-                                </label>
-                            )}
-
-                            <label className="flex items-center justify-between cursor-pointer">
-                                <div className="flex items-center gap-2 lg:gap-3">
-                                    <input
-                                        type="radio"
-                                        name="purchase-option"
-                                        value="onetime"
-                                        checked={purchaseOption === 'onetime'}
-                                        onChange={(e) => setPurchaseOption(e.target.value)}
-                                        className="w-4 h-4 text-primary"
-                                    />
-                                    <span className="font-medium text-gray-900 text-sm lg:text-base">One Time Purchase</span>
-                                </div>
-                                <span className="font-bold text-gray-900 text-sm lg:text-base">₹{transformedProduct.price}</span>
-                            </label>
-                        </div>
 
                         <div className="flex flex-col sm:flex-row gap-3 lg:gap-4">
                             <Button
@@ -431,17 +410,6 @@ function ProductDetails() {
                                 <span className="font-semibold text-gray-900">{transformedProduct.socialProof.viewsThisWeek} views</span>
                                 this week
                             </span>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-1 text-xs lg:text-sm text-gray-600">
-                            <div className="flex items-center gap-1">
-                                <Check className="w-3 h-3 lg:w-4 lg:h-4 text-green-500" />
-                                <span>Free Shipping over ₹{transformedProduct.shipping.freeShippingThreshold}</span>
-                            </div>
-                            <div className="flex items-center gap-1">
-                                <Check className="w-3 h-3 lg:w-4 lg:h-4 text-green-500" />
-                                <span>Try risk-free for 30 days or your money back</span>
-                            </div>
                         </div>
 
                         {/* Product Attributes */}
@@ -596,26 +564,34 @@ function ProductDetails() {
                                     </AccordionItem>
                                 ))}
                             </Accordion>
-
-                            {/* Additional help section */}
-                            <div className="mt-8 p-6 bg-gradient-to-r from-primary/5 to-blue-50 rounded-2xl border border-primary/10">
-                                <div className="text-center">
-                                    <h3 className="font-semibold text-gray-900 mb-2">Still have questions?</h3>
-                                    <p className="text-gray-600 text-sm mb-4">Our skincare experts are here to help you find the perfect solution.</p>
-                                    <Button
-                                        variant="outline"
-                                        className="border-primary text-primary hover:bg-primary hover:text-white">
-                                        Contact Support
-                                    </Button>
-                                </div>
-                            </div>
                         </div>
                     </div>
                 )}
             </div>
 
             <Separator className="my-8" />
-            <FrequentlyBoughtTogether />
+            <FrequentlyBoughtTogether products={transformedProduct?.frequentlyBoughtTogether || []} />
+
+            {/* Sticky Action Buttons */}
+            {showStickyButton && (
+                <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 mb-20">
+                    <Button
+                        variant="outline"
+                        onClick={handleAddToCart}
+                        size="sm"
+                        className="h-10 px-4 bg-white border-2 border-gray-300 text-gray-900 font-semibold hover:border-gray-400 shadow-lg">
+                        <ShoppingCart className="w-4 h-4 mr-2" />
+                        Add to Cart
+                    </Button>
+                    <Button
+                        onClick={handleBuyNow}
+                        size="sm"
+                        className="h-10 px-4 bg-primary hover:bg-primary/90 text-white font-semibold shadow-lg">
+                        <Heart className="w-4 h-4 mr-2" />
+                        Buy Now
+                    </Button>
+                </div>
+            )}
         </div>
     )
 }

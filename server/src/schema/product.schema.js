@@ -183,7 +183,10 @@ export const createProductSchema = z.object({
       .int("Low stock threshold must be an integer")
       .min(0, "Low stock threshold cannot be negative")
       .default(10)
-  }).optional()
+  }).optional(),
+  frequentlyUsedProducts: z.array(z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid product ID format"))
+    .max(10, "Cannot have more than 10 frequently used products")
+    .optional()
 });
 
 export const updateProductSchema = z.object({
@@ -292,7 +295,10 @@ export const updateProductSchema = z.object({
       .int("Low stock threshold must be an integer")
       .min(0, "Low stock threshold cannot be negative")
       .optional()
-  }).optional()
+  }).optional(),
+  frequentlyUsedProducts: z.array(z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid product ID format"))
+    .max(10, "Cannot have more than 10 frequently used products")
+    .optional()
 });
 
 export const getProductsQuerySchema = z.object({

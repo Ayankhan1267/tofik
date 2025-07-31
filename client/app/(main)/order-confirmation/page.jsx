@@ -192,7 +192,11 @@ function OrderConfirmationContent() {
                                         </div>
                                         <div>
                                             <h4 className="font-semibold text-gray-900">{item.productSnapshot?.name}</h4>
-                                            <p className="text-sm text-gray-600">Transaction ID: {order.payment?.razorpay.paymentId || 'N/A'}</p>
+                                            <p className="text-sm text-gray-600">
+                                                {order.payment?.method === 'cod'
+                                                    ? 'Cash on Delivery'
+                                                    : `Transaction ID: ${order.payment?.razorpay?.paymentId || 'N/A'}`}
+                                            </p>
                                             <p className="text-sm text-gray-600">QTY: {item.quantity}</p>
                                         </div>
                                     </div>
@@ -221,10 +225,16 @@ function OrderConfirmationContent() {
 
                             {/* Payment Details */}
                             <div>
-                                <h3 className="font-semibold text-gray-900 mb-3">Paid With {order.payment?.method || 'UPI'}</h3>
+                                <h3 className="font-semibold text-gray-900 mb-3">
+                                    {order.payment?.method === 'cod'
+                                        ? 'Payment Method: Cash on Delivery'
+                                        : `Paid With ${order.payment?.method || 'UPI'}`}
+                                </h3>
                                 <div className="text-sm space-y-2">
                                     <div className="flex justify-between">
-                                        <span className="text-gray-600">Cart Total (1 item):</span>
+                                        <span className="text-gray-600">
+                                            Cart Total ({order.items?.length || 1} item{order.items?.length > 1 ? 's' : ''}):
+                                        </span>
                                         <span className="text-gray-900">₹{order.pricing?.subtotal}</span>
                                     </div>
                                     <div className="flex justify-between">
@@ -237,7 +247,7 @@ function OrderConfirmationContent() {
                                     </div>
                                     <hr className="my-2" />
                                     <div className="flex justify-between font-semibold">
-                                        <span>You Pay</span>
+                                        <span>{order.payment?.method === 'cod' ? 'You Pay on Delivery' : 'You Pay'}</span>
                                         <span>₹{order.pricing?.total}</span>
                                     </div>
                                 </div>

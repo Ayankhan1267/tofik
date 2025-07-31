@@ -150,24 +150,16 @@ const Header = () => {
 
                     {/* Right Side - Search, Cart, User */}
                     <div className="flex items-center space-x-3">
-                        {/* Search Button - Mobile */}
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setSearchOpen(true)}
-                            className="lg:hidden p-2">
-                            <Search className="h-5 w-5" />
-                        </Button>
-
-                        {/* Search Bar - Desktop */}
-                        <div className="hidden lg:flex items-center">
+                        {/* Search Bar - Mobile & Desktop */}
+                        <div className="flex items-center">
                             <div className="relative">
                                 <Button
                                     variant="outline"
                                     onClick={() => setSearchOpen(true)}
-                                    className="w-80 justify-start text-muted-foreground bg-white border-gray-200 hover:bg-gray-50">
+                                    className="w-48 sm:w-64 lg:w-80 justify-start text-muted-foreground bg-white border-gray-200 hover:bg-gray-50 text-sm">
                                     <Search className="mr-2 h-4 w-4" />
-                                    Search products...
+                                    <span className="hidden sm:inline">Search products...</span>
+                                    <span className="sm:hidden">Search...</span>
                                     <CommandIcon className="ml-auto h-4 w-4" />
                                 </Button>
                             </div>
@@ -253,7 +245,7 @@ const Header = () => {
 
             {/* Search Command Dialog */}
             <CommandDialog
-                className="max-w-2xl"
+                className="max-w-2xl  "
                 open={searchOpen}
                 onOpenChange={setSearchOpen}>
                 <CommandInput

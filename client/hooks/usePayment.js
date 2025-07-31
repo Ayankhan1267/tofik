@@ -38,8 +38,39 @@ export const usePayment = () => {
                 throw new Error('Invalid order response')
             }
 
-            const { order, razorpayOrder } = orderResponse.data
-            setCurrentOrder(order)
+            // For COD orders, the response is the order object directly
+            // For Razorpay orders, the response has { order, razorpayOrder }
+            let order, razorpayOrder, orderId
+
+            if (orderData.paymentMethod === 'cod') {
+                // COD order response structure - order is directly in data
+                order = orderResponse.data
+                orderId = order._id || order.id
+                setCurrentOrder(order)
+
+                // Show success message for COD order
+                toast.success('Order placed successfully!', {
+                    description: 'Pay when you receive your order'
+                })
+
+                // Call the success callback if provided
+                if (options.onSuccess) {
+                    options.onSuccess()
+                }
+
+                // Redirect to order confirmation page
+                router.push(`/order-confirmation?orderId=${orderId}`)
+                setIsProcessing(false)
+                setCurrentOrder(null)
+                return
+            } else {
+                // Razorpay order response structure
+                const { order: razorpayOrderData, razorpayOrder: razorpayOrderData2 } = orderResponse.data
+                order = razorpayOrderData
+                razorpayOrder = razorpayOrderData2
+                orderId = order._id || order.id
+                setCurrentOrder(order)
+            }
 
             if (!razorpayOrder?.order) {
                 throw new Error('Razorpay order not found in response')
@@ -59,7 +90,7 @@ export const usePayment = () => {
                 orderNumber: order.orderNumber,
                 customer: customerData,
                 onSuccess: (paymentResponse) => {
-                    handlePaymentSuccess(order.id, paymentResponse, options.onSuccess)
+                    handlePaymentSuccess(orderId, paymentResponse, options.onSuccess)
                 },
                 onError: (error) => {
                     handlePaymentError(error)
@@ -142,7 +173,6 @@ export const usePayment = () => {
      * Handle payment modal dismiss
      */
     const handlePaymentDismiss = () => {
-        console.log('⚠️ Payment modal dismissed')
         setIsProcessing(false)
 
         toast.info('Payment cancelled', {
@@ -169,6 +199,7 @@ export const usePayment = () => {
             setIsProcessing(true)
             setCurrentOrder(order)
 
+            const orderId = order.id || order._id
             const customerData = {
                 name: order.shippingAddress?.contactName || user?.firstName || '',
                 email: user?.email || '',
@@ -182,7 +213,7 @@ export const usePayment = () => {
                 orderNumber: order.orderNumber,
                 customer: customerData,
                 onSuccess: (paymentResponse) => {
-                    handlePaymentSuccess(order.id, paymentResponse)
+                    handlePaymentSuccess(orderId, paymentResponse)
                 },
                 onError: (error) => {
                     handlePaymentError(error)

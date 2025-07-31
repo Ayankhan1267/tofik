@@ -13,15 +13,10 @@ export default function Home() {
             <HeaderCategories />
             <Carousel />
             <Bestsellers />
-
             <OfferBanner />
-
             <NewArrivals />
-
             <AboutUs />
-
             <Testimonials />
-
             <VideoSection />
         </main>
     )

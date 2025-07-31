@@ -1,9 +1,9 @@
 @baseUrl = http://localhost:5000/v1
 @contentType = application/json
 
-@phoneNumber = +919422734611
-@otp = 143921
-@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODc3NjAyOWFmMTY0YzM2ZmFmNGQ0YmMiLCJpYXQiOjE3NTMzNjUwODUsImV4cCI6MTc1MzQ1MTQ4NX0.lAxgC_vjRfnt5IN4_GGsSnFMXRXB5ZxsoLctbetrZvI
+@phoneNumber = +919755535872
+@otp = 488192
+@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODVmNTJkMTUyOTJkZDA4MTc5NDFlYzQiLCJpYXQiOjE3NTM4OTMzMTYsImV4cCI6MTc1Mzk3OTcxNn0.6kXo-PVQ85nvZWR3Z_FWAXuAo5_8Tybq5M6gtzVWgY8
 @addressId = 6876700496421837937ba4e7
 
 

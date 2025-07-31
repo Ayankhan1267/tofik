@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { FileText, Star, Brain, Leaf } from 'lucide-react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
+import Link from 'next/link'
 
 const AboutUs = () => {
     const accordionData = [
@@ -67,14 +68,10 @@ const AboutUs = () => {
             content: (
                 <div className="space-y-3">
                     <div className="grid grid-cols-1 gap-3">
-                        <div className="flex items-start gap-3">
-                            <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
-                            <span className="text-gray-700 text-sm">Lorem ipsum dolor sit amet consectetur.</span>
-                        </div>
-                        <div className="flex items-start gap-3">
-                            <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0"></div>
-                            <span className="text-gray-700 text-sm">Lorem ipsum dolor sit amet consectetur.</span>
-                        </div>
+                        <p className="text-gray-600 text-sm">
+                            We harness the power of Moong, Masoor, Chana, Urad, Rice, Oats, Barley, and Wheat — traditional Indian pulses and grains
+                            known for their skin-healing, brightening, and nourishing properties.
+                        </p>
                     </div>
                 </div>
             )
@@ -97,12 +94,15 @@ const AboutUs = () => {
                         </div>
 
                         <p className="text-gray-600 text-lg font-light leading-relaxed">
-                            Lorem ipsum dolor sit amet consectetur. Nisl bibendum duis turpis nibh nunc nibh euismod hac nunc.
+                            Rabt Naturals blends ancient Indian ingredients like pulses and grains with modern skincare. We offer clean, personalized,
+                            and effective solutions for all skin types — rooted in nature, backed by science.
                         </p>
 
-                        <button className="bg-primary hover:primary/90 text-white px-8 py-3 rounded-full font-semibold transition-all duration-200 hover:scale-105 hover:shadow-lg">
-                            Shop Now
-                        </button>
+                        <Link href="/products">
+                            <button className="bg-primary hover:primary/90 text-white px-8 py-3 rounded-full font-semibold transition-all duration-200 hover:scale-105 hover:shadow-lg">
+                                Shop Now
+                            </button>
+                        </Link>
                     </div>
 
                     <div className="lg:col-span-1 flex justify-center">
@@ -116,7 +116,7 @@ const AboutUs = () => {
                                     src="/images/about-us.png"
                                     alt="Featured skincare routine"
                                     fill
-                                    className="object-cover"
+                                    className="object-cover object-top"
                                 />
                             </div>
                         </div>

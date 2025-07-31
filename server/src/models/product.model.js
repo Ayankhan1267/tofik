@@ -270,7 +270,14 @@ const productSchema = new mongoose.Schema(
                 type: Number,
                 default: 10
             }
-        }
+        },
+        frequentlyUsedProducts: [
+            {
+
+                type: mongoose.Schema.Types.ObjectId,
+                ref: 'Product'
+            }
+        ]
     },
     {
         timestamps: true,

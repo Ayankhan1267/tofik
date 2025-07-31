@@ -31,6 +31,18 @@ export default {
                 return httpError(next, new Error('SKU already exists'), req, 409)
             }
 
+            // Validate frequentlyUsedProducts if provided
+            if (productData.frequentlyUsedProducts && productData.frequentlyUsedProducts.length > 0) {
+                const validProducts = await productModel.find({
+                    _id: { $in: productData.frequentlyUsedProducts },
+                    status: 'active'
+                })
+
+                if (validProducts.length !== productData.frequentlyUsedProducts.length) {
+                    return httpError(next, new Error('Some frequently used products are invalid or inactive'), req, 400)
+                }
+            }
+
             const product = new productModel(productData)
             await product.save()
 
@@ -82,7 +94,7 @@ export default {
         try {
             const { id } = req.params
 
-            const product = await productModel.findById(id)
+            const product = await productModel.findById(id).populate('frequentlyUsedProducts', 'name slug images variants basePrice')
 
             if (!product) {
                 return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Product')), req, 404)
@@ -125,6 +137,18 @@ export default {
 
                 if (existingSkus.length > 0) {
                     return httpError(next, new Error('SKU already exists'), req, 409)
+                }
+            }
+
+            // Validate frequentlyUsedProducts if provided
+            if (updateData.frequentlyUsedProducts && updateData.frequentlyUsedProducts.length > 0) {
+                const validProducts = await productModel.find({
+                    _id: { $in: updateData.frequentlyUsedProducts },
+                    status: 'active'
+                })
+
+                if (validProducts.length !== updateData.frequentlyUsedProducts.length) {
+                    return httpError(next, new Error('Some frequently used products are invalid or inactive'), req, 400)
                 }
             }
 
@@ -247,3 +271,4 @@ export default {
         }
     }
 }
+
