@@ -23,8 +23,8 @@ const Footer = () => {
     ]
 
     const socialLinks = [
-        { name: 'Facebook', icon: <FaFacebook className="w-5 h-5" />, href: 'https://www.facebook.com/rabtnaturals' },
-        { name: 'Instagram', icon: <FaInstagram className="w-5 h-5" />, href: 'https://www.instagram.com/rabt_naturals/?hl=en' }
+        { name: 'Facebook', icon: <FaFacebook className="w-5 h-5" />, href: 'https://www.facebook.com/profile.php?id=61572243652898' },
+        { name: 'Instagram', icon: <FaInstagram className="w-5 h-5" />, href: 'https://www.instagram.com/rabt__naturals/' }
     ]
 
     return (
@@ -112,9 +112,6 @@ const Footer = () => {
                         <div>
                             <h3 className="text-xl font-semibold text-white mb-6">Contact Us</h3>
                             <div className="space-y-4">
-                                <div className="flex items-center gap-3">
-                                    <span className="text-teal-100 font-medium">+91-9755535872</span>
-                                </div>
                                 <div className="flex items-center gap-3">
                                     <span className="text-teal-100 font-medium">support@rabtnaturals.in</span>
                                 </div>
