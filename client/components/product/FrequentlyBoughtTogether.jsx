@@ -1,26 +1,67 @@
 'use client'
 
-import { Sparkles } from 'lucide-react'
-
 import { ProductCard } from '../common/ProductCard'
 import { Heading } from '../ui/heading'
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const FrequentlyBoughtTogether = ({ products = [] }) => {
+    // Handle both array of product objects and array of product IDs
+    const productList = Array.isArray(products) ? products : []
+
+    // Loading skeleton component
+    const ProductSkeleton = () => (
+        <div className="basis-[80%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100/80 overflow-hidden">
+                <Skeleton className="aspect-square w-full" />
+                <div className="p-4 space-y-4">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-3 w-1/2" />
+                    <div className="flex gap-2">
+                        <Skeleton className="h-8 w-16" />
+                        <Skeleton className="h-8 w-16" />
+                        <Skeleton className="h-8 w-16" />
+                    </div>
+                    <div className="flex justify-between items-center">
+                        <Skeleton className="h-6 w-20" />
+                        <Skeleton className="h-4 w-16" />
+                    </div>
+                    <Skeleton className="h-12 w-full" />
+                </div>
+            </div>
+        </div>
+    )
+
     return (
         <section className="py-16">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Section Header */}
-                <Heading title="Frequently Brought Together" />
-                {/* Products Grid */}
-                {products.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                        {products.map((product) => (
-                            <ProductCard
-                                key={product.id}
-                                product={product}
-                            />
-                        ))}
-                    </div>
+                <div className="mb-8">
+                    <Heading title="Frequently Bought Together" />
+                </div>
+
+                {/* Products Carousel */}
+                {productList.length > 0 ? (
+                    <Carousel
+                        opts={{
+                            align: 'start',
+                            dragFree: true
+                        }}
+                        className="w-full">
+                        <CarouselContent className="-ml-4">
+                            {productList.map((product) => (
+                                <CarouselItem
+                                    key={product.id || product._id}
+                                    className="basis-[80%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/4 pl-4">
+                                    <ProductCard product={product} />
+                                </CarouselItem>
+                            ))}
+                        </CarouselContent>
+                        <div className="hidden md:block">
+                            <CarouselPrevious className="absolute left-2 top-1/2 -translate-y-1/2" />
+                            <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2" />
+                        </div>
+                    </Carousel>
                 ) : (
                     <div className="text-center py-12">
                         <p className="text-gray-500 text-lg">No frequently bought together products available.</p>

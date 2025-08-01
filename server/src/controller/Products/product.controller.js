@@ -53,12 +53,7 @@ export default {
             const skip = (Number(page) - 1) * Number(limit)
             const sortObj = { [sortBy]: sortOrder === 'desc' ? -1 : 1 }
 
-            const products = await productModel
-                .find(filter)
-                .sort(sortObj)
-                .skip(skip)
-                .limit(Number(limit))
-                .select('-faqs -howToUse -ingredients')
+            const products = await productModel.find(filter).sort(sortObj).skip(skip).limit(Number(limit)).select('-faqs -howToUse -ingredients')
 
             const total = await productModel.countDocuments(filter)
 
@@ -80,19 +75,19 @@ export default {
         try {
             const { slug } = req.params
 
-            const product = await productModel.findOne({
-                slug,
-                status: EProductStatus.ACTIVE
-            }).populate('frequentlyUsedProducts', 'name slug images variants basePrice description skinConcerns status')
+            const product = await productModel
+                .findOne({
+                    slug,
+                    status: EProductStatus.ACTIVE
+                })
+                .populate('frequentlyUsedProducts', 'name slug images variants basePrice description skinConcerns status')
 
             if (!product) {
                 return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Product')), req, 404)
             }
 
             if (product.frequentlyUsedProducts) {
-                product.frequentlyUsedProducts = product.frequentlyUsedProducts.filter(
-                    product => product.status === EProductStatus.ACTIVE
-                )
+                product.frequentlyUsedProducts = product.frequentlyUsedProducts.filter((product) => product.status === EProductStatus.ACTIVE)
             }
 
             httpResponse(req, res, 200, responseMessage.SUCCESS, product)
@@ -105,17 +100,15 @@ export default {
         try {
             const { id } = req.params
 
-            const product = await productModel.findById(id).populate('frequentlyUsedProducts', 'name slug images variants basePrice description skinConcerns status')
+            const product = await productModel
+                .findById(id)
+                .populate('frequentlyUsedProducts', 'name slug images variants basePrice description skinConcerns status')
 
             if (!product) {
                 return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Product')), req, 404)
             }
 
-            if (product.frequentlyUsedProducts) {
-                product.frequentlyUsedProducts = product.frequentlyUsedProducts.filter(
-                    product => product.status === EProductStatus.ACTIVE
-                )
-            }
+            console.log('user product after filter', product)
 
             httpResponse(req, res, 200, responseMessage.SUCCESS, product)
         } catch (err) {
