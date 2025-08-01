@@ -181,7 +181,7 @@ export default {
                     return httpError(next, new Error(responseMessage.PRODUCT.NOT_FOUND), req, 404)
                 }
                 const variant = product.variants.id(item?.variant.variantId)
-                totalWeight += (variant.weight || 1) * item.quantity
+                totalWeight += (product.shipping.weight / 1000 || 0.1) * item.quantity
                 if (product.shipping.dimensions) {
                     maxLength = Math.max(maxLength, product.shipping.dimensions.length || 10)
                     maxWidth = Math.max(maxWidth, product.shipping.dimensions.width || 10)

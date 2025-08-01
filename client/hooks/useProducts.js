@@ -139,7 +139,9 @@ const transformFrequentlyBoughtProduct = (apiProduct) => {
         defaultSize: defaultVariant?.size || '100g',
         defaultVariantId: defaultVariant?._id || defaultVariant?.id,
         bestseller: apiProduct.badges?.includes('bestseller') || false,
-        skinConcerns: apiProduct.skinConcerns || []
+        skinConcerns: apiProduct.skinConcerns || [],
+        description: apiProduct.description || {},
+        images: apiProduct.images || []
     }
 }
 
@@ -179,6 +181,8 @@ export const transformProductData = (apiProduct) => {
         defaultVariantId: defaultVariant?._id || defaultVariant?.id,
         bestseller: apiProduct.badges?.includes('bestseller') || false,
         skinConcerns: apiProduct.skinConcerns || [],
+        description: apiProduct.description || {},
+        images: apiProduct.images || [],
         frequentlyBoughtTogether: (apiProduct.frequentlyUsedProducts || [])
             .map((product) => transformFrequentlyBoughtProduct(product))
             .filter(Boolean)
