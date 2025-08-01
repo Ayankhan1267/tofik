@@ -2,7 +2,7 @@
 @contentType = application/json
 
 @adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODVhNjZlZmU0ZmIzMTI1OGUwNjk3ZTAiLCJpYXQiOjE3NTM5NzExODksImV4cCI6MTc1NDA1NzU4OX0.D-wmqHoRHPGh9KRD9nYQBQukKAHLefOTG5cDoSACbno
-@productId = 688b8668c25488e16242b4c7
+@productId = 688bb4384be278498fc35c3b
 @variantId = 688a4a89a64eb2555ff40d1e
 @productSlug = pure-radiance-oil-new
 

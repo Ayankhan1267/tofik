@@ -103,7 +103,9 @@ function ProductDetails() {
                           defaultSize: defaultVariant?.size || '100g',
                           defaultVariantId: defaultVariant?._id || defaultVariant?.id,
                           bestseller: frequentlyProduct.badges?.includes('bestseller') || false,
-                          skinConcerns: frequentlyProduct.skinConcerns || []
+                          skinConcerns: frequentlyProduct.skinConcerns || [],
+                          description: frequentlyProduct.description || {},
+                          images: frequentlyProduct.images || []
                       }
                   })
                   .filter(Boolean)
