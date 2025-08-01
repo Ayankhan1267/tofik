@@ -94,7 +94,7 @@ export default {
         try {
             const { id } = req.params
 
-            const product = await productModel.findById(id).populate('frequentlyUsedProducts', 'name slug images variants basePrice')
+            const product = await productModel.findById(id).populate('frequentlyUsedProducts', 'name slug images variants basePrice description skinConcerns')
 
             if (!product) {
                 return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Product')), req, 404)

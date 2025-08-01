@@ -83,7 +83,7 @@ export default {
             const product = await productModel.findOne({
                 slug,
                 status: EProductStatus.ACTIVE
-            }).populate('frequentlyUsedProducts', 'name slug images variants basePrice status')
+            }).populate('frequentlyUsedProducts', 'name slug images variants basePrice description skinConcerns')
 
             if (!product) {
                 return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Product')), req, 404)
@@ -105,7 +105,7 @@ export default {
         try {
             const { id } = req.params
 
-            const product = await productModel.findById(id).populate('frequentlyUsedProducts', 'name slug images variants basePrice status')
+            const product = await productModel.findById(id).populate('frequentlyUsedProducts', 'name slug images variants basePrice description skinConcerns')
 
             if (!product) {
                 return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Product')), req, 404)
