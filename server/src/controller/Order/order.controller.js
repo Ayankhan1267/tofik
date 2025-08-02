@@ -170,93 +170,110 @@ export default {
             const order = new orderModel(orderData)
             await order.save()
 
-            let totalWeight = 0
-            let maxLength = 0
-            let maxWidth = 0
-            let maxHeight = 0
+            // Helper function to prepare shiprocket order data
+            const prepareShiprocketData = async (order, user) => {
+                let totalWeight = 0
+                let maxLength = 0
+                let maxWidth = 0
+                let maxHeight = 0
 
-            for (const item of order.items) {
-                const product = await productModel.findById(item.product)
-                if (!product) {
-                    return httpError(next, new Error(responseMessage.PRODUCT.NOT_FOUND), req, 404)
+                for (const item of order.items) {
+                    const product = await productModel.findById(item.product)
+                    if (!product) {
+                        throw new Error(responseMessage.PRODUCT.NOT_FOUND)
+                    }
+                    const variant = product.variants.id(item?.variant.variantId)
+                    totalWeight += (product.shipping.weight / 1000 || 0.1) * item.quantity
+                    if (product.shipping.dimensions) {
+                        maxLength = Math.max(maxLength, product.shipping.dimensions.length || 10)
+                        maxWidth = Math.max(maxWidth, product.shipping.dimensions.width || 10)
+                        maxHeight = Math.max(maxHeight, product.shipping.dimensions.height || 10)
+                    }
                 }
-                const variant = product.variants.id(item?.variant.variantId)
-                totalWeight += (product.shipping.weight / 1000 || 0.1) * item.quantity
-                if (product.shipping.dimensions) {
-                    maxLength = Math.max(maxLength, product.shipping.dimensions.length || 10)
-                    maxWidth = Math.max(maxWidth, product.shipping.dimensions.width || 10)
-                    maxHeight = Math.max(maxHeight, product.shipping.dimensions.height || 10)
+
+                let billingPhone = order.shippingAddress.contactPhone
+                if (billingPhone.startsWith('+91')) {
+                    billingPhone = billingPhone.replace('+91', '')
+                } else if (billingPhone.startsWith('+')) {
+                    console.warn(`Non-Indian phone number detected: ${billingPhone}`)
+                }
+
+                return {
+                    order_id: order.orderNumber,
+                    order_date: order.createdAt.toISOString().split('.')[0],
+                    billing_customer_name: order.shippingAddress.contactName,
+                    billing_last_name: '',
+                    billing_address: order.shippingAddress.street,
+                    billing_city: order.shippingAddress.city,
+                    billing_state: order.shippingAddress.state,
+                    billing_pincode: order.shippingAddress.pincode,
+                    billing_country: order.shippingAddress.country,
+                    billing_phone: billingPhone,
+                    billing_email: user.email,
+                    shipping_is_billing: true,
+                    order_items: order.items.map((item) => ({
+                        name: item.productSnapshot.name,
+                        sku: item.variant.sku,
+                        units: item.quantity,
+                        selling_price: item.price.final,
+                        discount: 0,
+                        tax: 0,
+                        hsn: item.product.hsn || 420222
+                    })),
+                    payment_method: order.payment.method === EPaymentMethod.COD ? 'COD' : 'Prepaid',
+                    shipping_charges: order.pricing.shippingCharges || 0,
+                    giftwrap_charges: 0,
+                    transaction_charges: 0,
+                    total_discount: order.pricing.couponDiscount || 0,
+                    sub_total: order.pricing.subtotal,
+                    length: maxLength,
+                    breadth: maxWidth,
+                    height: maxHeight,
+                    weight: totalWeight
                 }
             }
-            let billingPhone = order.shippingAddress.contactPhone
-            if (billingPhone.startsWith('+91')) {
-                billingPhone = billingPhone.replace('+91', '')
-            } else if (billingPhone.startsWith('+')) {
-                console.warn(`Non-Indian phone number detected: ${billingPhone}`)
-            }
 
-            const shiprocketOrderData = {
-                order_id: order.orderNumber,
-                order_date: order.createdAt.toISOString().split('.')[0],
-                billing_customer_name: order.shippingAddress.contactName,
-                billing_last_name: '',
-                billing_address: order.shippingAddress.street,
-                billing_city: order.shippingAddress.city,
-                billing_state: order.shippingAddress.state,
-                billing_pincode: order.shippingAddress.pincode,
-                billing_country: order.shippingAddress.country,
-                billing_phone: billingPhone,
-                billing_email: user.email,
-                shipping_is_billing: true,
-                order_items: order.items.map((item) => ({
-                    name: item.productSnapshot.name,
-                    sku: item.variant.sku,
-                    units: item.quantity,
-                    selling_price: item.price.final,
-                    discount: 0,
-                    tax: 0,
-                    hsn: item.product.hsn || 420222
-                })),
-                payment_method: order.payment.method === EPaymentMethod.COD ? 'COD' : 'Prepaid',
-                shipping_charges: order.pricing.shippingCharges || 0,
-                giftwrap_charges: 0,
-                transaction_charges: 0,
-                total_discount: order.pricing.couponDiscount || 0,
-                sub_total: order.pricing.subtotal,
-                length: maxLength,
-                breadth: maxWidth,
-                height: maxHeight,
-                weight: totalWeight
-            }
+            if (paymentMethod === EPaymentMethod.COD) {
+                try {
+                    const shiprocketOrderData = await prepareShiprocketData(order, user)
+                    const token = await shiprocket.getToken()
+                    const shiprocketResponse = await shiprocket.createOrder(shiprocketOrderData, token)
 
-            const token = await shiprocket.getToken()
-            const shiprocketResponse = await shiprocket.createOrder(shiprocketOrderData, token)
-            const {
-                order_id,
-                channel_order_id,
-                shipment_id,
-                status,
-                status_code,
-                onboarding_completed_now,
-                awb_code,
-                courier_company_id,
-                courier_name
-            } = shiprocketResponse
+                    const {
+                        order_id,
+                        channel_order_id,
+                        shipment_id,
+                        status,
+                        status_code,
+                        onboarding_completed_now,
+                        awb_code,
+                        courier_company_id,
+                        courier_name
+                    } = shiprocketResponse
 
-            order.status = EOrderStatus.PROCESSING
-            order.trackingDetails = {
-                order_id,
-                channel_order_id,
-                shipment_id,
-                status,
-                status_code,
-                onboarding_completed_now,
-                awb_code,
-                courier_company_id,
-                courier_name,
-                shippedAt: new Date()
+                    order.status = EOrderStatus.PROCESSING
+                    order.trackingDetails = {
+                        order_id,
+                        channel_order_id,
+                        shipment_id,
+                        status,
+                        status_code,
+                        onboarding_completed_now,
+                        awb_code,
+                        courier_company_id,
+                        courier_name,
+                        shippedAt: new Date()
+                    }
+                    await order.save()
+                } catch (shiprocketError) {
+                    console.error('Shiprocket order creation failed for COD:', shiprocketError)
+                    // Continue with order creation even if shiprocket fails
+                }
+            } else {
+                const shiprocketOrderData = await prepareShiprocketData(order, user)
+                order.pendingShiprocketData = shiprocketOrderData
+                await order.save()
             }
-            await order.save()
 
             if (paymentMethod === EPaymentMethod.RAZORPAY || !paymentMethod) {
                 const orderResult = await razorpayService.createOrder({
@@ -270,7 +287,6 @@ export default {
                     }
                 })
 
-                console.log(orderResult)
 
                 if (!orderResult.success) {
                     console.error('Razorpay order creation failed:', orderResult.error)
@@ -325,6 +341,45 @@ export default {
             })
 
             order.status = EOrderStatus.CONFIRMED
+
+            // Create shiprocket order for online payments after successful payment
+            if (order.pendingShiprocketData) {
+                try {
+                    const token = await shiprocket.getToken()
+                    const shiprocketResponse = await shiprocket.createOrder(order.pendingShiprocketData, token)
+
+                    const {
+                        order_id,
+                        channel_order_id,
+                        shipment_id,
+                        status,
+                        status_code,
+                        onboarding_completed_now,
+                        awb_code,
+                        courier_company_id,
+                        courier_name
+                    } = shiprocketResponse
+
+                    order.status = EOrderStatus.PROCESSING
+                    order.trackingDetails = {
+                        order_id,
+                        channel_order_id,
+                        shipment_id,
+                        status,
+                        status_code,
+                        onboarding_completed_now,
+                        awb_code,
+                        courier_company_id,
+                        courier_name,
+                        shippedAt: new Date()
+                    }
+
+                    order.pendingShiprocketData = null
+                } catch (shiprocketError) {
+                    console.error('Shiprocket order creation failed after payment verification:', shiprocketError)
+                    return httpError(next, new Error("Shiprocket order creation failed after payment verification "), req, 400)
+                }
+            }
 
             for (const item of order.items) {
                 const product = await productModel.findById(item.product)

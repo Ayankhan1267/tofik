@@ -316,6 +316,10 @@ const orderSchema = new mongoose.Schema({
             type: String,
             enum: ['pending', 'processed', 'failed', 'not_applicable']
         }
+    },
+    pendingShiprocketData: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null
     }
 }, {
     timestamps: true,
