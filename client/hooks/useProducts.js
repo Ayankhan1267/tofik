@@ -167,6 +167,7 @@ export const transformProductData = (apiProduct) => {
 
     return {
         id: apiProduct._id || apiProduct.id,
+        badges: apiProduct.badges || [],
         name: apiProduct.name,
         category: apiProduct.category,
         image: primaryImage,

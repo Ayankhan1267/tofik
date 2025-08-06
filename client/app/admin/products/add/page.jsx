@@ -556,25 +556,87 @@ export default function AddProductPage() {
                             </div>
                             <div>
                                 <label className="text-sm font-medium text-gray-700 mb-2 block">Skin Concerns</label>
-                                <div className="flex flex-wrap gap-2">
-                                    {skinConcerns.map((concern) => (
-                                        <Badge
-                                            key={concern}
-                                            variant={watch('skinConcerns').includes(concern) ? 'default' : 'outline'}
-                                            className={`cursor-pointer ${
-                                                watch('skinConcerns').includes(concern)
-                                                    ? 'bg-teal-100 text-teal-700 border-teal-200'
-                                                    : 'hover:bg-gray-100'
-                                            }`}
+                                <div className="space-y-3">
+                                    {/* Custom Skin Concern Input */}
+                                    <div className="flex gap-2">
+                                        <Input
+                                            placeholder="Type a skin concern (e.g., acne, dryness, aging)"
+                                            value={watch('newSkinConcern') || ''}
+                                            onChange={(e) => setValue('newSkinConcern', e.target.value)}
+                                            onKeyPress={(e) => {
+                                                if (e.key === 'Enter') {
+                                                    e.preventDefault()
+                                                    const newConcern = e.target.value.trim()
+                                                    if (newConcern && !watch('skinConcerns').includes(newConcern)) {
+                                                        const updatedConcerns = [...watch('skinConcerns'), newConcern]
+                                                        handleInputChange('skinConcerns', updatedConcerns)
+                                                        setValue('newSkinConcern', '')
+                                                    }
+                                                }
+                                            }}
+                                            className="flex-1"
+                                        />
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
                                             onClick={() => {
-                                                const newSkinConcerns = watch('skinConcerns').includes(concern)
-                                                    ? watch('skinConcerns').filter((c) => c !== concern)
-                                                    : [...watch('skinConcerns'), concern]
-                                                handleInputChange('skinConcerns', newSkinConcerns)
+                                                const newConcern = watch('newSkinConcern')?.trim()
+                                                if (newConcern && !watch('skinConcerns').includes(newConcern)) {
+                                                    const updatedConcerns = [...watch('skinConcerns'), newConcern]
+                                                    handleInputChange('skinConcerns', updatedConcerns)
+                                                    setValue('newSkinConcern', '')
+                                                }
                                             }}>
-                                            {concern}
-                                        </Badge>
-                                    ))}
+                                            Add
+                                        </Button>
+                                    </div>
+
+                                    {/* Predefined Options */}
+                                    <div>
+                                        <p className="text-xs text-gray-500 mb-2">Quick add common concerns:</p>
+                                        <div className="flex flex-wrap gap-2">
+                                            {skinConcerns.map((concern) => (
+                                                <Badge
+                                                    key={concern}
+                                                    variant={watch('skinConcerns').includes(concern) ? 'default' : 'outline'}
+                                                    className={`cursor-pointer ${
+                                                        watch('skinConcerns').includes(concern)
+                                                            ? 'bg-teal-100 text-teal-700 border-teal-200'
+                                                            : 'hover:bg-gray-100'
+                                                    }`}
+                                                    onClick={() => {
+                                                        const newSkinConcerns = watch('skinConcerns').includes(concern)
+                                                            ? watch('skinConcerns').filter((c) => c !== concern)
+                                                            : [...watch('skinConcerns'), concern]
+                                                        handleInputChange('skinConcerns', newSkinConcerns)
+                                                    }}>
+                                                    {concern}
+                                                </Badge>
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* Selected Skin Concerns */}
+                                    {watch('skinConcerns').length > 0 && (
+                                        <div>
+                                            <p className="text-xs text-gray-500 mb-2">Selected concerns:</p>
+                                            <div className="flex flex-wrap gap-2">
+                                                {watch('skinConcerns').map((concern, index) => (
+                                                    <Badge
+                                                        key={`${concern}-${index}`}
+                                                        variant="default"
+                                                        className="bg-teal-100 text-teal-700 border-teal-200 cursor-pointer"
+                                                        onClick={() => {
+                                                            const updatedConcerns = watch('skinConcerns').filter((c, i) => i !== index)
+                                                            handleInputChange('skinConcerns', updatedConcerns)
+                                                        }}>
+                                                        {concern} <X className="w-3 h-3 ml-1" />
+                                                    </Badge>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                                 <FieldError error={errors.skinConcerns} />
                             </div>
@@ -635,7 +697,7 @@ export default function AddProductPage() {
                                                     />
                                                     <div className="flex items-center justify-between">
                                                         <div className="flex gap-1">
-                                                            {image.isPrimary && <Badge className="bg-teal-600 text-white text-xs">Primary</Badge>}
+                                                            {image.isPrimary && <Badge variant="new">Primary</Badge>}
                                                             {!image.isPrimary && (
                                                                 <Button
                                                                     type="button"

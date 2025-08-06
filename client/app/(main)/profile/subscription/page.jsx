@@ -129,7 +129,9 @@ const MySubscriptionPage = () => {
                                                         <h3 className="font-medium text-gray-900 mb-1">{order.productName}</h3>
                                                         <div className="flex items-center space-x-2 mb-2">
                                                             <span className="text-lg font-semibold text-gray-900">{order.price}</span>
-                                                            <Badge className="bg-green-100 text-green-800 text-xs border-0">
+                                                            <Badge
+                                                                variant="secondary"
+                                                                className="text-xs">
                                                                 {order.originalPrice}
                                                             </Badge>
                                                         </div>

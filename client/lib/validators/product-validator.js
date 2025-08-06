@@ -2,14 +2,13 @@ import { z } from 'zod'
 
 // Constants matching the API schema
 export const EProductCategory = {
-    FACE_OIL: 'face-oil',
     SERUM: 'serum',
     MOISTURIZER: 'moisturizer',
     CLEANSER: 'cleanser',
     SUNSCREEN: 'sunscreen',
-    MASK: 'mask',
     TONER: 'toner',
-    OTHER: 'other'
+    COMBOS: 'combos',
+    UNDER_EYE_CREAM: 'under-eye-cream'
 }
 
 export const ESkinType = {
@@ -116,10 +115,7 @@ export const productSchema = z.object({
         .array(z.string().min(1, 'Benefit cannot be empty').max(200, 'Benefit cannot exceed 200 characters'))
         .max(10, 'Cannot have more than 10 key benefits')
         .optional(),
-    skinConcerns: z
-        .array(z.enum(Object.values(ESkinConcerns)))
-        .max(8, 'Cannot select more than 8 skin concerns')
-        .optional(),
+    skinConcerns: z.array(z.string()).max(8, 'Cannot select more than 8 skin concerns').optional(),
     images: z.array(z.any()).min(1, 'At least one image is required').max(10, 'Cannot have more than 10 images'),
     variants: z.array(variantSchema).min(1, 'At least one variant is required').max(5, 'Cannot have more than 5 variants'),
     discountPercentage: z.coerce.number().min(0, 'Discount cannot be negative').max(100, 'Discount cannot exceed 100%').optional(),
@@ -185,3 +181,4 @@ export const productSchema = z.object({
         .max(10, 'Cannot have more than 10 frequently bought together products')
         .optional()
 })
+

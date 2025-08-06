@@ -1,13 +1,5 @@
 import mongoose from 'mongoose'
-import {
-    EProductCategory,
-    ESkinType,
-    ESkinConcerns,
-    EProductStatus,
-    EProductBadge,
-    ESubscriptionInterval,
-    ECurrency
-} from '../constant/application.js'
+import { EProductCategory, ESkinType, EProductStatus, EProductBadge, ESubscriptionInterval, ECurrency } from '../constant/application.js'
 
 const variantSchema = new mongoose.Schema({
     size: {
@@ -130,8 +122,7 @@ const productSchema = new mongoose.Schema(
         ],
         skinConcerns: [
             {
-                type: String,
-                enum: Object.values(ESkinConcerns)
+                type: String
             }
         ],
         images: [
@@ -273,7 +264,6 @@ const productSchema = new mongoose.Schema(
         },
         frequentlyUsedProducts: [
             {
-
                 type: mongoose.Schema.Types.ObjectId,
                 ref: 'Product'
             }

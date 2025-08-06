@@ -3,22 +3,24 @@ import { cva } from 'class-variance-authority'
 
 import { cn } from '@/lib/utils'
 
-const badgeVariants = cva(
-    'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
-    {
-        variants: {
-            variant: {
-                default: 'bg-gradient-to-r from-red-500 to-red-400 text-white text-xs font-semibold px-3 py-1 rounded-md',
-                secondary: 'border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80',
-                destructive: 'border-transparent bg-destructive text-destructive-foreground hover:bg-destructive/80 text-white',
-                outline: 'text-foreground'
-            }
-        },
-        defaultVariants: {
-            variant: 'default'
+const badgeVariants = cva('inline-flex items-center justify-center font-medium transition-all duration-200 shadow-sm', {
+    variants: {
+        variant: {
+            default: 'bg-slate-900 text-white text-xs px-2.5 py-1 rounded-md border border-slate-800',
+            bestseller: 'bg-amber-500 text-white text-xs px-2.5 py-1 rounded-md border border-amber-600 shadow-lg',
+            new: 'bg-emerald-500 text-white text-xs px-2.5 py-1 rounded-md border border-emerald-600 shadow-lg',
+            limited: 'bg-purple-500 text-white text-xs px-2.5 py-1 rounded-md border border-purple-600 shadow-lg',
+            choice: 'bg-rose-500 text-white text-xs px-2.5 py-1 rounded-md border border-rose-600 shadow-lg',
+            favorite: 'bg-pink-500 text-white text-xs px-2.5 py-1 rounded-md border border-pink-600 shadow-lg',
+            secondary: 'bg-gray-100 text-gray-700 text-xs px-2.5 py-1 rounded-md border border-gray-200',
+            outline: 'bg-transparent text-gray-700 text-xs px-2.5 py-1 rounded-md border border-gray-300',
+            destructive: 'bg-red-500 text-white text-xs px-2.5 py-1 rounded-md border border-red-600'
         }
+    },
+    defaultVariants: {
+        variant: 'default'
     }
-)
+})
 
 function Badge({ className, variant, ...props }) {
     return (
@@ -30,3 +32,4 @@ function Badge({ className, variant, ...props }) {
 }
 
 export { Badge, badgeVariants }
+

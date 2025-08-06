@@ -271,9 +271,9 @@ function ProductDetails() {
                         <ProductImageCarousel images={transformedProduct.images} />
                         <div className="absolute top-4 right-4 lg:right-6 flex flex-col gap-2">
                             {transformedProduct.bestseller ? (
-                                <Badge className="bg-red-500 text-white px-2 py-1 lg:px-3 text-xs font-semibold">BESTSELLER</Badge>
+                                <Badge variant="bestseller">BESTSELLER</Badge>
                             ) : transformedProduct.newArrival ? (
-                                <Badge className="bg-green-500 text-white px-2 py-1 lg:px-3 text-xs font-semibold">NEW ARRIVAL</Badge>
+                                <Badge variant="new">NEW</Badge>
                             ) : null}
                         </div>
                     </div>
@@ -308,9 +308,7 @@ function ProductDetails() {
                             {transformedProduct.originalPrice > transformedProduct.price && (
                                 <span className="text-lg text-gray-500 line-through">₹{transformedProduct.originalPrice}</span>
                             )}
-                            {transformedProduct.discount && (
-                                <Badge className="bg-cyan-100 text-cyan-700 px-2 py-1 text-xs lg:text-sm">{transformedProduct.discount}</Badge>
-                            )}
+                            {transformedProduct.discount && <Badge variant="new">{transformedProduct.discount}</Badge>}
                         </div>
 
                         {transformedProduct.shortDescription && (
@@ -485,7 +483,13 @@ function ProductDetails() {
                                         )}
                                     </div>
                                     <p className="text-sm text-gray-600">{ingredient.purpose}</p>
-                                    {ingredient.featured && <Badge className="mt-2 bg-green-100 text-green-700 text-xs">Featured</Badge>}
+                                    {ingredient.featured && (
+                                        <Badge
+                                            variant="new"
+                                            className="mt-2">
+                                            Featured
+                                        </Badge>
+                                    )}
                                 </div>
                             ))}
                         </div>

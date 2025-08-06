@@ -85,11 +85,12 @@ export const ProductCard = ({ product }) => {
         originalPrice && currentPrice !== originalPrice ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100) : null
 
     return (
-        <div className="cursor-pointer group bg-white rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100/80 hover:border-primary/30 hover:-translate-y-1 mb-4">
-            <div className="relative">
+        <div className="cursor-pointer group bg-white rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-gray-100/80 hover:border-primary/30 hover:-translate-y-1 mb-4 h-[560px] flex flex-col">
+            {/* Image Section - Fixed Height */}
+            <div className="relative h-[240px] flex-shrink-0 overflow-hidden">
                 <Link
                     href={`/products/${product.id || product._id}`}
-                    className="block aspect-square w-full overflow-hidden bg-gray-50">
+                    className="block w-full h-full overflow-hidden bg-gray-50">
                     <Image
                         src={primaryImage.url}
                         alt={primaryImage.alt || product.name}
@@ -100,7 +101,19 @@ export const ProductCard = ({ product }) => {
                     />
                 </Link>
 
-                {product.badges?.includes('bestseller') && <Badge className="absolute top-3 left-3 ">BESTSELLER</Badge>}
+                {/* Product Badge - Show only the first badge */}
+                {product.badges && product.badges.length > 0 && (
+                    <div className="absolute top-3 left-3 z-10">
+                        {product.badges[0] === 'bestseller' && <Badge variant="bestseller">BESTSELLER</Badge>}
+                        {product.badges[0] === 'new-arrival' && <Badge variant="new">NEW</Badge>}
+                        {product.badges[0] === 'limited-edition' && <Badge variant="limited">LIMITED</Badge>}
+                        {product.badges[0] === 'editor-choice' && <Badge variant="choice">EDITOR'S CHOICE</Badge>}
+                        {product.badges[0] === 'customer-favorite' && <Badge variant="favorite">FAVORITE</Badge>}
+                        {!['bestseller', 'new-arrival', 'limited-edition', 'editor-choice', 'customer-favorite'].includes(product.badges[0]) && (
+                            <Badge variant="default">{product.badges[0].toUpperCase()}</Badge>
+                        )}
+                    </div>
+                )}
 
                 <button
                     onClick={() => toggleFavorite(product.id || product._id)}
@@ -133,20 +146,29 @@ export const ProductCard = ({ product }) => {
                 </Link>
             </div>
 
-            <div className="p-4">
-                <div className="space-y-4">
-                    <Link
-                        href={`/products/${product.id || product._id}`}
-                        className="font-semibold text-gray-900 text-base leading-tight group-hover:text-primary transition-colors duration-200 line-clamp-2 mb-2">
-                        {product.name}
+            {/* Content Section - Flexible with structured spacing */}
+            <div className="p-4 flex flex-col flex-1 min-h-0">
+                <div className="flex flex-col flex-1">
+                    {/* Product Info Section */}
+                    <div className="min-h-0">
+                        <Link
+                            href={`/products/${product.id || product._id}`}
+                            className="block">
+                            {/* Product Name - Single line only */}
+                            <h3 className="font-semibold text-gray-900 text-base leading-tight group-hover:text-primary transition-colors duration-200 truncate h-6 mb-2">
+                                {product.name}
+                            </h3>
 
-                        <div>
+                            {/* Category */}
                             <p className="text-gray-500 text-xs font-medium mb-2">{product.category}</p>
 
-                            {/* Short Description - Single line */}
-                            {product.description?.short && <p className="text-gray-600 text-sm mb-3 truncate">{product.description.short}</p>}
+                            {/* Short Description - Single line only */}
+                            <div className="h-5 mb-3">
+                                {product.description?.short && <p className="text-gray-600 text-sm truncate">{product.description.short}</p>}
+                            </div>
 
-                            <div className="flex items-center gap-2 mb-3">
+                            {/* Rating */}
+                            <div className="flex items-center gap-2 mb-3 h-5">
                                 <div className="flex items-center">
                                     <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                                     <span className="text-sm font-medium text-gray-700 ml-1">{product.rating || '4.5'}</span>
@@ -154,68 +176,79 @@ export const ProductCard = ({ product }) => {
                                 <span className="text-xs text-gray-500">({product.reviewCount || '0'} reviews)</span>
                             </div>
 
-                            {/* Skin Concerns */}
-                            {product.skinConcerns && product.skinConcerns.length > 0 && (
-                                <div className="mb-3">
-                                    <div className="flex flex-wrap gap-1">
-                                        {product.skinConcerns.slice(0, 3).map((concern, index) => (
+                            {/* Skin Concerns - Only 2 tags max, single line */}
+                            <div className="h-6 mb-3">
+                                {product.skinConcerns && product.skinConcerns.length > 0 && (
+                                    <div className="flex gap-1">
+                                        {product.skinConcerns.slice(0, 2).map((concern, index) => (
                                             <span
                                                 key={index}
-                                                className="text-xs bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full font-medium">
+                                                className="text-xs bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full font-medium truncate">
                                                 {concern}
                                             </span>
                                         ))}
-                                        {product.skinConcerns.length > 3 && (
-                                            <span className="text-xs text-gray-500 font-medium">+{product.skinConcerns.length - 3} more</span>
+                                        {product.skinConcerns.length > 2 && (
+                                            <span className="text-xs text-gray-500 font-medium">+{product.skinConcerns.length - 2}</span>
                                         )}
                                     </div>
-                                </div>
-                            )}
-                        </div>
-                    </Link>
-                    <div className="flex gap-2">
-                        {product.variants.map((variant) => {
-                            const variantId = variant.id || variant._id
-                            const selectedVariantId = selectedVariant.id || selectedVariant._id
-                            const isSelected = variantId === selectedVariantId
-
-                            return (
-                                <Button
-                                    key={variantId}
-                                    onClick={() => handleVariantChange(variant)}
-                                    variant="outline"
-                                    size="sm"
-                                    className={cn(
-                                        'h-8 px-3 text-xs border transition-all duration-200 z-10',
-                                        isSelected
-                                            ? 'bg-primary text-white border-primary shadow-sm'
-                                            : 'bg-white text-gray-600 border-gray-200 hover:border-primary/50 hover:bg-gray-50'
-                                    )}>
-                                    {variant.size}
-                                </Button>
-                            )
-                        })}
+                                )}
+                            </div>
+                        </Link>
                     </div>
 
-                    <div className="flex items-baseline justify-between">
-                        <div className="flex items-baseline gap-2">
-                            <span className="text-xl font-bold text-gray-900">₹{currentPrice}</span>
-                            {originalPrice && currentPrice !== originalPrice && (
-                                <span className="text-sm text-gray-400 line-through">₹{originalPrice}</span>
+                    {/* Variants Section - Fixed height, single line */}
+                    <div className="h-8 mb-3">
+                        <div className="flex gap-2">
+                            {product.variants.slice(0, 3).map((variant) => {
+                                const variantId = variant.id || variant._id
+                                const selectedVariantId = selectedVariant.id || selectedVariant._id
+                                const isSelected = variantId === selectedVariantId
+
+                                return (
+                                    <Button
+                                        key={variantId}
+                                        onClick={() => handleVariantChange(variant)}
+                                        variant="outline"
+                                        size="sm"
+                                        className={cn(
+                                            'h-7 px-2 text-xs border transition-all duration-200 z-10 truncate',
+                                            isSelected
+                                                ? 'bg-primary text-white border-primary shadow-sm'
+                                                : 'bg-white text-gray-600 border-gray-200 hover:border-primary/50 hover:bg-gray-50'
+                                        )}>
+                                        {variant.size}
+                                    </Button>
+                                )
+                            })}
+                            {product.variants.length > 3 && (
+                                <span className="text-xs text-gray-500 font-medium self-center">+{product.variants.length - 3}</span>
                             )}
                         </div>
-                        {discountPercentage && (
-                            <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
-                                {discountPercentage}% OFF
-                            </span>
-                        )}
                     </div>
 
+                    {/* Price Section - Fixed height */}
+                    <div className="h-6 mb-3">
+                        <div className="flex items-baseline justify-between">
+                            <div className="flex items-baseline gap-2">
+                                <span className="text-lg font-bold text-gray-900">₹{currentPrice}</span>
+                                {originalPrice && currentPrice !== originalPrice && (
+                                    <span className="text-sm text-gray-400 line-through">₹{originalPrice}</span>
+                                )}
+                            </div>
+                            {discountPercentage && (
+                                <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
+                                    {discountPercentage}% OFF
+                                </span>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Add to Cart Button - Fixed at bottom */}
                     <Button
                         onClick={handleAddToCart}
-                        className="w-full h-12 flex items-center justify-center gap-2">
-                        <ShoppingCart className="w-5 h-5" />
-                        <span className="font-semibold">ADD TO CART</span>
+                        className="w-full h-10 flex items-center justify-center gap-2 mt-auto">
+                        <ShoppingCart className="w-4 h-4" />
+                        <span className="font-semibold text-sm">ADD TO CART</span>
                     </Button>
                 </div>
             </div>

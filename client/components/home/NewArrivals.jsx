@@ -26,11 +26,14 @@ const NewArrivals = () => {
     // Loading skeleton component
     const ProductSkeleton = () => (
         <div className="basis-[80%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100/80 overflow-hidden">
-                <Skeleton className="aspect-square w-full" />
-                <div className="p-4 space-y-4">
-                    <Skeleton className="h-4 w-3/4" />
-                    <Skeleton className="h-3 w-1/2" />
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100/80 overflow-hidden h-[580px] flex flex-col">
+                <Skeleton className="h-[240px] w-full flex-shrink-0" />
+                <div className="p-4 flex flex-col flex-1 space-y-4">
+                    <Skeleton className="h-12 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-5 w-4/5" />
+                    <Skeleton className="h-5 w-2/3" />
+                    <Skeleton className="h-8 w-full" />
                     <div className="flex gap-2">
                         <Skeleton className="h-8 w-16" />
                         <Skeleton className="h-8 w-16" />
@@ -40,7 +43,7 @@ const NewArrivals = () => {
                         <Skeleton className="h-6 w-20" />
                         <Skeleton className="h-4 w-16" />
                     </div>
-                    <Skeleton className="h-12 w-full" />
+                    <Skeleton className="h-12 w-full mt-auto" />
                 </div>
             </div>
         </div>

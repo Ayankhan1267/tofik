@@ -84,7 +84,7 @@ function OrderConfirmationContent() {
                     <h1 className="text-2xl font-bold text-gray-900 mb-4">Order Not Found</h1>
                     <p className="text-gray-600 mb-6">We couldn't find the order you're looking for.</p>
                     <Link href="/">
-                        <Button className="bg-teal-500 hover:bg-teal-600">Continue Shopping</Button>
+                        <Button className="">Continue Shopping</Button>
                     </Link>
                 </div>
             </div>
@@ -153,7 +153,7 @@ function OrderConfirmationContent() {
 
                     {/* View Order Button */}
                     <Link href="/profile/orders">
-                        <Button className="bg-teal-500 hover:bg-teal-600 text-white px-6 sm:px-8 py-2 rounded-md text-sm sm:text-base">View Your Order</Button>
+                        <Button className=" px-6 sm:px-8 py-2 rounded-md text-sm sm:text-base">View Your Order</Button>
                     </Link>
                 </div>
 
@@ -191,7 +191,9 @@ function OrderConfirmationContent() {
                                             )}
                                         </div>
                                         <div className="min-w-0 flex-1">
-                                            <h4 className="font-semibold text-gray-900 text-sm sm:text-base truncate">{item.productSnapshot?.name}</h4>
+                                            <h4 className="font-semibold text-gray-900 text-sm sm:text-base truncate">
+                                                {item.productSnapshot?.name}
+                                            </h4>
                                             <p className="text-xs sm:text-sm text-gray-600">
                                                 {order.payment?.method === 'cod'
                                                     ? 'Cash on Delivery'
@@ -259,7 +261,7 @@ function OrderConfirmationContent() {
                 {/* Continue Shopping Button */}
                 <div className="text-center">
                     <Link href="/">
-                        <Button className="bg-teal-500 hover:bg-teal-600 text-white px-8 sm:px-12 py-3 rounded-md text-sm sm:text-base">Continue Shopping</Button>
+                        <Button className=" px-8 sm:px-12 py-3 rounded-md text-sm sm:text-base">Continue Shopping</Button>
                     </Link>
                 </div>
             </div>

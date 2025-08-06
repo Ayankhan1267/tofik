@@ -259,7 +259,11 @@ const MyOrdersPage = () => {
                                                 </Badge>
                                                 <span>Qty: {totalQuantity}</span>
                                                 {order.type === 'subscription' && (
-                                                    <Badge className="bg-purple-100 text-purple-800 text-xs">Subscription</Badge>
+                                                    <Badge
+                                                        variant="limited"
+                                                        className="text-xs">
+                                                        Subscription
+                                                    </Badge>
                                                 )}
                                             </div>
                                         </div>
