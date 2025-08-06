@@ -89,27 +89,15 @@ export default function ProductsPage() {
     const getStatusBadge = (status) => {
         switch (status) {
             case 'active':
-                return <Badge className="bg-green-100 text-green-700 hover:bg-green-200">Active</Badge>
+                return <Badge variant="new">Active</Badge>
             case 'draft':
-                return <Badge className="bg-yellow-100 text-yellow-700 hover:bg-yellow-200">Draft</Badge>
+                return <Badge variant="secondary">Draft</Badge>
             case 'inactive':
-                return <Badge className="bg-red-100 text-red-700 hover:bg-red-200">Inactive</Badge>
+                return <Badge variant="destructive">Inactive</Badge>
             case 'discontinued':
-                return (
-                    <Badge
-                        variant="secondary"
-                        className="bg-gray-200 text-gray-700">
-                        Discontinued
-                    </Badge>
-                )
+                return <Badge variant="secondary">Discontinued</Badge>
             case 'coming-soon':
-                return (
-                    <Badge
-                        variant="secondary"
-                        className="bg-blue-100 text-blue-700">
-                        Coming Soon
-                    </Badge>
-                )
+                return <Badge variant="limited">Coming Soon</Badge>
             default:
                 return <Badge variant="secondary">{status}</Badge>
         }

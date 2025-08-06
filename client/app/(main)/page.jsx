@@ -6,6 +6,7 @@ import VideoSection from '@/components/home/VideoSection'
 import AboutUs from '@/components/home/AboutUs'
 import Testimonials from '@/components/home/Testimonials'
 import HeaderCategories from '@/components/common/HeaderCategories'
+import Combos from '@/components/home/Combos'
 
 export default function Home() {
     return (
@@ -15,6 +16,7 @@ export default function Home() {
             <Bestsellers />
             <OfferBanner />
             <NewArrivals />
+            <Combos />
             <AboutUs />
             <Testimonials />
             <VideoSection />

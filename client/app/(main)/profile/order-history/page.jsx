@@ -65,7 +65,7 @@ const OrderHistoryPage = () => {
                                     </div>
                                     <div>
                                         <h3 className="font-medium text-gray-900">{order.productName}</h3>
-                                        <Badge className="bg-teal-100 text-teal-800">{order.variant}</Badge>
+                                        <Badge variant="secondary">{order.variant}</Badge>
                                         {order.rating > 0 && <div className="flex items-center space-x-1 mt-1">{renderStars(order.rating)}</div>}
                                     </div>
                                 </div>
@@ -79,7 +79,11 @@ const OrderHistoryPage = () => {
                                     {/* Status and Actions */}
                                     <div className="flex flex-col lg:flex-row lg:items-end gap-3">
                                         <div className="text-left lg:text-right">
-                                            <Badge className={`${getStatusColor(order.status)} border-0 mb-2`}>{order.status}</Badge>
+                                            <Badge
+                                                variant="outline"
+                                                className="mb-2">
+                                                {order.status}
+                                            </Badge>
                                         </div>
                                         <div className="flex flex-col lg:flex-row space-y-2 lg:space-y-0 lg:space-x-2">
                                             <Button

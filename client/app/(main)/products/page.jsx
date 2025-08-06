@@ -71,6 +71,7 @@ function ProductsSection() {
     // Filter options based on API categories and options
     const filterOptions = {
         category: [
+            { value: 'combos', label: 'Combos' },
             { value: 'sunscreen', label: 'Sunscreen' },
             { value: 'moisturizer', label: 'Moisturizer' },
             { value: 'serum', label: 'Serum' },

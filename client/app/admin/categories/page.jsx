@@ -104,9 +104,9 @@ export default function CategoriesPage() {
     const getStatusBadge = (status) => {
         switch (status) {
             case 'active':
-                return <Badge className="bg-green-100 text-green-700">Active</Badge>
+                return <Badge variant="new">Active</Badge>
             case 'inactive':
-                return <Badge className="bg-red-100 text-red-700">Inactive</Badge>
+                return <Badge variant="destructive">Inactive</Badge>
             default:
                 return <Badge variant="secondary">{status}</Badge>
         }

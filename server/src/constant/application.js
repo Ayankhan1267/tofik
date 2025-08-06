@@ -1,12 +1,12 @@
 export const EApplicationEnvironment = Object.freeze({
     PRODUCTION: 'production',
     DEVELOPMENT: 'development'
-});
+})
 
 export const EUserRole = Object.freeze({
     ADMIN: 'admin',
     USER: 'user',
-    SKIN_SPECIALIST: 'skin-specialist',
+    SKIN_SPECIALIST: 'skin-specialist'
 })
 
 export const EProductCategory = Object.freeze({
@@ -17,8 +17,9 @@ export const EProductCategory = Object.freeze({
     SUNSCREEN: 'sunscreen',
     MASK: 'mask',
     TONER: 'toner',
+    COMBOS: 'combos',
     OTHER: 'other'
-});
+})
 
 export const ESkinType = Object.freeze({
     OILY: 'oily',
@@ -28,7 +29,7 @@ export const ESkinType = Object.freeze({
     NORMAL: 'normal',
     ACNE_PRONE: 'acne-prone',
     MATURE: 'mature'
-});
+})
 
 export const ESkinConcerns = Object.freeze({
     AGING: 'aging',
@@ -39,14 +40,14 @@ export const ESkinConcerns = Object.freeze({
     SENSITIVITY: 'sensitivity',
     PORES: 'pores',
     WRINKLES: 'wrinkles'
-});
+})
 
 export const EProductStatus = Object.freeze({
     ACTIVE: 'active',
     INACTIVE: 'inactive',
     DISCONTINUED: 'discontinued',
     COMING_SOON: 'coming-soon'
-});
+})
 
 export const EProductBadge = Object.freeze({
     BESTSELLER: 'bestseller',
@@ -54,7 +55,7 @@ export const EProductBadge = Object.freeze({
     LIMITED_EDITION: 'limited-edition',
     EDITOR_CHOICE: 'editor-choice',
     CUSTOMER_FAVORITE: 'customer-favorite'
-});
+})
 
 export const ESubscriptionInterval = Object.freeze({
     WEEKLY: 'weekly',
@@ -62,13 +63,13 @@ export const ESubscriptionInterval = Object.freeze({
     MONTHLY: 'monthly',
     BI_MONTHLY: 'bi-monthly',
     QUARTERLY: 'quarterly'
-});
+})
 
 export const ECurrency = Object.freeze({
     INR: 'INR',
     USD: 'USD',
     EUR: 'EUR'
-});
+})
 
 export const EOrderStatus = {
     PENDING: 'pending',
