@@ -64,26 +64,6 @@ jobs:
                     echo '🛑 Stopping existing containers...'
                     docker compose -f Docker/docker-compose.yml --profile production down || true
 
-                    # SSL Certificate Setup with Certbot using webroot method
-                    echo '🔒 Checking/Updating SSL certificates...'
-                    # Create webroot directory if it doesn't exist
-                    mkdir -p /var/www/html/.well-known/acme-challenge
-                    # Use webroot method to avoid port 80 conflicts
-                    certbot certonly --webroot -w /var/www/html -d $DOMAIN --non-interactive --agree-tos -m Ayankhan@luxesstore.in || {
-                      echo '⚠️ Webroot method failed, trying standalone with port check...'
-                      # Check what's using port 80
-                      echo 'Processes using port 80:'
-                      sudo netstat -tlnp | grep :80 || true
-                      sudo lsof -i :80 || true
-                      # Try to stop apache2/nginx if running
-                      sudo systemctl stop apache2 2>/dev/null || true
-                      sudo systemctl stop nginx 2>/dev/null || true
-                      # Retry with standalone
-                      certbot certonly --standalone -d $DOMAIN --non-interactive --agree-tos -m Ayankhan@luxesstore.in || { echo '❌ Certbot failed'; exit 1; }
-                      # Restart services
-                      sudo systemctl start apache2 2>/dev/null || true
-                      sudo systemctl start nginx 2>/dev/null || true
-                    }
 
                     # Build and deploy with Docker Compose
                     echo '🏗️ Building and deploying with Docker Compose...'
