@@ -60,13 +60,13 @@ jobs:
                       exit 1
                     fi
 
-                    # SSL Certificate Setup with Certbot
-                    echo '🔒 Checking/Updating SSL certificates for QA...'
-                    certbot certonly --standalone -d $DOMAIN --non-interactive --agree-tos -m Ayankhan@luxesstore.in || { echo '❌ Certbot failed for QA'; exit 1; }
-
-                    # Stop existing QA containers
+                    # Stop existing QA containers first to free port 80
                     echo '🛑 Stopping existing QA containers...'
                     docker compose -f Docker/docker-compose.yml --profile qa down || true
+
+                    # SSL Certificate Setup with Certbot (after stopping containers to free port 80)
+                    echo '🔒 Checking/Updating SSL certificates for QA...'
+                    certbot certonly --standalone -d $DOMAIN --non-interactive --agree-tos -m Ayankhan@luxesstore.in || { echo '❌ Certbot failed for QA'; exit 1; }
 
                     # Build and deploy with Docker Compose
                     echo '🏗️ Building and deploying QA with Docker Compose...'
