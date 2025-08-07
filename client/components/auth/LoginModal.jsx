@@ -252,14 +252,14 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
                                         </Button>
 
                                         {/* Development OTP Display */}
-                                        {receivedOtp && (
+                                        {/*} {receivedOtp && (
                                             <div className="text-center p-3 bg-gray-50 border border-gray-200 rounded-lg">
                                                 <p className="text-xs text-gray-500 mb-1">Development Only</p>
                                                 <p className="text-sm font-mono text-gray-700">
                                                     Received OTP: <span className="font-bold text-primary">{receivedOtp}</span>
                                                 </p>
                                             </div>
-                                        )}
+                                        )} */}
 
                                         <div className="text-center">
                                             <button
