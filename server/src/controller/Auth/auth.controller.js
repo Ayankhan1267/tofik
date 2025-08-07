@@ -5,6 +5,7 @@ import quicker from '../../util/quicker.js'
 import config from '../../config/config.js'
 import { EApplicationEnvironment } from '../../constant/application.js'
 import userModel from '../../models/user.model.js'
+import sendOtp from '../../service/otpService.js'
 
 export default {
     self: (req, res, next) => {
@@ -30,9 +31,13 @@ export default {
             const otp = user.generateOTP()
             await user.save()
 
-            httpResponse(req, res, 200, responseMessage.AUTH.OTP_SENT, {
-                otp
-            })
+
+            const otpSend = config.env !== EApplicationEnvironment.PRODUCTION ? {
+                success: true,
+                otp,
+            } : await sendOtp(otp, phoneNumber)
+
+            httpResponse(req, res, 200, responseMessage.AUTH.OTP_SENT, otpSend)
         } catch (err) {
             httpError(next, err, req, 500)
         }
@@ -41,26 +46,26 @@ export default {
     verifyOtp: async (req, res, next) => {
         try {
             const { phoneNumber, otp } = req.body
-            
+
             const user = await userModel.findOne({ phoneNumber, isDeleted: false })
-            
+
             if (!user) {
                 return httpError(next, new Error(responseMessage.AUTH.NOT_FOUND('User')), req, 404)
             }
-            
+
             const otpVerification = user.verifyOTP(otp)
-            
+
             if (!otpVerification.success) {
                 await user.save()
                 return httpError(next, new Error(otpVerification.message), req, 400)
             }
-            
+
             const accessToken = quicker.generateToken(
                 { userId: user._id },
                 config.auth.jwtSecret,
                 config.auth.jwtExpiresIn
             )
-            
+
             user.otp = undefined
             await user.save()
 
@@ -74,11 +79,11 @@ export default {
                 httpOnly: true,
                 secure: config.env !== EApplicationEnvironment.DEVELOPMENT
             })
-            
+
             httpResponse(req, res, 200, responseMessage.AUTH.LOGIN_SUCCESS, {
                 accessToken
             })
-            
+
         } catch (err) {
             httpError(next, err, req, 500)
         }
@@ -139,10 +144,10 @@ export default {
             const { firstName, lastName, email } = req.body
 
             if (email && email !== authenticatedUser.email) {
-                const existingUser = await userModel.findOne({ 
-                    email, 
+                const existingUser = await userModel.findOne({
+                    email,
                     _id: { $ne: authenticatedUser._id },
-                    isDeleted: false 
+                    isDeleted: false
                 })
                 if (existingUser) {
                     return httpError(next, new Error(responseMessage.AUTH.ALREADY_EXIST('User', email)), req, 409)
@@ -153,7 +158,7 @@ export default {
             if (lastName !== undefined) authenticatedUser.lastName = lastName
             if (email !== undefined) {
                 authenticatedUser.email = email
-                authenticatedUser.isEmailVerified = false 
+                authenticatedUser.isEmailVerified = false
             }
 
             await authenticatedUser.save()
