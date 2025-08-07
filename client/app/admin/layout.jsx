@@ -93,14 +93,14 @@ export default function AdminLayout({ children }) {
     useEffect(() => {
         // If not loading and not authenticated, redirect to home
         if (!isLoading && !isAuthenticated) {
-            toast.error('Please login to access admin panel')
+            toast.error('Login required')
             router.push('/')
             return
         }
 
         // If authenticated but not admin, redirect to home
         if (!isLoading && isAuthenticated && user && !isAdmin()) {
-            toast.error('Access denied. Admin privileges required.')
+            toast.error('Access denied')
             router.push('/')
             return
         }

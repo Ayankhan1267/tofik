@@ -29,10 +29,8 @@ export const ProductCard = ({ product }) => {
             const newFavorites = new Set(prev)
             if (newFavorites.has(productId)) {
                 newFavorites.delete(productId)
-                toast.success('Removed from favorites')
             } else {
                 newFavorites.add(productId)
-                toast.success('Added to favorites')
             }
             return newFavorites
         })
@@ -44,7 +42,7 @@ export const ProductCard = ({ product }) => {
 
     const handleAddToCart = () => {
         if (!selectedVariant) {
-            toast.error('Please select a variant')
+            toast.error('Select variant')
             return
         }
 
@@ -57,9 +55,7 @@ export const ProductCard = ({ product }) => {
             selectedSize: selectedVariant.size
         })
 
-        toast.success(`Added ${product.name} (${selectedVariant.size}) to cart!`, {
-            description: `₹${selectedVariant.price.discounted || selectedVariant.price.original} • Size: ${selectedVariant.size}`
-        })
+        toast.success('Added to cart')
     }
 
     if (!selectedVariant) {
@@ -109,9 +105,10 @@ export const ProductCard = ({ product }) => {
                         {product.badges[0] === 'limited-edition' && <Badge variant="limited">LIMITED</Badge>}
                         {product.badges[0] === 'editor-choice' && <Badge variant="choice">EDITOR'S CHOICE</Badge>}
                         {product.badges[0] === 'customer-favorite' && <Badge variant="favorite">FAVORITE</Badge>}
-                        {!['bestseller', 'new-arrival', 'limited-edition', 'editor-choice', 'customer-favorite'].includes(product.badges[0]) && (
-                            <Badge variant="default">{product.badges[0].toUpperCase()}</Badge>
-                        )}
+                        {product.badges[0] === 'trending' && <Badge variant="trending">TRENDING</Badge>}
+                        {!['bestseller', 'new-arrival', 'limited-edition', 'editor-choice', 'customer-favorite', 'trending'].includes(
+                            product.badges[0]
+                        ) && <Badge variant="default">{product.badges[0].toUpperCase()}</Badge>}
                     </div>
                 )}
 

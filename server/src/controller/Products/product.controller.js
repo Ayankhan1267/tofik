@@ -102,7 +102,7 @@ export default {
 
             const product = await productModel
                 .findById(id)
-                .populate('frequentlyUsedProducts', 'name slug images variants basePrice description skinConcerns status')
+                .populate('frequentlyUsedProducts', 'name slug images variants basePrice description skinConcerns status badges')
 
             if (!product) {
                 return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Product')), req, 404)

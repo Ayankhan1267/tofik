@@ -177,7 +177,7 @@ export default function AddProductPage() {
         const invalidFiles = files.filter((file) => !allowedTypes.includes(file.type) || file.size > maxSize)
 
         if (invalidFiles.length > 0) {
-            toast.error('Some files are invalid. Please upload images (PNG, JPG, GIF, WEBP) under 10MB.')
+            toast.error('Invalid files')
             return
         }
 
@@ -249,7 +249,7 @@ export default function AddProductPage() {
         const isValid = await trigger()
         if (!isValid) {
             // Show toast for validation errors
-            toast.error('Please fix all validation errors before submitting.')
+            toast.error('Fix validation errors')
 
             // Scroll to first error
             const firstErrorField = Object.keys(errors)[0]
@@ -275,7 +275,7 @@ export default function AddProductPage() {
             // Additional custom validations
             if (images.length === 0) {
                 setError('images', { type: 'required', message: 'At least one product image is required' })
-                toast.error('Please upload at least one product image.')
+                toast.error('Upload image required')
                 return
             }
 
@@ -283,7 +283,7 @@ export default function AddProductPage() {
             const validVariants = data.variants.filter((v) => v.size && v.price.original && v.stock && v.sku)
             if (validVariants.length === 0) {
                 setError('variants', { type: 'required', message: 'At least one complete variant is required' })
-                toast.error('Please add at least one complete product variant.')
+                toast.error('Add variant required')
                 return
             }
 
@@ -291,7 +291,7 @@ export default function AddProductPage() {
             const validBenefits = data.keyBenefits.filter((benefit) => benefit.trim())
             if (validBenefits.length === 0) {
                 setError('keyBenefits', { type: 'required', message: 'At least one key benefit is required' })
-                toast.error('Please add at least one key benefit.')
+                toast.error('Add key benefit')
                 return
             }
 
@@ -299,7 +299,7 @@ export default function AddProductPage() {
             const validIngredients = data.ingredients.filter((ing) => ing.name.trim())
             if (validIngredients.length === 0) {
                 setError('ingredients', { type: 'required', message: 'At least one ingredient is required' })
-                toast.error('Please add at least one ingredient.')
+                toast.error('Add ingredient')
                 return
             }
 
@@ -307,14 +307,14 @@ export default function AddProductPage() {
             const validSteps = data.howToUse.filter((step) => step.instruction.trim())
             if (validSteps.length === 0) {
                 setError('howToUse', { type: 'required', message: 'At least one usage step is required' })
-                toast.error('Please add at least one usage instruction.')
+                toast.error('Add usage instruction')
                 return
             }
 
             // Upload images first if any
             let uploadedImages = []
             if (images.length > 0) {
-                toast.info('Uploading images...')
+                toast.info('Uploading...')
                 const imageFiles = images.map((img) => img.file)
                 const uploadResult = await uploadFilesMutation.mutateAsync({
                     files: imageFiles,
@@ -407,11 +407,11 @@ export default function AddProductPage() {
             await createProductMutation.mutateAsync(productData)
 
             // Redirect to products list on success
-            toast.success('Product created successfully!')
+            toast.success('Product created')
             router.push('/admin/products')
         } catch (error) {
             console.error('Submit error:', error)
-            toast.error(error?.message || 'Failed to create product. Please try again.')
+            toast.error(error?.message || 'Failed to create product')
         }
     }
 

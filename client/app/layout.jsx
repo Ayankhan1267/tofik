@@ -22,14 +22,17 @@ export default function RootLayout({ children }) {
                 <QueryProvider>{children}</QueryProvider>
 
                 <Toaster
-                    position="bottom-left"
-                    richColors
-                    expand={true}
-                    duration={4000}
-                    closeButton
+                    position="top-left"
+                    richColors={true}
+                    expand={false}
+                    duration={1000}
+                    closeButton={false}
+                    className="text-sm"
                 />
 
-                <Script id="meta-pixel" strategy="afterInteractive">
+                <Script
+                    id="meta-pixel"
+                    strategy="afterInteractive">
                     {`
                         !function(f,b,e,v,n,t,s)
                         {if(f.fbq)return;n=f.fbq=function(){n.callMethod ?
@@ -44,7 +47,10 @@ export default function RootLayout({ children }) {
                     `}
                 </Script>
                 <noscript>
-                    <img height="1" width="1" style={{ display: 'none' }}
+                    <img
+                        height="1"
+                        width="1"
+                        style={{ display: 'none' }}
                         src="https://www.facebook.com/tr?id=501161535976565&ev=PageView&noscript=1"
                     />
                 </noscript>
@@ -52,4 +58,3 @@ export default function RootLayout({ children }) {
         </html>
     )
 }
-

@@ -130,7 +130,7 @@ const transformFrequentlyBoughtProduct = (apiProduct) => {
         category: apiProduct.category,
         image: primaryImage,
         rating: 4.8, // Default rating since it's not in API response
-        reviewCount: 156, // Default review count since it's not in API response
+        reviewCount: 6, // Default review count since it's not in API response
         price: defaultVariant?.price?.discounted || apiProduct.currentPrice || apiProduct.basePrice,
         originalPrice: defaultVariant?.price?.original || apiProduct.basePrice,
         discount: apiProduct.discountPercentage ? `${apiProduct.discountPercentage}% OFF` : null,
@@ -172,7 +172,7 @@ export const transformProductData = (apiProduct) => {
         category: apiProduct.category,
         image: primaryImage,
         rating: 4.8, // Default rating since it's not in API response
-        reviewCount: 156, // Default review count since it's not in API response
+        reviewCount: 6, // Default review count since it's not in API response
         price: defaultVariant?.price?.discounted || apiProduct.currentPrice || apiProduct.basePrice,
         originalPrice: defaultVariant?.price?.original || apiProduct.basePrice,
         discount: apiProduct.discountPercentage ? `${apiProduct.discountPercentage}% OFF` : null,

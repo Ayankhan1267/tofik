@@ -79,10 +79,10 @@ export default function ProductsPage() {
     const handleStatusUpdate = async (productId, newStatus) => {
         try {
             await updateStatusMutation.mutateAsync({ id: productId, status: newStatus })
-            toast.success(`Product status updated to ${newStatus}`)
+            toast.success('Status updated')
         } catch (error) {
             console.error('Error updating product status:', error)
-            toast.error('Failed to update status')
+            toast.error('Failed to update')
         }
     }
 

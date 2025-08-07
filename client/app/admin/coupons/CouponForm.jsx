@@ -168,10 +168,10 @@ export default function CouponForm({ coupon, onSuccess, mode = 'create' }) {
 
             if (mode === 'create') {
                 await createCoupon.mutateAsync(couponData)
-                toast.success('Coupon created successfully')
+                toast.success('Coupon created')
             } else {
                 await updateCoupon.mutateAsync({ id: coupon._id, data: couponData })
-                toast.success('Coupon updated successfully')
+                toast.success('Coupon updated')
             }
 
             onSuccess()

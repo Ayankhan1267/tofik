@@ -78,7 +78,7 @@ class ApiClient {
         } catch (error) {
             // Handle network errors
             if (typeof window !== 'undefined' && !window.navigator.onLine) {
-                toast.error('No internet connection. Please check your network.')
+                toast.error('No internet connection')
                 // Don't re-throw network errors if a toast is already shown
                 return Promise.reject(new Error('No internet connection'))
             }
@@ -154,7 +154,7 @@ export const adminOrderAPI = {
 // Error handler for queries
 export const handleApiError = (error) => {
     const message = error.message || 'Something went wrong'
-    toast.error(message)
+    toast.error(message.length > 50 ? message.substring(0, 50) + '...' : message)
     console.error('API Error:', error)
 }
 
