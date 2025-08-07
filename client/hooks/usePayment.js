@@ -25,7 +25,7 @@ export const usePayment = () => {
      */
     const processPayment = async (orderData, options = {}) => {
         if (isProcessing) {
-            toast.warning('Payment is already in progress')
+            toast.warning('Payment in progress')
             return
         }
 
@@ -49,9 +49,7 @@ export const usePayment = () => {
                 setCurrentOrder(order)
 
                 // Show success message for COD order
-                toast.success('Order placed successfully!', {
-                    description: 'Pay when you receive your order'
-                })
+                toast.success('Order placed')
 
                 // Call the success callback if provided
                 if (options.onSuccess) {
@@ -104,9 +102,7 @@ export const usePayment = () => {
             setIsProcessing(false)
 
             const errorMessage = error.message || 'Failed to process payment'
-            toast.error('Payment Failed', {
-                description: errorMessage
-            })
+            toast.error('Payment failed')
 
             if (options.onError) {
                 options.onError(error)
@@ -132,9 +128,7 @@ export const usePayment = () => {
             await verifyPaymentMutation.mutateAsync(verificationData)
 
             // Show success message
-            toast.success('Payment completed successfully!', {
-                description: 'Your order has been confirmed'
-            })
+            toast.success('Payment completed')
 
             // Call the success callback if provided
             if (onSuccessCallback) {
@@ -146,9 +140,7 @@ export const usePayment = () => {
         } catch (error) {
             console.error('❌ Payment verification failed:', error)
 
-            toast.error('Payment Verification Failed', {
-                description: 'Please contact support if amount was deducted'
-            })
+            toast.error('Payment verification failed')
         } finally {
             setIsProcessing(false)
             setCurrentOrder(null)
@@ -164,9 +156,7 @@ export const usePayment = () => {
         setIsProcessing(false)
         setCurrentOrder(null)
 
-        toast.error('Payment Failed', {
-            description: error.description || 'Please try again'
-        })
+        toast.error('Payment failed')
     }
 
     /**
@@ -175,9 +165,7 @@ export const usePayment = () => {
     const handlePaymentDismiss = () => {
         setIsProcessing(false)
 
-        toast.info('Payment cancelled', {
-            description: 'You can complete the payment later from your orders'
-        })
+        toast.info('Payment cancelled')
     }
 
     /**
@@ -186,12 +174,12 @@ export const usePayment = () => {
      */
     const retryPayment = async (order) => {
         if (isProcessing) {
-            toast.warning('Payment is already in progress')
+            toast.warning('Payment in progress')
             return
         }
 
         if (!order.payment?.razorpay?.orderId) {
-            toast.error('Invalid order data for payment retry')
+            toast.error('Invalid order data')
             return
         }
 
@@ -227,9 +215,7 @@ export const usePayment = () => {
             setIsProcessing(false)
             setCurrentOrder(null)
 
-            toast.error('Payment Retry Failed', {
-                description: error.message || 'Please try again'
-            })
+            toast.error('Payment retry failed')
         }
     }
 

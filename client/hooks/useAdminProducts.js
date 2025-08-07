@@ -59,7 +59,7 @@ export const useCreateProduct = () => {
             // Invalidate and refetch
             queryClient.invalidateQueries({ queryKey: adminProductsQueryKeys.lists() })
             queryClient.invalidateQueries({ queryKey: adminProductsQueryKeys.analytics() })
-            toast.success('Product created successfully!')
+            toast.success('Product created')
         },
         onError: (error) => {
             handleApiError(error)
@@ -79,7 +79,7 @@ export const useUpdateProduct = () => {
             queryClient.setQueryData(adminProductsQueryKeys.detail(variables.id), data)
             // Invalidate lists to ensure consistency
             queryClient.invalidateQueries({ queryKey: adminProductsQueryKeys.lists() })
-            toast.success('Product updated successfully!')
+            toast.success('Product updated')
         },
         onError: (error) => {
             handleApiError(error)
@@ -98,7 +98,7 @@ export const useUpdateProductStatus = () => {
             // Invalidate queries to refetch updated data
             queryClient.invalidateQueries({ queryKey: adminProductsQueryKeys.lists() })
             queryClient.invalidateQueries({ queryKey: adminProductsQueryKeys.detail(variables.id) })
-            toast.success(`Product status updated to ${variables.status}`)
+            toast.success('Status updated')
         },
         onError: (error) => {
             handleApiError(error)
@@ -116,7 +116,7 @@ export const useUpdateProductStock = () => {
         onSuccess: (data, variables) => {
             queryClient.invalidateQueries({ queryKey: adminProductsQueryKeys.lists() })
             queryClient.invalidateQueries({ queryKey: adminProductsQueryKeys.detail(variables.id) })
-            toast.success('Product stock updated successfully!')
+            toast.success('Stock updated')
         },
         onError: (error) => {
             handleApiError(error)
@@ -133,7 +133,7 @@ export const useBulkUpdateProducts = () => {
         mutationFn: ({ productIds, updates }) => adminProductService.bulkUpdateProducts(productIds, updates),
         onSuccess: (data, variables) => {
             queryClient.invalidateQueries({ queryKey: adminProductsQueryKeys.lists() })
-            toast.success(`Successfully updated ${variables.productIds.length} products`)
+            toast.success('Products updated')
         },
         onError: (error) => {
             handleApiError(error)
@@ -153,7 +153,7 @@ export const useDeleteProduct = () => {
             queryClient.removeQueries({ queryKey: adminProductsQueryKeys.detail(variables) })
             queryClient.invalidateQueries({ queryKey: adminProductsQueryKeys.lists() })
             queryClient.invalidateQueries({ queryKey: adminProductsQueryKeys.analytics() })
-            toast.success('Product deleted successfully!')
+            toast.success('Product deleted')
         },
         onError: (error) => {
             handleApiError(error)

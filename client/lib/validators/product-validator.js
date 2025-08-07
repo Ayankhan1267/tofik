@@ -44,7 +44,8 @@ export const EProductBadge = {
     NEW_ARRIVAL: 'new-arrival',
     LIMITED_EDITION: 'limited-edition',
     EDITOR_CHOICE: 'editor-choice',
-    CUSTOMER_FAVORITE: 'customer-favorite'
+    CUSTOMER_FAVORITE: 'customer-favorite',
+    TRENDING: 'trending'
 }
 
 export const ESubscriptionInterval = {

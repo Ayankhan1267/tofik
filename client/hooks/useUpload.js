@@ -8,7 +8,7 @@ export const useUploadFile = () => {
     return useMutation({
         mutationFn: ({ file, category }) => uploadService.uploadFile(file, category),
         onSuccess: (data) => {
-            toast.success('File uploaded successfully!')
+            toast.success('File uploaded')
             return data
         },
         onError: (error) => {
@@ -25,12 +25,12 @@ export const useUploadMultipleFiles = () => {
         onSuccess: (data) => {
             const { successful, failed, totalCount } = data
             if (failed.length === 0) {
-                toast.success(`All ${totalCount} files uploaded successfully!`)
+                toast.success('Files uploaded')
             } else if (successful.length > 0) {
-                toast.success(`${successful.length} of ${totalCount} files uploaded successfully`)
-                toast.error(`${failed.length} files failed to upload`)
+                toast.success('Some files uploaded')
+                toast.error('Some files failed')
             } else {
-                toast.error('All files failed to upload')
+                toast.error('Upload failed')
             }
             return data
         },

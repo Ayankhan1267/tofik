@@ -47,7 +47,7 @@ function ProductDetails() {
               subcategory: product.subcategory,
               skinType: Array.isArray(product.skinType) ? product.skinType.join(', ') : product.skinType,
               rating: 4.8, // Default as not in API
-              reviewCount: 179, // Default as not in API
+              reviewCount: 8, // Default as not in API
               price: selectedVariant?.price?.discounted || product.currentPrice,
               originalPrice: selectedVariant?.price?.original || product.basePrice,
               discount: product.discountPercentage ? `${product.discountPercentage}% OFF` : null,
@@ -94,7 +94,7 @@ function ProductDetails() {
                           category: frequentlyProduct.category,
                           image: primaryImage,
                           rating: 4.8,
-                          reviewCount: 156,
+                          reviewCount: 6,
                           price: defaultVariant?.price?.discounted || frequentlyProduct.currentPrice || frequentlyProduct.basePrice,
                           originalPrice: defaultVariant?.price?.original || frequentlyProduct.basePrice,
                           discount: frequentlyProduct.discountPercentage ? `${frequentlyProduct.discountPercentage}% OFF` : null,
@@ -102,7 +102,7 @@ function ProductDetails() {
                           sizes: variants.map((v) => v.size),
                           defaultSize: defaultVariant?.size || '100g',
                           defaultVariantId: defaultVariant?._id || defaultVariant?.id,
-                          bestseller: frequentlyProduct.badges?.includes('bestseller') || false,
+                          badges: frequentlyProduct.badges || [],
                           skinConcerns: frequentlyProduct.skinConcerns || [],
                           description: frequentlyProduct.description || {},
                           images: frequentlyProduct.images || []
@@ -129,9 +129,7 @@ function ProductDetails() {
             quantity
         })
 
-        toast.success(`Added ${transformedProduct.name} to cart!`, {
-            description: `₹${finalPrice} • Size: ${selectedVariant.size} • Qty: ${quantity}`
-        })
+        toast.success('Added to cart')
     }
 
     const handleBuyNow = () => {
@@ -151,14 +149,11 @@ function ProductDetails() {
             quantity
         })
 
-        toast.success(`Added ${transformedProduct.name} to cart for quick purchase!`, {
-            description: `₹${finalPrice} • Size: ${selectedVariant.size} • Qty: ${quantity}`
-        })
+        toast.success('Added to cart')
     }
 
     const toggleFavorite = () => {
         setIsFavorite(!isFavorite)
-        toast.success(isFavorite ? 'Removed from favorites' : 'Added to favorites')
     }
 
     // Handle scroll for sticky button

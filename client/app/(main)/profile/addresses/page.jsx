@@ -65,15 +65,15 @@ const MyAddressesPage = () => {
     const handleAddAddress = async () => {
         // Validate required fields
         if (!newAddress.pincode.trim()) {
-            toast.error('Pincode is required')
+            toast.error('Pincode required')
             return
         }
         if (!newAddress.city.trim()) {
-            toast.error('City is required')
+            toast.error('City required')
             return
         }
         if (!newAddress.state.trim()) {
-            toast.error('State is required')
+            toast.error('State required')
             return
         }
         if (!newAddress.street.trim()) {
@@ -128,15 +128,15 @@ const MyAddressesPage = () => {
     const handleUpdateAddress = async () => {
         // Same validation as add address
         if (!newAddress.pincode.trim()) {
-            toast.error('Pincode is required')
+            toast.error('Pincode required')
             return
         }
         if (!newAddress.city.trim()) {
-            toast.error('City is required')
+            toast.error('City required')
             return
         }
         if (!newAddress.state.trim()) {
-            toast.error('State is required')
+            toast.error('State required')
             return
         }
         if (!newAddress.street.trim()) {

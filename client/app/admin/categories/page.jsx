@@ -176,7 +176,7 @@ export default function CategoriesPage() {
         setCategories((prev) => [...prev, newCategory])
         setIsAddDialogOpen(false)
         resetForm()
-        toast.success('Category added successfully!')
+        toast.success('Category added')
     }
 
     const handleEdit = () => {
@@ -184,7 +184,7 @@ export default function CategoriesPage() {
         setIsEditDialogOpen(false)
         setEditingCategory(null)
         resetForm()
-        toast.success('Category updated successfully!')
+        toast.success('Category updated')
     }
 
     const openEditDialog = (category) => {
@@ -201,14 +201,14 @@ export default function CategoriesPage() {
 
     const handleDelete = (categoryId) => {
         setCategories((prev) => prev.filter((cat) => cat.id !== categoryId))
-        toast.success('Category deleted successfully!')
+        toast.success('Category deleted')
     }
 
     const toggleStatus = (categoryId) => {
         setCategories((prev) =>
             prev.map((cat) => (cat.id === categoryId ? { ...cat, status: cat.status === 'active' ? 'inactive' : 'active' } : cat))
         )
-        toast.success('Category status updated!')
+        toast.success('Status updated')
     }
 
     const totalProducts = categories.reduce((sum, cat) => sum + cat.productCount, 0)

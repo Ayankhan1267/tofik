@@ -6,20 +6,20 @@ import { cn } from '@/lib/utils'
 import { ProductCard } from '../common/ProductCard'
 import { Heading } from '../ui/heading'
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel'
-import { useProductsByCategory, transformProductData } from '@/hooks/useProducts'
+import { useProductsByCategory, useProducts, transformProductData } from '@/hooks/useProducts'
 import { Skeleton } from '@/components/ui/skeleton'
 
 const Bestsellers = () => {
-    const [activeTab, setActiveTab] = useState('sunscreen')
+    const [activeTab, setActiveTab] = useState('trending')
 
     // Available categories based on the API constants
     const categories = [
+        { id: 'trending', label: 'Trending' },
         { id: 'cleanser', label: 'Cleanser' },
         { id: 'toner', label: 'Toner' },
         { id: 'serum', label: 'Serum' },
         { id: 'moisturizer', label: 'Moisturizer' },
         { id: 'face-oil', label: 'Face Oil' },
-        { id: 'under-eye-cream', label: 'Under Eye' },
         { id: 'combos', label: 'Combo' }
     ]
 
@@ -28,10 +28,16 @@ const Bestsellers = () => {
         data: apiResponse,
         isLoading,
         error
-    } = useProductsByCategory(activeTab, {
-        page: 1,
-        limit: 10
-    })
+    } = activeTab === 'trending'
+        ? useProducts({
+              page: 1,
+              limit: 10,
+              badges: 'trending'
+          })
+        : useProductsByCategory(activeTab, {
+              page: 1,
+              limit: 10
+          })
 
     // Transform API products to match ProductCard format
     const products = apiResponse?.data?.products?.map(transformProductData) || []

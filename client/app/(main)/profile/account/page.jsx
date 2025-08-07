@@ -46,22 +46,22 @@ const AccountDetailsPage = () => {
     const handleSave = async () => {
         // Validate required fields
         if (!formData.firstName.trim()) {
-            toast.error('First name is required')
+            toast.error('First name required')
             return
         }
         if (!formData.lastName.trim()) {
-            toast.error('Last name is required')
+            toast.error('Last name required')
             return
         }
         if (!formData.email.trim()) {
-            toast.error('Email is required')
+            toast.error('Email required')
             return
         }
 
         // Email validation
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
         if (!emailRegex.test(formData.email)) {
-            toast.error('Please enter a valid email address')
+            toast.error('Invalid email')
             return
         }
 

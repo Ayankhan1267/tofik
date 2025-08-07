@@ -100,7 +100,7 @@ const VideoSection = () => {
             selectedSize: video.defaultSize
         }
         addToCart(product)
-        toast.success(`${product.name} has been added to your cart.`)
+        toast.success('Added to cart')
     }
 
     const VideoCard = ({ video, onPlayClick, onBuyClick }) => (

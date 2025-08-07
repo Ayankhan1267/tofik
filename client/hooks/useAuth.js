@@ -41,7 +41,7 @@ export const useLogin = () => {
     return useMutation({
         mutationFn: authService.login,
         onSuccess: (data) => {
-            toast.success('OTP sent successfully!')
+            toast.success('OTP sent')
         },
         onError: handleApiError
     })
@@ -59,7 +59,7 @@ export const useVerifyOtp = () => {
                 handleLoginSuccess(data.data.accessToken)
                 // Invalidate and refetch profile
                 queryClient.invalidateQueries({ queryKey: authKeys.profile })
-                toast.success('Login successful!')
+                toast.success('Login successful')
             }
         },
         onError: handleApiError
@@ -76,7 +76,7 @@ export const useUpdateProfile = () => {
         onSuccess: (data, variables) => {
             updateUser(variables)
             queryClient.invalidateQueries({ queryKey: authKeys.profile })
-            toast.success('Profile updated successfully!')
+            toast.success('Profile updated')
         },
         onError: handleApiError
     })
@@ -91,7 +91,7 @@ export const useAddAddress = () => {
         mutationFn: authService.addAddress,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: authKeys.profile })
-            toast.success('Address added successfully!')
+            toast.success('Address added')
         },
         onError: handleApiError
     })
@@ -106,7 +106,7 @@ export const useUpdateAddress = () => {
         mutationFn: ({ addressId, addressData }) => authService.updateAddress(addressId, addressData),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: authKeys.profile })
-            toast.success('Address updated successfully!')
+            toast.success('Address updated')
         },
         onError: handleApiError
     })
@@ -121,7 +121,7 @@ export const useDeleteAddress = () => {
         mutationFn: authService.deleteAddress,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: authKeys.profile })
-            toast.success('Address deleted successfully!')
+            toast.success('Address deleted')
         },
         onError: handleApiError
     })
@@ -137,7 +137,7 @@ export const useLogout = () => {
         onSuccess: () => {
             handleLogout()
             queryClient.clear() // Clear all cached data
-            toast.success('Logged out successfully!')
+            toast.success('Logged out')
         },
         onError: (error) => {
             // Even if logout fails on server, clear local data

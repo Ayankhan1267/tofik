@@ -180,7 +180,7 @@ export default function CouponsPage() {
     const handleDeleteCoupon = async (couponId) => {
         try {
             await deleteCoupon.mutateAsync(couponId)
-            toast.success('Coupon deleted successfully')
+            toast.success('Coupon deleted')
         } catch (error) {
             console.error('Error deleting coupon:', error)
         }
@@ -189,7 +189,7 @@ export default function CouponsPage() {
     const handleToggleStatus = async (couponId, currentStatus) => {
         try {
             await toggleStatus.mutateAsync({ id: couponId, isActive: !currentStatus })
-            toast.success(`Coupon ${!currentStatus ? 'activated' : 'deactivated'} successfully`)
+            toast.success('Status updated')
         } catch (error) {
             console.error('Error toggling coupon status:', error)
         }

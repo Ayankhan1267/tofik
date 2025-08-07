@@ -210,7 +210,7 @@ export default function EditProductPage() {
 
             // 2. Upload new files if any
             if (newImageFiles.length > 0) {
-                toast.info('Uploading new images...')
+                toast.info('Uploading...')
                 const uploadResult = await uploadFilesMutation.mutateAsync({
                     files: newImageFiles,
                     category: 'products'
@@ -261,11 +261,11 @@ export default function EditProductPage() {
 
             await updateProductMutation.mutateAsync({ id: productId, productData })
 
-            toast.success('Product updated successfully!')
+            toast.success('Product updated')
             router.push('/admin/products')
         } catch (error) {
             console.error('Update error:', error)
-            toast.error(error?.message || 'Failed to update product.')
+            toast.error(error?.message || 'Failed to update product')
         }
     }
 

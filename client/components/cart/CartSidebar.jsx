@@ -163,13 +163,13 @@ const CartSidebar = ({ isOpen, onClose }) => {
     const handleApplyCoupon = async () => {
         if (!couponInput.trim()) {
             setCouponError('Please enter a coupon code')
-            toast.error('Please enter a coupon code')
+            toast.error('Enter coupon code')
             return
         }
 
         if (items.length === 0) {
             setCouponError('Your cart is empty')
-            toast.error('Your cart is empty')
+            toast.error('Cart empty')
             return
         }
 
@@ -190,7 +190,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
             if (result.success) {
                 applyCoupon(result.data)
                 setCouponInput('')
-                toast.success(`Coupon applied! You saved ₹${result.data.savings}`)
+                toast.success('Coupon applied')
             }
         } catch (error) {
             // Set error message in cart
