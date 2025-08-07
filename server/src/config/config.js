@@ -47,6 +47,10 @@ const config = {
         email: process.env.SHIPROCKET_EMAIL || 'your_shiprocket_email',
         password: process.env.SHIPROCKET_PASSWORD || 'your_shiprocket_password',
     },
+    twofactor: {
+        TWOF_ACTOR_API_KEY: process.env.TWOF_ACTOR_API_KEY,
+        TWOF_ACTOR_OTP_TEMPLATE: process.env.TWOF_ACTOR_OTP_TEMPLATE || "OTP1"
+    }
 }
 
 console.log(config);

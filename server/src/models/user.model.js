@@ -1,5 +1,6 @@
 import mongoose from 'mongoose'
-import { EUserRole } from '../constant/application.js'
+import { EApplicationEnvironment, EUserRole } from '../constant/application.js'
+import config from '../config/config.js'
 
 const addressSchema = new mongoose.Schema({
     type: {
@@ -177,7 +178,7 @@ userSchema.pre('save', function (next) {
 })
 
 userSchema.methods.generateOTP = function () {
-    const otp = Math.floor(100000 + Math.random() * 900000).toString()
+    const otp = config.env !== EApplicationEnvironment.PRODUCTION ? "000000" : Math.floor(100000 + Math.random() * 900000).toString()
     this.otp = {
         code: otp,
         expiresAt: new Date(Date.now() + 10 * 60 * 1000),

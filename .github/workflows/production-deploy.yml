@@ -60,13 +60,10 @@ jobs:
                       exit 1
                     fi
 
-                    # SSL Certificate Setup with Certbot
-                    echo '🔒 Checking/Updating SSL certificates...'
-                    certbot certonly --standalone -d $DOMAIN --non-interactive --agree-tos -m Ayankhan@luxesstore.in || { echo '❌ Certbot failed'; exit 1; }
-                    
-                    # Stop existing containers
+                    # Stop existing containers first to free port 80
                     echo '🛑 Stopping existing containers...'
                     docker compose -f Docker/docker-compose.yml --profile production down || true
+
 
                     # Build and deploy with Docker Compose
                     echo '🏗️ Building and deploying with Docker Compose...'
