@@ -44,6 +44,16 @@ const Header = () => {
         return allProducts?.data?.products?.map(transformProductData) || []
     }, [allProducts])
 
+    // Helper to normalize any value to a searchable lowercase string
+    const normalizeText = useCallback((value) => {
+        if (value == null) return ''
+        if (typeof value === 'string') return value.toLowerCase()
+        if (typeof value === 'number' || typeof value === 'boolean') return String(value).toLowerCase()
+        if (Array.isArray(value)) return value.join(' ').toLowerCase()
+        if (typeof value === 'object') return Object.values(value).join(' ').toLowerCase()
+        return ''
+    }, [])
+
     // Client-side search functionality
     const filteredProducts = useMemo(() => {
         if (!searchQuery.trim() || !transformedProducts.length) {
@@ -54,13 +64,13 @@ const Header = () => {
         const query = searchQuery.toLowerCase().trim()
         return transformedProducts
             .filter((product) => {
-                const nameMatch = product.name?.toLowerCase().includes(query)
-                const categoryMatch = product.category?.toLowerCase().includes(query)
-                const descriptionMatch = product.description?.toLowerCase().includes(query)
+                const nameMatch = normalizeText(product.name).includes(query)
+                const categoryMatch = normalizeText(product.category).includes(query)
+                const descriptionMatch = normalizeText(product.description).includes(query)
                 return nameMatch || categoryMatch || descriptionMatch
             })
             .slice(0, 10) // Limit results to 10
-    }, [searchQuery, transformedProducts])
+    }, [searchQuery, transformedProducts, normalizeText])
 
     const handleSearch = useCallback((value) => {
         setSearchQuery(value)
