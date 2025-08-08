@@ -10,8 +10,8 @@ const slides = [
     {
         id: 1,
         link: '/products',
-        image: '/images/carousel1.png',
-        mobileImage: '/images/mobile-banner-1.webp',
+        image: '/images/desktop-banner-1.jpg',
+        mobileImage: '/images/mobile-banner-1.jpg',
         alt: 'Discover Your Natural Glow',
         width: 1920,
         height: 1080
@@ -19,8 +19,8 @@ const slides = [
     {
         id: 2,
         link: '/products',
-        image: '/images/carousel1.png',
-        mobileImage: '/images/mobile-banner-2.webp',
+        image: '/images/desktop-banner-2.jpg',
+        mobileImage: '/images/mobile-banner-2.jpg',
         alt: 'Pure. Natural. Effective.',
         width: 1920,
         height: 1080
