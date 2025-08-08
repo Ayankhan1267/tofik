@@ -6,11 +6,11 @@ import Image from 'next/image'
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel'
 
 const headerCategoriesItems = [
-    { name: 'Cleanser', image: '/images/clenser-cat.JPG' },
-    { name: 'Serum', image: '/images/serum-cat.JPG' },
-    { name: 'Moisturiser', image: '/images/moisturizer-cat.JPG' },
-    { name: 'Sunscreen', image: '/images/sunscreen-cat.JPG' },
-    { name: 'Under Eye Cream', image: '/images/under-eye-cat.JPG' }
+    { name: 'Cleanser', id: 'cleanser', image: '/images/clenser-cat.jpg' },
+    { name: 'Serum', id: 'serum', image: '/images/serum-cat.jpg' },
+    { name: 'Moisturiser', id: 'moisturiser', image: '/images/moisturizer-cat.jpg' },
+    { name: 'Sunscreen', id: 'sunscreen', image: '/images/sunscreen-cat.jpg' },
+    { name: 'Under Eye Cream', id: 'under-eye-cream', image: '/images/under-eye-cat.jpg' }
 ]
 
 const HeaderCategories = () => {
@@ -32,7 +32,7 @@ const HeaderCategories = () => {
                                 key={index}
                                 className="basis-[23%] pl-4 md:basis-1/4">
                                 <button
-                                    onClick={() => router.push(`/products?category=${item.name}`)}
+                                    onClick={() => router.push(`/products?category=${item.id}`)}
                                     className="flex flex-col items-center gap-2 text-center w-full">
                                     <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-primary/20">
                                         <Image
@@ -57,7 +57,7 @@ const HeaderCategories = () => {
                     {headerCategoriesItems.map((item, index) => (
                         <button
                             key={index}
-                            onClick={() => router.push(`/products?category=${item.name}`)}
+                            onClick={() => router.push(`/products?category=${item.id}`)}
                             className="flex flex-col items-center gap-3 text-center group cursor-pointer transition-all duration-200 hover:scale-105">
                             <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-primary/20 group-hover:border-primary/40 transition-colors duration-200 shadow-sm group-hover:shadow-md">
                                 <Image
