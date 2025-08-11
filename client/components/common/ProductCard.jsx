@@ -104,7 +104,7 @@ export const ProductCard = ({ product }) => {
                         {product.badges[0] === 'new-arrival' && <Badge variant="new">NEW</Badge>}
                         {product.badges[0] === 'limited-edition' && <Badge variant="limited">LIMITED</Badge>}
                         {product.badges[0] === 'editor-choice' && <Badge variant="choice">EDITOR'S CHOICE</Badge>}
-                        {product.badges[0] === 'customer-favorite' && <Badge variant="favorite">FAVORITE</Badge>}
+                        {product.badges[0] === 'customer-favorite' && <Badge variant="favorite">CUSTOMER FAVORITE</Badge>}
                         {product.badges[0] === 'trending' && <Badge variant="trending">TRENDING</Badge>}
                         {!['bestseller', 'new-arrival', 'limited-edition', 'editor-choice', 'customer-favorite', 'trending'].includes(
                             product.badges[0]
