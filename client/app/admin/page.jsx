@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -8,6 +8,14 @@ import { TrendingUp, Package, ShoppingCart, Users, DollarSign, Eye, Plus } from 
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts'
 import { useDashboardStats } from '@/hooks/useAdminDashboard'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+
+const formatDate = (d) => {
+    const year = d.getFullYear()
+    const month = `${d.getMonth() + 1}`.padStart(2, '0')
+    const day = `${d.getDate()}`.padStart(2, '0')
+    return `${year}-${month}-${day}`
+}
 
 const chartConfig = {
     revenue: {
@@ -25,7 +33,27 @@ const chartConfig = {
 }
 
 export default function AdminDashboard() {
-    const { data, isLoading } = useDashboardStats({ filter: '30d' })
+    const [filter, setFilter] = useState('30d')
+
+    const params = useMemo(() => {
+        if (['today', '7d', '30d', '60d'].includes(filter)) {
+            return { filter }
+        }
+        if (filter === 'thisMonth') {
+            const now = new Date()
+            const start = new Date(now.getFullYear(), now.getMonth(), 1)
+            const end = now
+            return { startDate: formatDate(start), endDate: formatDate(end) }
+        }
+        if (filter === 'all') {
+            const start = new Date(1970, 0, 1)
+            const end = new Date()
+            return { startDate: formatDate(start), endDate: formatDate(end) }
+        }
+        return { filter: '30d' }
+    }, [filter])
+
+    const { data, isLoading } = useDashboardStats(params)
 
     const overview = data?.overview || {
         totalRevenue: 0,
@@ -76,6 +104,37 @@ export default function AdminDashboard() {
         }))
     }, [data])
 
+    const orderStatusData = useMemo(() => {
+        const stats = data?.orderStats
+        if (!stats) return []
+        const order = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded']
+        const labels = {
+            pending: 'Pending',
+            confirmed: 'Confirmed',
+            processing: 'Processing',
+            shipped: 'Shipped',
+            delivered: 'Delivered',
+            cancelled: 'Cancelled',
+            refunded: 'Refunded'
+        }
+        const colors = {
+            pending: 'bg-gray-100 text-gray-700',
+            confirmed: 'bg-indigo-100 text-indigo-700',
+            processing: 'bg-yellow-100 text-yellow-700',
+            shipped: 'bg-blue-100 text-blue-700',
+            delivered: 'bg-green-100 text-green-700',
+            cancelled: 'bg-red-100 text-red-700',
+            refunded: 'bg-purple-100 text-purple-700'
+        }
+        return order.map((key) => ({
+            key,
+            label: labels[key],
+            count: stats[key]?.count || 0,
+            revenue: stats[key]?.revenue || 0,
+            color: colors[key]
+        }))
+    }, [data])
+
     if (isLoading) {
         return (
             <div className="min-h-[50vh] grid place-items-center">
@@ -87,15 +146,32 @@ export default function AdminDashboard() {
     return (
         <div className="space-y-8">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div>
                     <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
                     <p className="text-gray-600 mt-2">Welcome back! Here's what's happening with your store.</p>
                 </div>
-                <Button className="">
-                    <Plus className="w-4 h-4 mr-2" />
-                    Quick Actions
-                </Button>
+                <div className="flex items-center gap-3">
+                    <Select
+                        value={filter}
+                        onValueChange={setFilter}>
+                        <SelectTrigger className="w-40">
+                            <SelectValue placeholder="Select filter" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="today">Today</SelectItem>
+                            <SelectItem value="7d">Last 7 days</SelectItem>
+                            <SelectItem value="30d">Last 30 days</SelectItem>
+                            <SelectItem value="60d">Last 60 days</SelectItem>
+                            <SelectItem value="thisMonth">This month</SelectItem>
+                            <SelectItem value="all">All time</SelectItem>
+                        </SelectContent>
+                    </Select>
+                    <Button className="">
+                        <Plus className="w-4 h-4 mr-2" />
+                        Quick Actions
+                    </Button>
+                </div>
             </div>
 
             {/* Stats Cards */}
@@ -344,6 +420,38 @@ export default function AdminDashboard() {
                                         <div>
                                             <p className="font-semibold text-gray-900">₹{product.revenue?.toLocaleString?.() || product.revenue}</p>
                                         </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+
+            {/* Order Status Breakdown */}
+            <div className="grid grid-cols-1 gap-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-lg font-semibold text-gray-900">Order Status</CardTitle>
+                        <CardDescription>Orders and revenue by status</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {orderStatusData.map((s) => (
+                                <div
+                                    key={s.key}
+                                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <div className="flex items-center gap-3">
+                                        <Badge
+                                            className={s.color}
+                                            variant="secondary">
+                                            {s.label}
+                                        </Badge>
+                                        <span className="text-sm text-gray-600">{s.count} orders</span>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="text-sm text-gray-500">Revenue</p>
+                                        <p className="font-semibold text-gray-900">₹{s.revenue?.toLocaleString?.() || s.revenue}</p>
                                     </div>
                                 </div>
                             ))}
