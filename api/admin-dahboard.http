@@ -1,0 +1,247 @@
+### Admin Dashboard API Tests
+
+@baseURL = http://localhost:5000/v1
+@token = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODk5YTdkMDgyZTA5NjhmOWE4ZGJmNDEiLCJpYXQiOjE3NTQ5MDA0NDIsImV4cCI6MTc1NDk4Njg0Mn0.GeaR2Icdr8PvAoLUPEbJ1PtPUFV0W8d1Wj4Dc9ReKk8
+
+### Health Check - Admin Dashboard Controller
+GET {{baseURL}}/admin/dashboard/health
+
+### Get Dashboard Stats - Default (30 days)
+GET {{baseURL}}/admin/dashboard/stats
+Authorization: {{token}}
+
+### Get Dashboard Stats - Today
+GET {{baseURL}}/admin/dashboard/stats?filter=today
+Authorization: {{token}}
+
+### Get Dashboard Stats - Last 7 days
+GET {{baseURL}}/admin/dashboard/stats?filter=7d
+Authorization: {{token}}
+
+### Get Dashboard Stats - Last 30 days
+GET {{baseURL}}/admin/dashboard/stats?filter=30d
+Authorization: {{token}}
+
+### Get Dashboard Stats - Last 60 days
+GET {{baseURL}}/admin/dashboard/stats?filter=60d
+Authorization: {{token}}
+
+### Get Dashboard Stats - Custom Date Range
+GET {{baseURL}}/admin/dashboard/stats?startDate=2024-01-01&endDate=2024-01-31
+Authorization: {{token}}
+
+### Get Analytics Stats - Default (30 days)
+GET {{baseURL}}/admin/dashboard/analytics
+Authorization: {{token}}
+
+### Get Analytics Stats - Today
+GET {{baseURL}}/admin/dashboard/analytics?filter=today
+Authorization: {{token}}
+
+### Get Analytics Stats - Last 7 days
+GET {{baseURL}}/admin/dashboard/analytics?filter=7d
+Authorization: {{token}}
+
+### Get Analytics Stats - Last 15 days (using custom range)
+GET {{baseURL}}/admin/dashboard/analytics?startDate=2024-12-01&endDate=2024-12-15
+Authorization: {{token}}
+
+### Get Analytics Stats - Last 30 days
+GET {{baseURL}}/admin/dashboard/analytics?filter=30d
+Authorization: {{token}}
+
+### Get Analytics Stats - Last 45 days (using custom range)
+GET {{baseURL}}/admin/dashboard/analytics?startDate=2024-11-15&endDate=2024-12-30
+Authorization: {{token}}
+
+### Get Analytics Stats - Custom Date Range
+GET {{baseURL}}/admin/dashboard/analytics?startDate=2024-01-01&endDate=2024-12-31
+Authorization: {{token}}
+
+###############################################
+# Dashboard Stats API Response Structure:
+# {
+#   "success": true,
+#   "message": "Data fetched successfully",
+#   "data": {
+#     "overview": {
+#       "totalRevenue": 328000,
+#       "totalOrders": 1235,
+#       "totalCustomers": 2847,
+#       "activeProducts": 156,
+#       "growth": {
+#         "revenue": 12.5,
+#         "orders": 8.2,
+#         "customers": 15.3
+#       }
+#     },
+#     "todayStats": {
+#       "orders": 45,
+#       "revenue": 12500,
+#       "pending": 12,
+#       "processing": 18,
+#       "shipped": 10,
+#       "delivered": 5,
+#       "cancelled": 2
+#     },
+#     "orderStats": {
+#       "pending": { "count": 120, "revenue": 35000 },
+#       "confirmed": { "count": 89, "revenue": 28000 },
+#       "processing": { "count": 150, "revenue": 45000 },
+#       "shipped": { "count": 200, "revenue": 65000 },
+#       "delivered": { "count": 600, "revenue": 180000 },
+#       "cancelled": { "count": 76, "revenue": 0 }
+#     },
+#     "revenueOverTime": [
+#       { "date": "2024-12-01", "revenue": 5000, "orders": 15 },
+#       { "date": "2024-12-02", "revenue": 7500, "orders": 22 }
+#     ],
+#     "topProducts": [
+#       {
+#         "_id": "product_id",
+#         "name": "Pure Radiance Oil",
+#         "totalSales": 124,
+#         "totalRevenue": 49560,
+#         "orderCount": 89
+#       }
+#     ],
+#     "categoryDistribution": [
+#       {
+#         "category": "face-oil",
+#         "count": 45,
+#         "revenue": 18000,
+#         "percentage": 35
+#       }
+#     ],
+#     "recentOrders": [
+#       {
+#         "id": "order_id",
+#         "orderNumber": "ORD123456789",
+#         "customer": {
+#           "name": "John Doe",
+#           "email": "john@example.com",
+#           "phone": "+919999999999"
+#         },
+#         "items": [
+#           {
+#             "name": "Product Name",
+#             "quantity": 2,
+#             "price": 399,
+#             "image": "image_url"
+#           }
+#         ],
+#         "total": 798,
+#         "status": "delivered",
+#         "paymentStatus": "success",
+#         "createdAt": "2024-12-01T10:30:00.000Z"
+#       }
+#     ],
+#     "filters": {
+#       "applied": "30d",
+#       "dateRange": {
+#         "start": "2024-11-01T00:00:00.000Z",
+#         "end": "2024-11-30T23:59:59.999Z"
+#       }
+#     }
+#   }
+# }
+###############################################
+
+###############################################
+# Analytics Stats API Response Structure:
+# {
+#   "success": true,
+#   "message": "Data fetched successfully",
+#   "data": {
+#     "overview": {
+#       "totalProducts": 156,
+#       "totalUsers": 2847,
+#       "dateRange": {
+#         "start": "2024-11-01T00:00:00.000Z",
+#         "end": "2024-11-30T23:59:59.999Z"
+#       }
+#     },
+#     "productAnalytics": {
+#       "byStatus": [
+#         { "_id": "active", "count": 140 },
+#         { "_id": "inactive", "count": 16 }
+#       ],
+#       "total": 156
+#     },
+#     "orderAnalytics": {
+#       "delivered_razorpay": {
+#         "count": 450,
+#         "avgOrderValue": 650,
+#         "totalRevenue": 292500
+#       },
+#       "processing_cod": {
+#         "count": 89,
+#         "avgOrderValue": 420,
+#         "totalRevenue": 37380
+#       }
+#     },
+#     "customerAnalytics": {
+#       "acquisitionTrend": [
+#         {
+#           "_id": { "month": 11, "year": 2024 },
+#           "newCustomers": 245
+#         }
+#       ],
+#       "total": 2847
+#     },
+#     "conversionMetrics": {
+#       "totalOrders": 1235,
+#       "paidOrders": 1100,
+#       "cancelledOrders": 76,
+#       "deliveredOrders": 600
+#     },
+#     "topPerformingProducts": [
+#       {
+#         "_id": "product_id",
+#         "name": "Pure Radiance Oil",
+#         "category": "face-oil",
+#         "totalQuantitySold": 124,
+#         "totalRevenue": 49560,
+#         "uniqueOrders": 89,
+#         "avgPrice": 399,
+#         "conversionRate": 139.3
+#       }
+#     ],
+#     "categoryPerformance": [
+#       {
+#         "category": "face-oil",
+#         "totalSales": 89,
+#         "totalRevenue": 35640,
+#         "uniqueProducts": 8,
+#         "avgOrderValue": 400
+#       }
+#     ],
+#     "skinTypeAnalytics": [
+#       {
+#         "skinType": "oily",
+#         "totalSales": 156,
+#         "totalRevenue": 62400,
+#         "uniqueOrders": 112
+#       }
+#     ],
+#     "subscriptionAnalytics": [
+#       {
+#         "_id": {
+#           "status": "delivered",
+#           "interval": "monthly",
+#           "isActive": true
+#         },
+#         "count": 45,
+#         "totalRevenue": 22500
+#       }
+#     ],
+#     "filters": {
+#       "applied": "30d",
+#       "dateRange": {
+#         "start": "2024-11-01T00:00:00.000Z",
+#         "end": "2024-11-30T23:59:59.999Z"
+#       }
+#     }
+#   }
+# }
+###############################################

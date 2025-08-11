@@ -48,12 +48,14 @@ import couponController from '../controller/Coupons/coupon.controller.js'
 import authorization from '../middleware/authorization.js'
 import { EUserRole } from '../constant/application.js'
 import adminOrderController from '../controller/Order/admin.order.controller.js'
+import adminDashboardController from '../controller/Admin/admin.dashboard.controller.js'
 import uploadController from '../controller/Upload/upload.controller.js'
 import { uploadFiles } from '../middleware/multerHandler.js'
 import { createReviewSchema, getProductReviewsSchema, getReviewsQuerySchema, reviewIdSchema, updateReviewSchema } from '../schema/review.schema.js'
 import reviewController from '../controller/Review/review.controller.js'
 import adminReviewController from '../controller/Review/adminReview.controller.js'
 import rocketshipwebhookController from '../controller/WebHook/rocketshipwebhook.controller.js'
+import { getDashboardStatsQuerySchema, getAnalyticsStatsQuerySchema } from '../schema/dashboard.schema.js'
 
 const router = Router()
 
@@ -316,6 +318,23 @@ router.post(
     authorization([EUserRole.ADMIN]),
     validateRequest(subscriptionIdSchema, 'params'),
     adminOrderController.createSubscriptionDelivery
+)
+
+// Admin Dashboard Routes
+router.get('/admin/dashboard/health', adminDashboardController.self)
+router.get(
+    '/admin/dashboard/stats',
+    authentication,
+    authorization([EUserRole.ADMIN]),
+    validateRequest(getDashboardStatsQuerySchema, 'query'),
+    adminDashboardController.getDashboardStats
+)
+router.get(
+    '/admin/dashboard/analytics',
+    authentication,
+    authorization([EUserRole.ADMIN]),
+    validateRequest(getAnalyticsStatsQuerySchema, 'query'),
+    adminDashboardController.getAnalyticsStats
 )
 
 // USer Review Routes
