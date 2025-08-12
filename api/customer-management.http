@@ -1,0 +1,167 @@
+@baseUrl = http://localhost:5000/v1
+@contentType = application/json
+
+# Admin Access Token (replace with actual admin token)
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODk5YTdkMDgyZTA5NjhmOWE4ZGJmNDEiLCJpYXQiOjE3NTQ5MDA0NDIsImV4cCI6MTc1NDk4Njg0Mn0.GeaR2Icdr8PvAoLUPEbJ1PtPUFV0W8d1Wj4Dc9ReKk8
+
+# Sample User ID (replace with actual user ID)
+@userId = 6863830de469303e3299d59a
+
+###
+# Check Customer Management Service Health
+GET {{baseUrl}}/admin/customers/health
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 1. Get All Customers - Basic
+GET {{baseUrl}}/admin/customers
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 2. Get All Customers - With Search
+GET {{baseUrl}}/admin/customers?search=john&page=1&limit=10
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 3. Get All Customers - With Status Filter
+GET {{baseUrl}}/admin/customers?status=active&sortBy=createdAt&sortOrder=desc
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 4. Get All Customers - With Pagination
+GET {{baseUrl}}/admin/customers?page=2&limit=5&sortBy=firstName&sortOrder=asc
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 5. Get All Customers - Full Search with Email
+GET {{baseUrl}}/admin/customers?search=example@email.com&status=active&page=1&limit=20
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 6. Get User Details by ID
+GET {{baseUrl}}/admin/customers/{{userId}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 7. Get User Orders - Basic
+GET {{baseUrl}}/admin/customers/{{userId}}/orders
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 8. Get User Orders - With Status Filter
+GET {{baseUrl}}/admin/customers/{{userId}}/orders?status=delivered&page=1&limit=10
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 9. Get User Orders - With Type Filter
+GET {{baseUrl}}/admin/customers/{{userId}}/orders?type=subscription&sortBy=createdAt&sortOrder=desc
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 10. Get User Orders - With Pagination
+GET {{baseUrl}}/admin/customers/{{userId}}/orders?page=2&limit=5&sortBy=pricing.total&sortOrder=desc
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 11. Get User Orders - Multiple Filters
+GET {{baseUrl}}/admin/customers/{{userId}}/orders?status=pending&type=one_time&page=1&limit=20
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 12. Get User Reviews - Basic
+GET {{baseUrl}}/admin/customers/{{userId}}/reviews
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 13. Get User Reviews - With Rating Filter
+GET {{baseUrl}}/admin/customers/{{userId}}/reviews?rating=5&page=1&limit=10
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 14. Get User Reviews - With Pagination and Sorting
+GET {{baseUrl}}/admin/customers/{{userId}}/reviews?page=1&limit=5&sortBy=rating&sortOrder=desc
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 15. Get User Reviews - All Low Ratings
+GET {{baseUrl}}/admin/customers/{{userId}}/reviews?rating=1&sortBy=createdAt&sortOrder=desc
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 16. Get User Reviews - All High Ratings
+GET {{baseUrl}}/admin/customers/{{userId}}/reviews?rating=5&sortBy=createdAt&sortOrder=asc
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# Test Cases for Error Handling
+
+# 17. Get Non-existent User Details
+GET {{baseUrl}}/admin/customers/507f1f77bcf86cd799439011
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 18. Get Orders for Non-existent User
+GET {{baseUrl}}/admin/customers/507f1f77bcf86cd799439011/orders
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 19. Get Reviews for Non-existent User
+GET {{baseUrl}}/admin/customers/507f1f77bcf86cd799439011/reviews
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 20. Unauthorized Access (no token)
+GET {{baseUrl}}/admin/customers
+Content-Type: {{contentType}}
+
+###
+# Edge Cases
+
+# 21. Get Customers with Invalid Status
+GET {{baseUrl}}/admin/customers?status=invalid_status
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 22. Get Orders with Invalid Status
+GET {{baseUrl}}/admin/customers/{{userId}}/orders?status=invalid_status
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 23. Get Reviews with Invalid Rating
+GET {{baseUrl}}/admin/customers/{{userId}}/reviews?rating=10
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 24. Get Customers with Large Page Number
+GET {{baseUrl}}/admin/customers?page=1000&limit=20
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
+
+###
+# 25. Get Orders with Zero Limit
+GET {{baseUrl}}/admin/customers/{{userId}}/orders?page=1&limit=0
+Content-Type: {{contentType}}
+Authorization: Bearer {{adminToken}}
