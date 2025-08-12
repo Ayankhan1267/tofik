@@ -80,23 +80,26 @@ const getDashboardStats = async (req, res, next) => {
 
         // Parallel execution for better performance
         const [
-            totalRevenue,
-            totalOrders,
+            // Enhanced Revenue Analytics
+            totalRevenueStats,
+            codStats,
+            prepaidStats,
+            orderCounts,
             orderStatusBreakdown,
-            todayStats,
             customerCount,
             productCount,
+            todayStats,
             revenueOverTime,
             topProducts,
             categoryDistribution,
             recentOrders
         ] = await Promise.all([
-            // Total Revenue (excluding cancelled orders)
+            // 1) Total Revenue - Payment Complete and Delivered
             orderModel.aggregate([
                 {
                     $match: {
                         ...matchCondition,
-                        status: { $nin: [EOrderStatus.CANCELLED] },
+                        status: EOrderStatus.DELIVERED,
                         'payment.status': EPaymentStatus.SUCCESS
                     }
                 },
@@ -109,17 +112,57 @@ const getDashboardStats = async (req, res, next) => {
                 }
             ]),
 
-            // Total Orders
+            // COD Revenue Analytics
             orderModel.aggregate([
                 {
                     $match: {
                         ...matchCondition,
-                        status: { $nin: [EOrderStatus.CANCELLED] }
+                        'payment.method': 'cod'
                     }
                 },
                 {
                     $group: {
-                        _id: null,
+                        _id: {
+                            status: '$status',
+                            paymentStatus: '$payment.status'
+                        },
+                        revenue: { $sum: '$pricing.total' },
+                        count: { $sum: 1 }
+                    }
+                }
+            ]),
+
+            // Prepaid Revenue Analytics
+            orderModel.aggregate([
+                {
+                    $match: {
+                        ...matchCondition,
+                        'payment.method': { $ne: 'cod' }
+                    }
+                },
+                {
+                    $group: {
+                        _id: {
+                            status: '$status',
+                            paymentStatus: '$payment.status'
+                        },
+                        revenue: { $sum: '$pricing.total' },
+                        count: { $sum: 1 }
+                    }
+                }
+            ]),
+
+            // Order Count Analytics
+            orderModel.aggregate([
+                {
+                    $match: matchCondition
+                },
+                {
+                    $group: {
+                        _id: {
+                            paymentMethod: '$payment.method',
+                            status: '$status'
+                        },
                         count: { $sum: 1 }
                     }
                 }
@@ -147,7 +190,20 @@ const getDashboardStats = async (req, res, next) => {
                 }
             ]),
 
-            // Today's Stats
+            // Customer Count
+            userModel.countDocuments({
+                createdAt: {
+                    $gte: dateRange.start,
+                    $lte: dateRange.end
+                }
+            }),
+
+            // Active Products Count
+            productModel.countDocuments({
+                status: 'active'
+            }),
+
+            // Enhanced Today's Stats
             (async () => {
                 const todayRange = getDateRange('today')
                 return await orderModel.aggregate([
@@ -161,39 +217,17 @@ const getDashboardStats = async (req, res, next) => {
                     },
                     {
                         $group: {
-                            _id: '$status',
+                            _id: {
+                                status: '$status',
+                                paymentMethod: '$payment.method',
+                                paymentStatus: '$payment.status'
+                            },
                             count: { $sum: 1 },
-                            revenue: {
-                                $sum: {
-                                    $cond: [
-                                        {
-                                            $and: [
-                                                { $eq: ['$payment.status', EPaymentStatus.SUCCESS] },
-                                                { $ne: ['$status', EOrderStatus.CANCELLED] }
-                                            ]
-                                        },
-                                        '$pricing.total',
-                                        0
-                                    ]
-                                }
-                            }
+                            revenue: { $sum: '$pricing.total' }
                         }
                     }
                 ])
             })(),
-
-            // Customer Count
-            userModel.countDocuments({
-                createdAt: {
-                    $gte: dateRange.start,
-                    $lte: dateRange.end
-                }
-            }),
-
-            // Active Products Count
-            productModel.countDocuments({
-                status: 'active'
-            }),
 
             // Revenue Over Time (Daily breakdown)
             orderModel.aggregate([
@@ -316,7 +350,128 @@ const getDashboardStats = async (req, res, next) => {
                 .lean()
         ])
 
-        // Process order status breakdown
+        // Calculate COD Revenue Metrics
+        let codProcessingRevenue = 0
+        let codCancelledRtpRevenue = 0
+        let codTotalRevenue = 0
+
+        codStats.forEach(stat => {
+            const { status, paymentStatus } = stat._id
+            const revenue = stat.revenue
+            const processingStatuses = ['confirmed', 'processing', 'shipped']
+            const cancelledRtpStatuses = ['pending', 'cancelled', 'refunded', 'returned']
+
+            if (paymentStatus === EPaymentStatus.SUCCESS) {
+                if (status === EOrderStatus.DELIVERED) {
+                    codTotalRevenue += revenue
+                } else if (processingStatuses.includes(status)) {
+                    codProcessingRevenue += revenue
+                }
+            } else if (cancelledRtpStatuses.includes(status)) {
+                codCancelledRtpRevenue += revenue
+            }
+        })
+
+        // Calculate Prepaid Revenue Metrics
+        let prepaidProcessingRevenue = 0
+        let prepaidCancelledRtpRevenue = 0
+        let prepaidTotalRevenue = 0
+
+        prepaidStats.forEach(stat => {
+            const { status, paymentStatus } = stat._id
+            const revenue = stat.revenue
+            const processingStatuses = ['confirmed', 'processing', 'shipped']
+            const cancelledRtpStatuses = ['pending', 'cancelled', 'refunded', 'returned']
+
+            if (paymentStatus === EPaymentStatus.SUCCESS) {
+                if (status === EOrderStatus.DELIVERED) {
+                    prepaidTotalRevenue += revenue
+                } else if (processingStatuses.includes(status)) {
+                    prepaidProcessingRevenue += revenue
+                }
+            } else if (cancelledRtpStatuses.includes(status)) {
+                prepaidCancelledRtpRevenue += revenue
+            }
+        })
+
+        // Process Order Counts
+        let totalOrders = 0
+        let totalCodOrders = 0
+        let totalPrepaidOrders = 0
+
+        orderCounts.forEach(order => {
+            const count = order.count
+            totalOrders += count
+            
+            if (order._id.paymentMethod === 'cod') {
+                totalCodOrders += count
+            } else {
+                totalPrepaidOrders += count
+            }
+        })
+
+        // Process Today's Enhanced Stats
+        const todayBreakdown = {
+            totalOrders: 0,
+            totalRevenue: 0,
+            totalPendingRevenue: 0,
+            totalCodOrders: 0,
+            totalPrepaidOrders: 0,
+            totalPendingPaymentFailOrders: 0,
+            totalProcessingOrders: 0,
+            totalShipped: 0,
+            totalDelivered: 0,
+            totalCancelled: 0,
+            totalRefunded: 0,
+            totalReturned: 0
+        }
+
+        todayStats.forEach(stat => {
+            const { status, paymentMethod, paymentStatus } = stat._id
+            const count = stat.count
+            const revenue = stat.revenue
+
+            todayBreakdown.totalOrders += count
+            
+            if (paymentStatus === EPaymentStatus.SUCCESS) {
+                todayBreakdown.totalRevenue += revenue
+            } else {
+                todayBreakdown.totalPendingRevenue += revenue
+            }
+
+            if (paymentMethod === 'cod') {
+                todayBreakdown.totalCodOrders += count
+            } else {
+                todayBreakdown.totalPrepaidOrders += count
+            }
+
+            if (paymentStatus !== EPaymentStatus.SUCCESS) {
+                todayBreakdown.totalPendingPaymentFailOrders += count
+            }
+
+            switch (status) {
+                case EOrderStatus.PROCESSING:
+                    todayBreakdown.totalProcessingOrders += count
+                    break
+                case EOrderStatus.SHIPPED:
+                    todayBreakdown.totalShipped += count
+                    break
+                case EOrderStatus.DELIVERED:
+                    todayBreakdown.totalDelivered += count
+                    break
+                case EOrderStatus.CANCELLED:
+                    todayBreakdown.totalCancelled += count
+                    break
+                case EOrderStatus.REFUNDED:
+                    todayBreakdown.totalRefunded += count
+                    break
+                case EOrderStatus.RETURNED:
+                    todayBreakdown.totalReturned += count
+                    break
+            }
+        })
+
+        // Process order status breakdown with all statuses
         const statusStats = {
             pending: { count: 0, revenue: 0 },
             confirmed: { count: 0, revenue: 0 },
@@ -324,7 +479,8 @@ const getDashboardStats = async (req, res, next) => {
             shipped: { count: 0, revenue: 0 },
             delivered: { count: 0, revenue: 0 },
             cancelled: { count: 0, revenue: 0 },
-            refunded: { count: 0, revenue: 0 }
+            refunded: { count: 0, revenue: 0 },
+            returned: { count: 0, revenue: 0 }
         }
 
         orderStatusBreakdown.forEach(status => {
@@ -333,25 +489,6 @@ const getDashboardStats = async (req, res, next) => {
                     count: status.count,
                     revenue: status.revenue
                 }
-            }
-        })
-
-        // Process today's stats
-        const todayBreakdown = {
-            orders: 0,
-            revenue: 0,
-            pending: 0,
-            processing: 0,
-            shipped: 0,
-            delivered: 0,
-            cancelled: 0
-        }
-
-        todayStats.forEach(stat => {
-            todayBreakdown.orders += stat.count
-            todayBreakdown.revenue += stat.revenue
-            if (todayBreakdown[stat._id] !== undefined) {
-                todayBreakdown[stat._id] = stat.count
             }
         })
 
@@ -398,8 +535,7 @@ const getDashboardStats = async (req, res, next) => {
             return ((current - previous) / previous) * 100
         }
 
-        const currentRevenue = totalRevenue[0]?.totalRevenue || 0
-        const currentOrders = totalOrders[0]?.count || 0
+        const currentTotalRevenue = totalRevenueStats[0]?.totalRevenue || 0
         const prevRevenue = previousRevenue[0]?.totalRevenue || 0
 
         res.status(200).json({
@@ -407,13 +543,39 @@ const getDashboardStats = async (req, res, next) => {
             message: responseMessage.SUCCESS,
             data: {
                 overview: {
-                    totalRevenue: currentRevenue,
-                    totalOrders: currentOrders,
-                    totalCustomers: customerCount,
+                    // 1) Total Revenue (Delivered + Payment Success)
+                    totalRevenue: currentTotalRevenue,
+                    
+                    // 2) COD Processing Revenue  
+                    codProcessingRevenue: codProcessingRevenue,
+                    
+                    // 3) Total COD Revenue (Delivered)
+                    totalCodRevenue: codTotalRevenue,
+                    
+                    // 4) COD Cancelled/RTP Revenue
+                    codCancelledRtpRevenue: codCancelledRtpRevenue,
+                    
+                    // 5) Prepaid Processing Revenue
+                    prepaidProcessingRevenue: prepaidProcessingRevenue,
+                    
+                    // 6) Total Prepaid Revenue (Delivered)
+                    totalPrepaidRevenue: prepaidTotalRevenue,
+                    
+                    // 7) Prepaid Cancelled/RTP Revenue
+                    prepaidCancelledRtpRevenue: prepaidCancelledRtpRevenue,
+                    
+                    // 8) Order Counts
+                    totalOrders: totalOrders,
+                    totalCodOrders: totalCodOrders,
+                    totalPrepaidOrders: totalPrepaidOrders,
+                    
+                    // 9) Active Products & Customers
                     activeProducts: productCount,
+                    totalCustomers: customerCount,
+                    
                     growth: {
-                        revenue: calculateGrowth(currentRevenue, prevRevenue),
-                        orders: calculateGrowth(currentOrders, previousOrders),
+                        revenue: calculateGrowth(currentTotalRevenue, prevRevenue),
+                        orders: calculateGrowth(totalOrders, previousOrders),
                         customers: calculateGrowth(customerCount, previousCustomers)
                     }
                 },

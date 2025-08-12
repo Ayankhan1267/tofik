@@ -1,7 +1,7 @@
 ### Admin Dashboard API Tests
 
 @baseURL = http://localhost:5000/v1
-@token = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODk5YTdkMDgyZTA5NjhmOWE4ZGJmNDEiLCJpYXQiOjE3NTQ5MDA0NDIsImV4cCI6MTc1NDk4Njg0Mn0.GeaR2Icdr8PvAoLUPEbJ1PtPUFV0W8d1Wj4Dc9ReKk8
+@token = Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODk5YTdkMDgyZTA5NjhmOWE4ZGJmNDEiLCJpYXQiOjE3NTUwMDEwMTQsImV4cCI6MTc1NTA4NzQxNH0.fS9g5MHbm2PQ2mechzBWShMs1xkut9JGuoj1w0bN9go
 
 ### Health Check - Admin Dashboard Controller
 GET {{baseURL}}/admin/dashboard/health
@@ -59,16 +59,58 @@ GET {{baseURL}}/admin/dashboard/analytics?startDate=2024-01-01&endDate=2024-12-3
 Authorization: {{token}}
 
 ###############################################
-# Dashboard Stats API Response Structure:
+# Enhanced Dashboard Testing Scenarios
+###############################################
+
+### Test Enhanced Overview Stats - All Time Range
+GET {{baseURL}}/admin/dashboard/stats
+Authorization: {{token}}
+Content-Type: application/json
+
+### Test Enhanced Today Breakdown
+GET {{baseURL}}/admin/dashboard/stats?filter=today
+Authorization: {{token}}
+Content-Type: application/json
+
+### Test Revenue Analytics - Current Month
+GET {{baseURL}}/admin/dashboard/stats?filter=30d
+Authorization: {{token}}
+Content-Type: application/json
+
+### Test Revenue Analytics - Quarter
+GET {{baseURL}}/admin/dashboard/stats?filter=90d
+Authorization: {{token}}
+Content-Type: application/json
+
+### Test COD vs Prepaid Analysis - Last Week
+GET {{baseURL}}/admin/dashboard/stats?filter=7d
+Authorization: {{token}}
+Content-Type: application/json
+
+### Test Revenue Breakdown - Custom Date Range (Last 3 months)
+GET {{baseURL}}/admin/dashboard/stats?startDate=2024-09-01&endDate=2024-12-31
+Authorization: {{token}}
+Content-Type: application/json
+
+###############################################
+# Enhanced Dashboard Stats API Response Structure:
 # {
 #   "success": true,
 #   "message": "Data fetched successfully",
 #   "data": {
 #     "overview": {
-#       "totalRevenue": 328000,
-#       "totalOrders": 1235,
-#       "totalCustomers": 2847,
-#       "activeProducts": 156,
+#       "totalRevenue": 328000,              // Total Revenue (Delivered + Payment Success)
+#       "codProcessingRevenue": 45000,       // COD Processing Revenue (confirmed/processing/shipped + success)
+#       "totalCodRevenue": 89000,            // Total COD Revenue (delivered + success)
+#       "codCancelledRtpRevenue": 12000,     // COD Cancelled/RTP Revenue (pending/cancelled/refunded/returned + !success)
+#       "prepaidProcessingRevenue": 78000,   // Prepaid Processing Revenue (confirmed/processing/shipped + success)
+#       "totalPrepaidRevenue": 239000,       // Total Prepaid Revenue (delivered + success)
+#       "prepaidCancelledRtpRevenue": 8000,  // Prepaid Cancelled/RTP Revenue (pending/cancelled/refunded/returned + !success)
+#       "totalOrders": 1235,                 // Total Orders
+#       "totalCodOrders": 456,               // Total COD Orders
+#       "totalPrepaidOrders": 779,           // Total Prepaid Orders
+#       "activeProducts": 156,               // Active Products
+#       "totalCustomers": 2847,              // Total Customers
 #       "growth": {
 #         "revenue": 12.5,
 #         "orders": 8.2,
@@ -76,13 +118,18 @@ Authorization: {{token}}
 #       }
 #     },
 #     "todayStats": {
-#       "orders": 45,
-#       "revenue": 12500,
-#       "pending": 12,
-#       "processing": 18,
-#       "shipped": 10,
-#       "delivered": 5,
-#       "cancelled": 2
+#       "totalOrders": 45,                   // Total orders today
+#       "totalRevenue": 12500,               // Total revenue today (success payments)
+#       "totalPendingRevenue": 3200,         // Total pending revenue (pending/failed payments)
+#       "totalCodOrders": 18,                // Total COD orders today
+#       "totalPrepaidOrders": 27,            // Total Prepaid orders today
+#       "totalPendingPaymentFailOrders": 8,  // Total pending/payment fail orders today
+#       "totalProcessingOrders": 15,         // Total processing orders today
+#       "totalShipped": 10,                  // Total shipped today
+#       "totalDelivered": 5,                 // Total delivered today
+#       "totalCancelled": 2,                 // Total cancelled today
+#       "totalRefunded": 1,                  // Total refunded today
+#       "totalReturned": 0                   // Total returned today
 #     },
 #     "orderStats": {
 #       "pending": { "count": 120, "revenue": 35000 },
@@ -90,7 +137,9 @@ Authorization: {{token}}
 #       "processing": { "count": 150, "revenue": 45000 },
 #       "shipped": { "count": 200, "revenue": 65000 },
 #       "delivered": { "count": 600, "revenue": 180000 },
-#       "cancelled": { "count": 76, "revenue": 0 }
+#       "cancelled": { "count": 76, "revenue": 0 },
+#       "refunded": { "count": 34, "revenue": 15000 },
+#       "returned": { "count": 12, "revenue": 8000 }
 #     },
 #     "revenueOverTime": [
 #       { "date": "2024-12-01", "revenue": 5000, "orders": 15 },
