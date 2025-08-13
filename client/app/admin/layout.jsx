@@ -70,6 +70,12 @@ const sidebarItems = [
         isActive: (path) => path.startsWith('/admin/orders')
     },
     {
+        title: 'Customers',
+        icon: Users,
+        href: '/admin/customers',
+        isActive: (path) => path.startsWith('/admin/customers')
+    },
+    {
         title: 'Coupons',
         icon: Tag,
         href: '/admin/coupons',

@@ -14,7 +14,7 @@ const NewArrivals = () => {
         error
     } = useProducts({
         page: 1,
-        limit: 10,
+        limit: 20,
         badges: 'new-arrival',
         sortBy: 'createdAt',
         sortOrder: 'desc'

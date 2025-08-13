@@ -49,6 +49,7 @@ import authorization from '../middleware/authorization.js'
 import { EUserRole } from '../constant/application.js'
 import adminOrderController from '../controller/Order/admin.order.controller.js'
 import adminDashboardController from '../controller/Admin/admin.dashboard.controller.js'
+import adminCustomerController from '../controller/Admin/customer-management.controller.js'
 import uploadController from '../controller/Upload/upload.controller.js'
 import { uploadFiles } from '../middleware/multerHandler.js'
 import { createReviewSchema, getProductReviewsSchema, getReviewsQuerySchema, reviewIdSchema, updateReviewSchema } from '../schema/review.schema.js'
@@ -382,4 +383,32 @@ router.delete(
     validateRequest(reviewIdSchema, 'params'),
     adminReviewController.deleteReview
 )
+
+// Admin Customer Management Routes
+router.get('/admin/customers/health', adminCustomerController.self)
+router.get(
+    '/admin/customers',
+    authentication,
+    authorization([EUserRole.ADMIN]),
+    adminCustomerController.getAllCustomers
+)
+router.get(
+    '/admin/customers/:userId',
+    authentication,
+    authorization([EUserRole.ADMIN]),
+    adminCustomerController.getUserDetails
+)
+router.get(
+    '/admin/customers/:userId/orders',
+    authentication,
+    authorization([EUserRole.ADMIN]),
+    adminCustomerController.getUserOrders
+)
+router.get(
+    '/admin/customers/:userId/reviews',
+    authentication,
+    authorization([EUserRole.ADMIN]),
+    adminCustomerController.getReviewsByUserId
+)
+
 export default router
