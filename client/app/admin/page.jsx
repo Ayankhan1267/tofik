@@ -213,22 +213,6 @@ export default function AdminDashboard() {
                 </div>
             </div>
 
-            {/* Today's Snapshot */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {todayStats.map((s) => (
-                    <Card key={s.key}>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-xs font-medium text-gray-500">{s.label}</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-xl font-semibold text-gray-900">
-                                {s.isCurrency ? `₹${s.value?.toLocaleString?.() || s.value}` : s.value?.toLocaleString?.() || s.value}
-                            </div>
-                        </CardContent>
-                    </Card>
-                ))}
-            </div>
-
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Card>
@@ -371,13 +355,61 @@ export default function AdminDashboard() {
                 </Card>
             </div>
 
-            {/* Charts Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Revenue Chart */}
+            {/* Today's Snapshot */}
+            <h2 className="text-sm font-semibold text-gray-800">Today's Orders</h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                {todayStats.map((s) => (
+                    <Card key={s.key}>
+                        <CardHeader className="py-2">
+                            <CardTitle className="text-[11px] font-medium text-gray-500">{s.label}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="py-2">
+                            <div className="text-base font-semibold text-gray-900">
+                                {s.isCurrency ? `₹${s.value?.toLocaleString?.() || s.value}` : s.value?.toLocaleString?.() || s.value}
+                            </div>
+                        </CardContent>
+                    </Card>
+                ))}
+            </div>
+
+            {/* Order Status Breakdown */}
+            <div className="grid grid-cols-1 gap-6">
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-lg font-semibold text-gray-900">Revenue Overview</CardTitle>
-                        <CardDescription>Monthly revenue and order trends</CardDescription>
+                        <CardTitle className="text-lg font-semibold text-gray-900">Order Status</CardTitle>
+                        <CardDescription>Orders and revenue by status</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {orderStatusData.map((s) => (
+                                <div
+                                    key={s.key}
+                                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                    <div className="flex items-center gap-3">
+                                        <Badge
+                                            className={s.color}
+                                            variant="secondary">
+                                            {s.label}
+                                        </Badge>
+                                        <span className="text-sm text-gray-600">{s.count} orders</span>
+                                    </div>
+                                    <div className="text-right">
+                                        <p className="text-sm text-gray-500">Revenue</p>
+                                        <p className="font-semibold text-gray-900">₹{s.revenue?.toLocaleString?.() || s.revenue}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+
+            {/* Revenue Over Time + Category Distribution */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-lg font-semibold text-gray-900">Revenue Over Time</CardTitle>
+                        <CardDescription>Daily revenue and order counts</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <ChartContainer
@@ -410,11 +442,10 @@ export default function AdminDashboard() {
                     </CardContent>
                 </Card>
 
-                {/* Category Distribution */}
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-lg font-semibold text-gray-900">Sales by Category</CardTitle>
-                        <CardDescription>Product category performance</CardDescription>
+                        <CardTitle className="text-lg font-semibold text-gray-900">Category Distribution</CardTitle>
+                        <CardDescription>Share of sales by category</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="h-[300px] flex items-center justify-center">
@@ -471,129 +502,94 @@ export default function AdminDashboard() {
                 </Card>
             </div>
 
-            {/* Bottom Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Recent Orders */}
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between">
-                        <div>
-                            <CardTitle className="text-lg font-semibold text-gray-900">Recent Orders</CardTitle>
-                            <CardDescription>Latest customer orders</CardDescription>
-                        </div>
-                        <Button
-                            variant="outline"
-                            size="sm">
-                            <Eye className="w-4 h-4 mr-2" />
-                            View All
-                        </Button>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="space-y-4">
-                            {recentOrders.map((order) => (
-                                <div
-                                    key={order.id}
-                                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                                    <div className="flex-1">
-                                        <div className="flex items-center gap-3">
-                                            <span className="font-medium text-gray-900">{order.id}</span>
-                                            <Badge
-                                                variant={order.status === 'delivered' ? 'default' : 'secondary'}
-                                                className={
-                                                    order.status === 'delivered'
-                                                        ? 'bg-green-100 text-green-700'
-                                                        : order.status === 'shipped'
-                                                          ? 'bg-blue-100 text-blue-700'
-                                                          : order.status === 'processing'
-                                                            ? 'bg-yellow-100 text-yellow-700'
-                                                            : 'bg-gray-100 text-gray-700'
-                                                }>
-                                                {order.status}
-                                            </Badge>
-                                        </div>
-                                        <p className="text-sm text-gray-600 mt-1">{order.customer}</p>
-                                        <p className="text-xs text-gray-500">{order.product}</p>
+            {/* Top Products */}
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between">
+                    <div>
+                        <CardTitle className="text-lg font-semibold text-gray-900">Top Products</CardTitle>
+                        <CardDescription>Best performing products</CardDescription>
+                    </div>
+                    <Button
+                        variant="outline"
+                        size="sm">
+                        <Eye className="w-4 h-4 mr-2" />
+                        View All
+                    </Button>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-4">
+                        {topProducts.map((product, index) => (
+                            <div
+                                key={product.name}
+                                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div className="flex items-center gap-3">
+                                    <div className="w-8 h-8 bg-teal-100 rounded-full flex items-center justify-center">
+                                        <span className="text-sm font-semibold text-teal-700">#{index + 1}</span>
                                     </div>
-                                    <div className="text-right">
-                                        <p className="font-semibold text-gray-900">₹{order.amount}</p>
+                                    <div>
+                                        <p className="font-medium text-gray-900">{product.name}</p>
+                                        <p className="text-sm text-gray-600">{product.sales} sales</p>
                                     </div>
                                 </div>
-                            ))}
-                        </div>
-                    </CardContent>
-                </Card>
-
-                {/* Top Products */}
-                <Card>
-                    <CardHeader className="flex flex-row items-center justify-between">
-                        <div>
-                            <CardTitle className="text-lg font-semibold text-gray-900">Top Products</CardTitle>
-                            <CardDescription>Best performing products this month</CardDescription>
-                        </div>
-                        <Button
-                            variant="outline"
-                            size="sm">
-                            <Eye className="w-4 h-4 mr-2" />
-                            View All
-                        </Button>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="space-y-4">
-                            {topProducts.map((product, index) => (
-                                <div
-                                    key={product.name}
-                                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 bg-teal-100 rounded-full flex items-center justify-center">
-                                            <span className="text-sm font-semibold text-teal-700">#{index + 1}</span>
-                                        </div>
-                                        <div>
-                                            <p className="font-medium text-gray-900">{product.name}</p>
-                                            <p className="text-sm text-gray-600">{product.sales} sales</p>
-                                        </div>
-                                    </div>
-                                    <div className="text-right flex items-center gap-2">
-                                        <div>
-                                            <p className="font-semibold text-gray-900">₹{product.revenue?.toLocaleString?.() || product.revenue}</p>
-                                        </div>
+                                <div className="text-right flex items-center gap-2">
+                                    <div>
+                                        <p className="font-semibold text-gray-900">₹{product.revenue?.toLocaleString?.() || product.revenue}</p>
                                     </div>
                                 </div>
-                            ))}
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
+                            </div>
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
 
-            {/* Order Status Breakdown */}
-            <div className="grid grid-cols-1 gap-6">
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="text-lg font-semibold text-gray-900">Order Status</CardTitle>
-                        <CardDescription>Orders and revenue by status</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {orderStatusData.map((s) => (
-                                <div
-                                    key={s.key}
-                                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+            {/* Recent Orders */}
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between">
+                    <div>
+                        <CardTitle className="text-lg font-semibold text-gray-900">Recent Orders</CardTitle>
+                        <CardDescription>Latest customer orders</CardDescription>
+                    </div>
+                    <Button
+                        variant="outline"
+                        size="sm">
+                        <Eye className="w-4 h-4 mr-2" />
+                        View All
+                    </Button>
+                </CardHeader>
+                <CardContent>
+                    <div className="space-y-4">
+                        {recentOrders.map((order) => (
+                            <div
+                                key={order.id}
+                                className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div className="flex-1">
                                     <div className="flex items-center gap-3">
+                                        <span className="font-medium text-gray-900">{order.id}</span>
                                         <Badge
-                                            className={s.color}
-                                            variant="secondary">
-                                            {s.label}
+                                            variant={order.status === 'delivered' ? 'default' : 'secondary'}
+                                            className={
+                                                order.status === 'delivered'
+                                                    ? 'bg-green-100 text-green-700'
+                                                    : order.status === 'shipped'
+                                                      ? 'bg-blue-100 text-blue-700'
+                                                      : order.status === 'processing'
+                                                        ? 'bg-yellow-100 text-yellow-700'
+                                                        : 'bg-gray-100 text-gray-700'
+                                            }>
+                                            {order.status}
                                         </Badge>
-                                        <span className="text-sm text-gray-600">{s.count} orders</span>
                                     </div>
-                                    <div className="text-right">
-                                        <p className="text-sm text-gray-500">Revenue</p>
-                                        <p className="font-semibold text-gray-900">₹{s.revenue?.toLocaleString?.() || s.revenue}</p>
-                                    </div>
+                                    <p className="text-sm text-gray-600 mt-1">{order.customer}</p>
+                                    <p className="text-xs text-gray-500">{order.product}</p>
                                 </div>
-                            ))}
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
+                                <div className="text-right">
+                                    <p className="font-semibold text-gray-900">₹{order.amount}</p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
         </div>
     )
 }
