@@ -14,7 +14,7 @@ const Combos = () => {
         error
     } = useProducts({
         page: 1,
-        limit: 10,
+        limit: 20,
         category: 'combos',
         sortBy: 'createdAt',
         sortOrder: 'desc'

@@ -135,6 +135,45 @@ export default function AdminDashboard() {
         }))
     }, [data])
 
+    const todayStats = useMemo(() => {
+        const t = data?.todayStats || {}
+        return [
+            { key: 'totalOrders', label: 'Today Orders', value: t.totalOrders || 0 },
+            { key: 'totalRevenue', label: 'Today Revenue', value: t.totalRevenue || 0, isCurrency: true },
+            { key: 'totalPendingRevenue', label: 'Pending Revenue', value: t.totalPendingRevenue || 0, isCurrency: true },
+            { key: 'totalCodOrders', label: 'COD Orders', value: t.totalCodOrders || 0 },
+            { key: 'totalPrepaidOrders', label: 'Prepaid Orders', value: t.totalPrepaidOrders || 0 },
+            { key: 'totalPendingPaymentFailOrders', label: 'Pending/Failed', value: t.totalPendingPaymentFailOrders || 0 },
+            { key: 'totalProcessingOrders', label: 'Processing', value: t.totalProcessingOrders || 0 },
+            { key: 'totalShipped', label: 'Shipped', value: t.totalShipped || 0 },
+            { key: 'totalDelivered', label: 'Delivered', value: t.totalDelivered || 0 },
+            { key: 'totalCancelled', label: 'Cancelled', value: t.totalCancelled || 0 },
+            { key: 'totalRefunded', label: 'Refunded', value: t.totalRefunded || 0 },
+            { key: 'totalReturned', label: 'Returned', value: t.totalReturned || 0 }
+        ]
+    }, [data])
+
+    const revenueBreakdown = useMemo(() => {
+        const o = data?.overview || {}
+        return {
+            cod: {
+                processing: o.codProcessingRevenue || 0,
+                delivered: o.totalCodRevenue || 0,
+                cancelledRtp: o.codCancelledRtpRevenue || 0
+            },
+            prepaid: {
+                processing: o.prepaidProcessingRevenue || 0,
+                delivered: o.totalPrepaidRevenue || 0,
+                cancelledRtp: o.prepaidCancelledRtpRevenue || 0
+            },
+            orders: {
+                total: o.totalOrders || 0,
+                cod: o.totalCodOrders || 0,
+                prepaid: o.totalPrepaidOrders || 0
+            }
+        }
+    }, [data])
+
     if (isLoading) {
         return (
             <div className="min-h-[50vh] grid place-items-center">
@@ -172,6 +211,22 @@ export default function AdminDashboard() {
                         Quick Actions
                     </Button>
                 </div>
+            </div>
+
+            {/* Today's Snapshot */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {todayStats.map((s) => (
+                    <Card key={s.key}>
+                        <CardHeader className="pb-2">
+                            <CardTitle className="text-xs font-medium text-gray-500">{s.label}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="text-xl font-semibold text-gray-900">
+                                {s.isCurrency ? `₹${s.value?.toLocaleString?.() || s.value}` : s.value?.toLocaleString?.() || s.value}
+                            </div>
+                        </CardContent>
+                    </Card>
+                ))}
             </div>
 
             {/* Stats Cards */}
@@ -231,6 +286,86 @@ export default function AdminDashboard() {
                             <TrendingUp className="h-3 w-3 text-green-500 mr-1" />
                             <span className="text-green-500">{overview.growth?.customers ? `${overview.growth.customers.toFixed(1)}%` : '0%'}</span>
                             <span className="text-gray-500 ml-1">from last month</span>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+
+            {/* Revenue Breakdown */}
+            <div className="grid grid-cols-1 gap-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-lg font-semibold text-gray-900">Revenue Breakdown</CardTitle>
+                        <CardDescription>COD vs Prepaid metrics and order split</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="p-4 bg-gray-50 rounded-lg">
+                                <p className="text-sm font-medium text-gray-700 mb-3">Cash on Delivery</p>
+                                <div className="space-y-2 text-sm">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-gray-600">Processing</span>
+                                        <span className="font-semibold">
+                                            ₹{revenueBreakdown.cod.processing?.toLocaleString?.() || revenueBreakdown.cod.processing}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-gray-600">Delivered</span>
+                                        <span className="font-semibold">
+                                            ₹{revenueBreakdown.cod.delivered?.toLocaleString?.() || revenueBreakdown.cod.delivered}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-gray-600">Cancelled/RTP</span>
+                                        <span className="font-semibold">
+                                            ₹{revenueBreakdown.cod.cancelledRtp?.toLocaleString?.() || revenueBreakdown.cod.cancelledRtp}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="p-4 bg-gray-50 rounded-lg">
+                                <p className="text-sm font-medium text-gray-700 mb-3">Prepaid</p>
+                                <div className="space-y-2 text-sm">
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-gray-600">Processing</span>
+                                        <span className="font-semibold">
+                                            ₹{revenueBreakdown.prepaid.processing?.toLocaleString?.() || revenueBreakdown.prepaid.processing}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-gray-600">Delivered</span>
+                                        <span className="font-semibold">
+                                            ₹{revenueBreakdown.prepaid.delivered?.toLocaleString?.() || revenueBreakdown.prepaid.delivered}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <span className="text-gray-600">Cancelled/RTP</span>
+                                        <span className="font-semibold">
+                                            ₹{revenueBreakdown.prepaid.cancelledRtp?.toLocaleString?.() || revenueBreakdown.prepaid.cancelledRtp}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div className="p-3 bg-gray-50 rounded-lg flex items-center justify-between text-sm">
+                                <span className="text-gray-600">Total Orders</span>
+                                <span className="font-semibold">
+                                    {revenueBreakdown.orders.total?.toLocaleString?.() || revenueBreakdown.orders.total}
+                                </span>
+                            </div>
+                            <div className="p-3 bg-gray-50 rounded-lg flex items-center justify-between text-sm">
+                                <span className="text-gray-600">COD Orders</span>
+                                <span className="font-semibold">
+                                    {revenueBreakdown.orders.cod?.toLocaleString?.() || revenueBreakdown.orders.cod}
+                                </span>
+                            </div>
+                            <div className="p-3 bg-gray-50 rounded-lg flex items-center justify-between text-sm">
+                                <span className="text-gray-600">Prepaid Orders</span>
+                                <span className="font-semibold">
+                                    {revenueBreakdown.orders.prepaid?.toLocaleString?.() || revenueBreakdown.orders.prepaid}
+                                </span>
+                            </div>
                         </div>
                     </CardContent>
                 </Card>

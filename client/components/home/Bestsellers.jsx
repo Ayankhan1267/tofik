@@ -31,12 +31,12 @@ const Bestsellers = () => {
     } = activeTab === 'trending'
         ? useProducts({
               page: 1,
-              limit: 10,
+              limit: 20,
               badges: 'trending'
           })
         : useProductsByCategory(activeTab, {
               page: 1,
-              limit: 10
+              limit: 20
           })
 
     // Transform API products to match ProductCard format

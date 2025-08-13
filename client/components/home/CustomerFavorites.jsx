@@ -14,7 +14,7 @@ const CustomerFavorites = () => {
         error
     } = useProducts({
         page: 1,
-        limit: 10,
+        limit: 20,
         badges: 'customer-favorite',
         sortBy: 'createdAt',
         sortOrder: 'desc'
@@ -113,4 +113,3 @@ const CustomerFavorites = () => {
 }
 
 export default CustomerFavorites
-
