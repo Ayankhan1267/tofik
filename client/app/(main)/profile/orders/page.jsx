@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import Image from 'next/image'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -150,6 +150,24 @@ const MyOrdersPage = () => {
         }
         return 'Standard'
     }
+
+    const normalizeTrackingShipments = (trackingDetails) => {
+        if (!trackingDetails) return []
+        if (trackingDetails.tracking_data) {
+            return [
+                {
+                    shipmentId: trackingDetails.tracking_data.awb_code || 'N/A',
+                    trackingData: trackingDetails.tracking_data
+                }
+            ]
+        }
+        return Object.entries(trackingDetails).map(([id, details]) => ({
+            shipmentId: id,
+            trackingData: details?.tracking_data || {}
+        }))
+    }
+
+    const shipments = useMemo(() => normalizeTrackingShipments(trackingData?.data?.trackingDetails), [trackingData])
 
     if (isLoading) {
         return (
@@ -357,22 +375,42 @@ const MyOrdersPage = () => {
                             <div className="bg-gray-50 rounded-lg p-4">
                                 <h4 className="font-medium mb-2">Order ID: {trackingData.data.orderId}</h4>
 
-                                {Object.entries(trackingData.data.trackingDetails || {}).map(([shipmentId, details]) => (
+                                {shipments.length === 0 && (
+                                    <div className="text-center py-6">
+                                        <Clock className="w-8 h-8 text-gray-400 mx-auto mb-2" />
+                                        <p className="text-sm text-gray-600">No tracking information available yet.</p>
+                                    </div>
+                                )}
+
+                                {shipments.map(({ shipmentId, trackingData: td }, idx) => (
                                     <div
-                                        key={shipmentId}
+                                        key={`${shipmentId}-${idx}`}
                                         className="space-y-3">
                                         <div className="flex justify-between items-center">
-                                            <span className="text-sm font-medium">Shipment ID: {shipmentId}</span>
+                                            <span className="text-sm font-medium">Shipment: {td.awb_code || shipmentId}</span>
                                         </div>
 
-                                        {details.tracking_data?.error ? (
+                                        {td.track_url ? (
+                                            <div className="rounded-md border border-teal-200 bg-teal-50 p-3 text-sm">
+                                                <p className="text-teal-800">
+                                                    Your shipment is in transit. Click the link to view full tracking details:
+                                                </p>
+                                                <a
+                                                    href={td.track_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-teal-700 underline break-all">
+                                                    {td.track_url}
+                                                </a>
+                                            </div>
+                                        ) : td.error ? (
                                             <div className="text-center py-6">
                                                 <Clock className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                                                <p className="text-sm text-gray-600">{details.tracking_data.error}</p>
+                                                <p className="text-sm text-gray-600">{td.error}</p>
                                             </div>
                                         ) : (
                                             <div className="space-y-2">
-                                                {details.tracking_data?.shipment_track?.map((track, index) => (
+                                                {td.shipment_track?.map((track, index) => (
                                                     <div
                                                         key={index}
                                                         className="border-l-2 border-gray-200 pl-4 pb-2">
