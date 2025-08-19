@@ -39,7 +39,10 @@ import {
     TrendingUp,
     Eye,
     Edit,
-    Tag
+    Tag,
+    AlertTriangle,
+    Image,
+    Store
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -86,6 +89,26 @@ const sidebarItems = [
         icon: BarChart3,
         href: '/admin/analytics',
         isActive: (path) => path.startsWith('/admin/analytics')
+    },
+    {
+        title: 'Inventory',
+        icon: Store,
+        href: '/admin/inventory',
+        isActive: (path) => path.startsWith('/admin/inventory'),
+        subItems: [
+            { title: 'Low Stock Alerts', href: '/admin/inventory/low-stock', icon: AlertTriangle },
+            { title: 'Stock Summary', href: '/admin/inventory/stock-summary', icon: Package }
+        ]
+    },
+    {
+        title: 'Banners',
+        icon: Image,
+        href: '/admin/banners',
+        isActive: (path) => path.startsWith('/admin/banners'),
+        subItems: [
+            { title: 'All Banners', href: '/admin/banners', icon: Eye },
+            { title: 'Add Banner', href: '/admin/banners/add', icon: Plus }
+        ]
     }
 ]
 

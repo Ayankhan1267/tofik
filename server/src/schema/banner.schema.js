@@ -1,74 +1,88 @@
-import Joi from 'joi'
+import { z } from 'zod'
 
-const createBannerSchema = Joi.object({
-    title: Joi.string().trim().min(1).max(100).required().messages({
-        'string.empty': 'Title is required',
-        'string.max': 'Title cannot exceed 100 characters',
-        'any.required': 'Title is required'
+export const createBannerSchema = z.object({
+    title: z.string({
+        required_error: 'Title is required'
+    }).trim().min(1, 'Title is required').max(100, 'Title cannot exceed 100 characters'),
+    description: z.string().trim().max(500, 'Description cannot exceed 500 characters').optional().default(''),
+    image: z.object({
+        url: z.string({
+            required_error: 'Image URL is required'
+        }).url('Invalid image URL format'),
+        altText: z.string().trim().optional().default('')
     }),
-    description: Joi.string().trim().max(500).allow('').optional(),
-    image: Joi.object({
-        url: Joi.string().uri().required().messages({
-            'string.uri': 'Invalid image URL format',
-            'any.required': 'Image URL is required'
-        }),
-        altText: Joi.string().trim().allow('').optional()
-    }).required(),
-    link: Joi.object({
-        url: Joi.string().uri().allow('').optional(),
-        text: Joi.string().trim().max(50).allow('').optional(),
-        target: Joi.string().valid('_self', '_blank').default('_self')
+    link: z.object({
+        url: z.string().url('Invalid link URL format').optional().or(z.literal('')),
+        text: z.string().trim().max(50, 'Link text cannot exceed 50 characters').optional().default(''),
+        target: z.enum(['_self', '_blank'], {
+            errorMap: () => ({ message: 'Target must be _self or _blank' })
+        }).default('_self')
     }).optional(),
-    isActive: Joi.boolean().default(false),
-    displayOrder: Joi.number().integer().min(0).default(0),
-    startDate: Joi.date().iso().optional(),
-    endDate: Joi.date().iso().min(Joi.ref('startDate')).optional()
-}).unknown(false)
+    isActive: z.boolean().default(false),
+    displayOrder: z.coerce.number().int('Display order must be an integer').min(0, 'Display order cannot be negative').default(0),
+    startDate: z.coerce.date('Invalid start date').optional(),
+    endDate: z.coerce.date('Invalid end date').optional()
+}).strict().superRefine((data, ctx) => {
+    if (data.startDate && data.endDate && data.startDate >= data.endDate) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'End date must be after start date',
+            path: ['endDate']
+        })
+    }
+})
 
-const updateBannerSchema = Joi.object({
-    title: Joi.string().trim().min(1).max(100).optional(),
-    description: Joi.string().trim().max(500).allow('').optional(),
-    image: Joi.object({
-        url: Joi.string().uri().required(),
-        altText: Joi.string().trim().allow('').optional()
+export const updateBannerSchema = z.object({
+    title: z.string().trim().min(1, 'Title is required').max(100, 'Title cannot exceed 100 characters').optional(),
+    description: z.string().trim().max(500, 'Description cannot exceed 500 characters').optional(),
+    image: z.object({
+        url: z.string().url('Invalid image URL format'),
+        altText: z.string().trim().optional()
     }).optional(),
-    link: Joi.object({
-        url: Joi.string().uri().allow('').optional(),
-        text: Joi.string().trim().max(50).allow('').optional(),
-        target: Joi.string().valid('_self', '_blank').optional()
+    link: z.object({
+        url: z.string().url('Invalid link URL format').optional().or(z.literal('')),
+        text: z.string().trim().max(50, 'Link text cannot exceed 50 characters').optional(),
+        target: z.enum(['_self', '_blank'], {
+            errorMap: () => ({ message: 'Target must be _self or _blank' })
+        }).optional()
     }).optional(),
-    isActive: Joi.boolean().optional(),
-    displayOrder: Joi.number().integer().min(0).optional(),
-    startDate: Joi.date().iso().optional(),
-    endDate: Joi.date().iso().min(Joi.ref('startDate')).optional()
-}).min(1).unknown(false)
+    isActive: z.boolean().optional(),
+    displayOrder: z.coerce.number().int('Display order must be an integer').min(0, 'Display order cannot be negative').optional(),
+    startDate: z.coerce.date('Invalid start date').optional(),
+    endDate: z.coerce.date('Invalid end date').optional()
+}).strict().superRefine((data, ctx) => {
+    if (data.startDate && data.endDate && data.startDate >= data.endDate) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: 'End date must be after start date',
+            path: ['endDate']
+        })
+    }
+}).refine((data) => Object.keys(data).length > 0, {
+    message: 'At least one field must be provided for update'
+})
 
-const getBannersQuerySchema = Joi.object({
-    page: Joi.number().integer().min(1).default(1),
-    limit: Joi.number().integer().min(1).max(50).default(10),
-    isActive: Joi.boolean().optional(),
-    sortBy: Joi.string().valid('displayOrder', 'createdAt', 'updatedAt', 'title').default('displayOrder'),
-    sortOrder: Joi.string().valid('asc', 'desc').default('asc')
-}).unknown(false)
+export const getBannersQuerySchema = z.object({
+    page: z.coerce.number().int('Page must be an integer').min(1, 'Page must be at least 1').default(1),
+    limit: z.coerce.number().int('Limit must be an integer').min(1, 'Limit must be at least 1').max(50, 'Limit cannot exceed 50').default(10),
+    isActive: z.coerce.boolean().optional(),
+    sortBy: z.enum(['displayOrder', 'createdAt', 'updatedAt', 'title'], {
+        errorMap: () => ({ message: 'Invalid sort field' })
+    }).default('displayOrder'),
+    sortOrder: z.enum(['asc', 'desc'], {
+        errorMap: () => ({ message: 'Sort order must be asc or desc' })
+    }).default('asc')
+}).strict()
 
-const bannerIdSchema = Joi.object({
-    id: Joi.string().regex(/^[0-9a-fA-F]{24}$/).required().messages({
-        'string.pattern.base': 'Invalid banner ID format',
-        'any.required': 'Banner ID is required'
+export const bannerIdSchema = z.object({
+    id: z.string({
+        required_error: 'Banner ID is required'
+    }).regex(/^[0-9a-fA-F]{24}$/, 'Invalid banner ID format')
+}).strict()
+
+export const toggleBannerStatusSchema = z.object({
+    isActive: z.boolean({
+        required_error: 'isActive field is required',
+        invalid_type_error: 'isActive must be a boolean value'
     })
-}).unknown(false)
-
-const toggleBannerStatusSchema = Joi.object({
-    isActive: Joi.boolean().required().messages({
-        'any.required': 'isActive field is required',
-        'boolean.base': 'isActive must be a boolean value'
-    })
-}).unknown(false)
-
-export {
-    createBannerSchema,
-    updateBannerSchema,
-    getBannersQuerySchema,
-    bannerIdSchema,
-    toggleBannerStatusSchema
-}
+}).strict()
