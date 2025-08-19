@@ -1,0 +1,212 @@
+### Banner Management API Documentation
+### Base URL: {{BASE_URL}}/admin/banners
+
+# Set environment variables
+@BASE_URL = http://localhost:5000
+@AUTH_TOKEN = Bearer your_jwt_token_here
+
+### 1. Create New Banner
+# Create a new banner (only one can be active at a time)
+POST {{BASE_URL}}/admin/banners
+Authorization: {{AUTH_TOKEN}}
+Content-Type: application/json
+
+{
+  "title": "Summer Sale 2024",
+  "description": "Get up to 50% off on all skincare products",
+  "image": {
+    "url": "https://example.com/banner-image.jpg",
+    "altText": "Summer Sale Banner"
+  },
+  "link": {
+    "url": "https://rabtnaturals.com/products?sale=summer",
+    "text": "Shop Now",
+    "target": "_blank"
+  },
+  "isActive": true,
+  "displayOrder": 1,
+  "startDate": "2024-06-01T00:00:00.000Z",
+  "endDate": "2024-08-31T23:59:59.999Z"
+}
+
+### 2. Get All Banners (Admin)
+# Get all banners with pagination and filtering
+GET {{BASE_URL}}/admin/banners?page=1&limit=10&isActive=true&sortBy=displayOrder&sortOrder=asc
+Authorization: {{AUTH_TOKEN}}
+
+### 3. Get All Banners - Filter by Active Status
+# Get only active banners
+GET {{BASE_URL}}/admin/banners?isActive=true&sortBy=createdAt&sortOrder=desc
+Authorization: {{AUTH_TOKEN}}
+
+### 4. Get Banner by ID
+# Get specific banner details
+GET {{BASE_URL}}/admin/banners/664f123456789abcdef12345
+Authorization: {{AUTH_TOKEN}}
+
+### 5. Update Banner
+# Update existing banner
+PUT {{BASE_URL}}/admin/banners/664f123456789abcdef12345
+Authorization: {{AUTH_TOKEN}}
+Content-Type: application/json
+
+{
+  "title": "Updated Summer Sale 2024",
+  "description": "Extended! Get up to 60% off on all skincare products",
+  "image": {
+    "url": "https://example.com/updated-banner-image.jpg",
+    "altText": "Updated Summer Sale Banner"
+  },
+  "link": {
+    "url": "https://rabtnaturals.com/products?sale=extended",
+    "text": "Shop Extended Sale",
+    "target": "_self"
+  },
+  "displayOrder": 2,
+  "endDate": "2024-09-15T23:59:59.999Z"
+}
+
+### 6. Toggle Banner Status (Activate/Deactivate)
+# Important: Setting isActive=true will automatically deactivate all other banners
+PATCH {{BASE_URL}}/admin/banners/664f123456789abcdef12345/status
+Authorization: {{AUTH_TOKEN}}
+Content-Type: application/json
+
+{
+  "isActive": true
+}
+
+### 7. Deactivate Banner
+# Deactivate a banner
+PATCH {{BASE_URL}}/admin/banners/664f123456789abcdef12345/status
+Authorization: {{AUTH_TOKEN}}
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### 8. Delete Banner
+# Permanently delete a banner
+DELETE {{BASE_URL}}/admin/banners/664f123456789abcdef12345
+Authorization: {{AUTH_TOKEN}}
+
+### 9. Get Active Banner (Public Route)
+# Get currently active banner for frontend display (no authentication required)
+GET {{BASE_URL}}/banners/active
+
+### Response Examples
+
+# Create/Update Banner Response:
+# {
+#   "success": true,
+#   "message": "Banner created successfully",
+#   "data": {
+#     "_id": "664f123456789abcdef12345",
+#     "title": "Summer Sale 2024",
+#     "description": "Get up to 50% off on all skincare products",
+#     "image": {
+#       "url": "https://example.com/banner-image.jpg",
+#       "altText": "Summer Sale Banner"
+#     },
+#     "link": {
+#       "url": "https://rabtnaturals.com/products?sale=summer",
+#       "text": "Shop Now",
+#       "target": "_blank"
+#     },
+#     "isActive": true,
+#     "displayOrder": 1,
+#     "startDate": "2024-06-01T00:00:00.000Z",
+#     "endDate": "2024-08-31T23:59:59.999Z",
+#     "createdBy": {
+#       "_id": "user_id",
+#       "firstName": "Admin",
+#       "lastName": "User",
+#       "email": "admin@example.com"
+#     },
+#     "updatedBy": {
+#       "_id": "user_id", 
+#       "firstName": "Admin",
+#       "lastName": "User",
+#       "email": "admin@example.com"
+#     },
+#     "createdAt": "2024-05-23T10:30:00.000Z",
+#     "updatedAt": "2024-05-23T10:30:00.000Z"
+#   }
+# }
+
+# Get All Banners Response:
+# {
+#   "success": true,
+#   "message": "Success",
+#   "data": {
+#     "banners": [...array of banner objects...],
+#     "pagination": {
+#       "currentPage": 1,
+#       "totalPages": 2,
+#       "totalItems": 15,
+#       "itemsPerPage": 10,
+#       "hasNextPage": true,
+#       "hasPrevPage": false
+#     }
+#   }
+# }
+
+# Get Active Banner Response (Public):
+# {
+#   "success": true,
+#   "message": "Success",
+#   "data": {
+#     "_id": "664f123456789abcdef12345",
+#     "title": "Summer Sale 2024",
+#     "description": "Get up to 50% off on all skincare products",
+#     "image": {
+#       "url": "https://example.com/banner-image.jpg",
+#       "altText": "Summer Sale Banner"
+#     },
+#     "link": {
+#       "url": "https://rabtnaturals.com/products?sale=summer",
+#       "text": "Shop Now",
+#       "target": "_blank"
+#     },
+#     "isActive": true,
+#     "displayOrder": 1,
+#     "startDate": "2024-06-01T00:00:00.000Z",
+#     "endDate": "2024-08-31T23:59:59.999Z",
+#     "createdAt": "2024-05-23T10:30:00.000Z",
+#     "updatedAt": "2024-05-23T10:30:00.000Z"
+#   }
+# }
+
+# Response when no active banner:
+# {
+#   "success": true,
+#   "message": "Success",
+#   "data": null
+# }
+
+### API Endpoints Summary:
+
+# POST /admin/banners - Create new banner (Admin only)
+# GET /admin/banners - Get all banners with pagination (Admin only)  
+# GET /admin/banners/:id - Get banner by ID (Admin only)
+# PUT /admin/banners/:id - Update banner (Admin only)
+# PATCH /admin/banners/:id/status - Toggle banner active status (Admin only)
+# DELETE /admin/banners/:id - Delete banner (Admin only)
+# GET /banners/active - Get active banner (Public route)
+
+### Query Parameters:
+
+# GET /admin/banners
+# - page: number (default: 1) - Page number for pagination
+# - limit: number (default: 10) - Items per page (max: 50)
+# - isActive: boolean (optional) - Filter by active status
+# - sortBy: string (default: 'displayOrder') - Sort field: displayOrder, createdAt, updatedAt, title
+# - sortOrder: string (default: 'asc') - Sort order: asc, desc
+
+### Important Notes:
+# 1. Only ONE banner can be active at any time
+# 2. Setting isActive=true on any banner automatically deactivates all others
+# 3. The banner model has middleware that enforces the single active banner rule
+# 4. Public route /banners/active respects startDate and endDate if set
+# 5. Admin routes require authentication and ADMIN role authorization

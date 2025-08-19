@@ -57,6 +57,10 @@ import reviewController from '../controller/Review/review.controller.js'
 import adminReviewController from '../controller/Review/adminReview.controller.js'
 import rocketshipwebhookController from '../controller/WebHook/rocketshipwebhook.controller.js'
 import { getDashboardStatsQuerySchema, getAnalyticsStatsQuerySchema } from '../schema/dashboard.schema.js'
+import lowStockController from '../controller/Admin/low-stock.controller.js'
+import bannerController from '../controller/Admin/banner.controller.js'
+import { getLowStockAlertsQuerySchema, getStockSummaryQuerySchema } from '../schema/lowStock.schema.js'
+import { createBannerSchema, updateBannerSchema, getBannersQuerySchema, bannerIdSchema, toggleBannerStatusSchema } from '../schema/banner.schema.js'
 
 const router = Router()
 
@@ -410,5 +414,70 @@ router.get(
     authorization([EUserRole.ADMIN]),
     adminCustomerController.getReviewsByUserId
 )
+
+// Admin Low Stock Alerts Routes
+router.get(
+    '/admin/inventory/low-stock',
+    authentication,
+    authorization([EUserRole.ADMIN]),
+    validateRequest(getLowStockAlertsQuerySchema, 'query'),
+    lowStockController.getLowStockAlerts
+)
+router.get(
+    '/admin/inventory/stock-summary',
+    authentication,
+    authorization([EUserRole.ADMIN]),
+    validateRequest(getStockSummaryQuerySchema, 'query'),
+    lowStockController.getStockSummary
+)
+
+// Admin Banner Management Routes
+router.post(
+    '/admin/banners',
+    authentication,
+    authorization([EUserRole.ADMIN]),
+    validateRequest(createBannerSchema),
+    bannerController.createBanner
+)
+router.get(
+    '/admin/banners',
+    authentication,
+    authorization([EUserRole.ADMIN]),
+    validateRequest(getBannersQuerySchema, 'query'),
+    bannerController.getAllBanners
+)
+router.get(
+    '/admin/banners/:id',
+    authentication,
+    authorization([EUserRole.ADMIN]),
+    validateRequest(bannerIdSchema, 'params'),
+    bannerController.getBannerById
+)
+router.put(
+    '/admin/banners/:id',
+    authentication,
+    authorization([EUserRole.ADMIN]),
+    validateRequest(bannerIdSchema, 'params'),
+    validateRequest(updateBannerSchema),
+    bannerController.updateBanner
+)
+router.patch(
+    '/admin/banners/:id/status',
+    authentication,
+    authorization([EUserRole.ADMIN]),
+    validateRequest(bannerIdSchema, 'params'),
+    validateRequest(toggleBannerStatusSchema),
+    bannerController.toggleBannerStatus
+)
+router.delete(
+    '/admin/banners/:id',
+    authentication,
+    authorization([EUserRole.ADMIN]),
+    validateRequest(bannerIdSchema, 'params'),
+    bannerController.deleteBanner
+)
+
+// Public Banner Route (for frontend to get active banner)
+router.get('/banners/active', bannerController.getActiveBanner)
 
 export default router

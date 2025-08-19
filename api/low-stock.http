@@ -1,0 +1,145 @@
+### Low Stock Alerts API Documentation
+### Base URL: {{BASE_URL}}/admin/inventory
+
+# Set environment variables
+@BASE_URL = http://localhost:5000
+@AUTH_TOKEN = Bearer your_jwt_token_here
+
+### 1. Get Low Stock Alerts
+# Get all products with stock below threshold
+GET {{BASE_URL}}/admin/inventory/low-stock?threshold=10&page=1&limit=20&sortBy=stock&sortOrder=asc&category=skincare&status=active
+Authorization: {{AUTH_TOKEN}}
+
+### 2. Get Low Stock Alerts - With Custom Threshold
+# Get products with stock below 5 units
+GET {{BASE_URL}}/admin/inventory/low-stock?threshold=5&page=1&limit=50
+Authorization: {{AUTH_TOKEN}}
+
+### 3. Get Low Stock Alerts - Sort by Name
+# Get low stock products sorted by name descending
+GET {{BASE_URL}}/admin/inventory/low-stock?threshold=15&sortBy=name&sortOrder=desc
+Authorization: {{AUTH_TOKEN}}
+
+### 4. Get Low Stock Alerts - Filter by Category
+# Get low stock products in specific category
+GET {{BASE_URL}}/admin/inventory/low-stock?threshold=10&category=moisturizers
+Authorization: {{AUTH_TOKEN}}
+
+### 5. Get Stock Summary by Category
+# Get overall stock summary grouped by category
+GET {{BASE_URL}}/admin/inventory/stock-summary?threshold=10
+Authorization: {{AUTH_TOKEN}}
+
+### 6. Get Stock Summary - Custom Threshold
+# Get stock summary with different threshold
+GET {{BASE_URL}}/admin/inventory/stock-summary?threshold=20
+Authorization: {{AUTH_TOKEN}}
+
+### Response Examples
+
+# Low Stock Alerts Response:
+# {
+#   "success": true,
+#   "message": "Success",
+#   "data": {
+#     "products": [
+#       {
+#         "_id": "product_id",
+#         "name": "Product Name",
+#         "slug": "product-slug",
+#         "category": "skincare",
+#         "images": [{"url": "image_url", "altText": "alt"}],
+#         "status": "active",
+#         "lowStockVariants": [
+#           {
+#             "_id": "variant_id",
+#             "size": "50ml",
+#             "stock": 3,
+#             "sku": "SKU123",
+#             "price": {
+#               "original": 1000,
+#               "discounted": 800,
+#               "currency": "INR"
+#             }
+#           }
+#         ],
+#         "minStock": 3,
+#         "totalStock": 15,
+#         "variantCount": 3,
+#         "lowStockVariantCount": 1,
+#         "createdAt": "date",
+#         "updatedAt": "date"
+#       }
+#     ],
+#     "pagination": {
+#       "currentPage": 1,
+#       "totalPages": 2,
+#       "totalItems": 25,
+#       "itemsPerPage": 20,
+#       "hasNextPage": true,
+#       "hasPrevPage": false
+#     },
+#     "statistics": {
+#       "totalProducts": 100,
+#       "totalVariants": 300,
+#       "lowStockVariants": 25,
+#       "outOfStockVariants": 5,
+#       "averageStock": 12.5,
+#       "totalStock": 3750,
+#       "lowStockPercentage": 8.33
+#     },
+#     "filters": {
+#       "threshold": 10,
+#       "category": "all",
+#       "status": "active",
+#       "sortBy": "stock",
+#       "sortOrder": "asc"
+#     }
+#   }
+# }
+
+# Stock Summary Response:
+# {
+#   "success": true,
+#   "message": "Success",
+#   "data": {
+#     "summary": [
+#       {
+#         "category": "skincare",
+#         "totalProducts": 25,
+#         "totalVariants": 75,
+#         "lowStockVariants": 8,
+#         "outOfStockVariants": 2,
+#         "totalStock": 950,
+#         "averageStock": 12.67,
+#         "lowStockPercentage": 10.67
+#       },
+#       {
+#         "category": "haircare",
+#         "totalProducts": 15,
+#         "totalVariants": 45,
+#         "lowStockVariants": 5,
+#         "outOfStockVariants": 1,
+#         "totalStock": 600,
+#         "averageStock": 13.33,
+#         "lowStockPercentage": 11.11
+#       }
+#     ],
+#     "threshold": 10,
+#     "generatedAt": "timestamp"
+#   }
+# }
+
+### Query Parameters:
+
+# GET /admin/inventory/low-stock
+# - threshold: number (default: 10) - Stock threshold for low stock alerts
+# - page: number (default: 1) - Page number for pagination
+# - limit: number (default: 50) - Items per page (max: 100)
+# - sortBy: string (default: 'stock') - Sort field: stock, name, category, createdAt, updatedAt
+# - sortOrder: string (default: 'asc') - Sort order: asc, desc
+# - category: string (optional) - Filter by product category
+# - status: string (default: 'active') - Filter by product status: active, inactive, draft
+
+# GET /admin/inventory/stock-summary
+# - threshold: number (default: 10) - Stock threshold for calculations
