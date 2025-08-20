@@ -100,7 +100,7 @@ export default function AddBannerPage() {
 
     const handleSubmit = (e) => {
         e.preventDefault()
-        
+
         if (!validateForm()) return
 
         // Clean up the form data
@@ -127,12 +127,12 @@ export default function AddBannerPage() {
         <div className="space-y-6">
             {/* Header */}
             <div className="flex items-center gap-4">
-                <Button 
-                    variant="ghost" 
-                    size="sm" 
+                <Button
+                    variant="ghost"
+                    size="sm"
                     asChild>
-                    <Link 
-                        href="/admin/banners" 
+                    <Link
+                        href="/admin/banners"
                         className="flex items-center gap-2">
                         <ArrowLeft className="w-4 h-4" />
                         Back to Banners

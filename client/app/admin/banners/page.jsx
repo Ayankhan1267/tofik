@@ -5,39 +5,40 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { 
-    Table, 
-    TableBody, 
-    TableCell, 
-    TableHead, 
-    TableHeader, 
-    TableRow 
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow
 } from '@/components/ui/table'
-import { 
-    DropdownMenu, 
-    DropdownMenuContent, 
-    DropdownMenuItem, 
-    DropdownMenuTrigger 
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { 
-    Select, 
-    SelectContent, 
-    SelectItem, 
-    SelectTrigger, 
-    SelectValue 
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue
 } from '@/components/ui/select'
 import { useAdminBanners, useToggleBannerStatus, useDeleteBanner } from '@/hooks/useBanners'
-import { 
-    Plus, 
-    Search, 
-    MoreHorizontal, 
-    Edit, 
-    Eye, 
+import {
+    Plus,
+    Search,
+    MoreHorizontal,
+    Edit,
+    Eye,
     Trash2,
     Power,
     PowerOff,
     Calendar,
-    ExternalLink
+    ExternalLink,
+    Image
 } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -49,7 +50,7 @@ export default function BannersPage() {
     const [filters, setFilters] = useState({
         page: 1,
         limit: 10,
-        isActive: '',
+        isActive: 'all',
         sortBy: 'displayOrder',
         sortOrder: 'asc'
     })
@@ -62,9 +63,9 @@ export default function BannersPage() {
     const pagination = data?.pagination || {}
 
     const handleToggleStatus = (bannerId, currentStatus) => {
-        toggleBannerMutation.mutate({ 
-            id: bannerId, 
-            isActive: !currentStatus 
+        toggleBannerMutation.mutate({
+            id: bannerId,
+            isActive: !currentStatus
         })
     }
 
@@ -109,11 +110,11 @@ export default function BannersPage() {
                     <h1 className="text-3xl font-bold text-gray-900">Banner Management</h1>
                     <p className="text-gray-600 mt-2">Manage promotional banners and campaigns</p>
                 </div>
-                <Button 
-                    asChild 
+                <Button
+                    asChild
                     className="bg-teal-600 hover:bg-teal-700">
-                    <Link 
-                        href="/admin/banners/add" 
+                    <Link
+                        href="/admin/banners/add"
                         className="flex items-center gap-2">
                         <Plus className="w-4 h-4" />
                         Add Banner
@@ -137,7 +138,7 @@ export default function BannersPage() {
                                     <SelectValue placeholder="All Statuses" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="">All Statuses</SelectItem>
+                                    <SelectItem value="all">All Statuses</SelectItem>
                                     <SelectItem value="true">Active</SelectItem>
                                     <SelectItem value="false">Inactive</SelectItem>
                                 </SelectContent>
@@ -271,8 +272,8 @@ export default function BannersPage() {
                                                 <TableCell>
                                                     <Badge
                                                         variant={banner.isActive ? "default" : "secondary"}
-                                                        className={banner.isActive 
-                                                            ? "bg-green-100 text-green-700 hover:bg-green-100" 
+                                                        className={banner.isActive
+                                                            ? "bg-green-100 text-green-700 hover:bg-green-100"
                                                             : "bg-gray-100 text-gray-700"
                                                         }>
                                                         {banner.isActive ? 'Active' : 'Inactive'}

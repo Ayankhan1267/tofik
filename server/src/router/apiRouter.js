@@ -68,7 +68,9 @@ router.route('/self').get(healthController.self)
 router.route('/health').get(healthController.health)
 router.route('/upload-file').post(uploadFiles, uploadController.uploadFile)
 
-router.route('/webhook/shiprocket').post(rocketshipwebhookController.handleShiprocketWebhook)
+
+router.route('/webhook/ship-rocket').get(rocketshipwebhookController.test)
+router.route('/webhook/ship-rocket').post(rocketshipwebhookController.handleShiprocketWebhook)
 
 router.route('/auth/self').get(authController.self)
 router.post('/auth/login', validateRequest(loginSchema), authController.login)

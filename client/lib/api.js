@@ -66,7 +66,7 @@ class ApiClient {
                 // Special handling for unauthorized requests
                 // Don't clear token for payment verification endpoints as they might fail due to other reasons
                 if (response.status === 401 && !endpoint.includes('/verify-payment')) {
-                    tokenManager.removeToken()
+                    // tokenManager.removeToken()
                     if (typeof window !== 'undefined') {
                         window.dispatchEvent(new Event('token-expired'))
                     }

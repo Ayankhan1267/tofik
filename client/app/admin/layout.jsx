@@ -93,7 +93,7 @@ const sidebarItems = [
     {
         title: 'Inventory',
         icon: Store,
-        href: '/admin/inventory',
+        href: '/admin/inventory/low-stock',
         isActive: (path) => path.startsWith('/admin/inventory'),
         subItems: [
             { title: 'Low Stock Alerts', href: '/admin/inventory/low-stock', icon: AlertTriangle },

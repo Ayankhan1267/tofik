@@ -16,7 +16,7 @@ const createBanner = async (req, res, next) => {
             endDate
         } = req.body
 
-        const userId = req.user?.id || req.user?._id
+        const userId = req.authenticatedUser?.id || req.authenticatedUser?._id
 
         if (!userId) {
             return httpError(next, 'User not authenticated', req, 401)
@@ -63,7 +63,7 @@ const getAllBanners = async (req, res, next) => {
         const skip = (parseInt(page) - 1) * parseInt(limit)
         const matchCondition = {}
 
-        if (isActive !== undefined) {
+        if (isActive !== undefined && isActive !== 'all') {
             matchCondition.isActive = isActive === 'true'
         }
 
@@ -138,7 +138,7 @@ const updateBanner = async (req, res, next) => {
     try {
         const { id } = req.params
         const updateData = req.body
-        const userId = req.user?.id || req.user?._id
+        const userId = req.authenticatedUser?.id || req.authenticatedUser?._id
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return httpError(next, 'Invalid banner ID', req, 400)
@@ -162,9 +162,9 @@ const updateBanner = async (req, res, next) => {
         const banner = await bannerModel.findByIdAndUpdate(
             id,
             updateData,
-            { 
-                new: true, 
-                runValidators: true 
+            {
+                new: true,
+                runValidators: true
             }
         ).populate('createdBy updatedBy', 'firstName lastName email')
 
@@ -187,7 +187,7 @@ const toggleBannerStatus = async (req, res, next) => {
     try {
         const { id } = req.params
         const { isActive } = req.body
-        const userId = req.user?.id || req.user?._id
+        const userId = req.authenticatedUser?.id || req.authenticatedUser?._id
 
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return httpError(next, 'Invalid banner ID', req, 400)
@@ -203,13 +203,13 @@ const toggleBannerStatus = async (req, res, next) => {
 
         const banner = await bannerModel.findByIdAndUpdate(
             id,
-            { 
+            {
                 isActive,
                 updatedBy: userId
             },
-            { 
-                new: true, 
-                runValidators: true 
+            {
+                new: true,
+                runValidators: true
             }
         ).populate('createdBy updatedBy', 'firstName lastName email')
 
@@ -256,15 +256,21 @@ const deleteBanner = async (req, res, next) => {
 const getActiveBanner = async (req, res, next) => {
     try {
         const banner = await bannerModel
-            .findOne({ 
+            .find({
                 isActive: true,
-                $or: [
-                    { startDate: { $exists: false } },
-                    { startDate: { $lte: new Date() } }
-                ],
-                $or: [
-                    { endDate: { $exists: false } },
-                    { endDate: { $gte: new Date() } }
+                $and: [
+                    {
+                        $or: [
+                            { startDate: { $exists: false } },
+                            { startDate: { $lte: new Date() } }
+                        ]
+                    },
+                    {
+                        $or: [
+                            { endDate: { $exists: false } },
+                            { endDate: { $gte: new Date() } }
+                        ]
+                    }
                 ]
             })
             .sort({ displayOrder: 1 })

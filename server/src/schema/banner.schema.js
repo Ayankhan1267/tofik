@@ -65,7 +65,7 @@ export const updateBannerSchema = z.object({
 export const getBannersQuerySchema = z.object({
     page: z.coerce.number().int('Page must be an integer').min(1, 'Page must be at least 1').default(1),
     limit: z.coerce.number().int('Limit must be an integer').min(1, 'Limit must be at least 1').max(50, 'Limit cannot exceed 50').default(10),
-    isActive: z.coerce.boolean().optional(),
+    isActive: z.union([z.coerce.boolean(), z.literal('all')]).optional(),
     sortBy: z.enum(['displayOrder', 'createdAt', 'updatedAt', 'title'], {
         errorMap: () => ({ message: 'Invalid sort field' })
     }).default('displayOrder'),

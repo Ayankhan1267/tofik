@@ -8,32 +8,34 @@ export default {
         try {
             const { awb, courier_name, current_status, current_status_id, shipment_status, shipment_id, order_id } = req.body;
 
-            console.log(req.body);
-            console.log("WEBHOOK CALL", awb, courier_name, current_status, current_status_id, shipment_status, shipment_id, order_id);
-
+            console.log('Webhook Payload:', req.body);
+            console.log('WEBHOOK CALL', shipment_status, shipment_id);
 
             if (!shipment_id && !order_id) {
-                console.error('Invalid webhook payload: Missing shipment_id, and order_id', req.body);
-                return httpResponse(req, res, 200, 'Invalid payload received');
+                console.error('Invalid webhook payload: Missing shipment_id and order_id', req.body);
+                return httpResponse(req, res, 400, 'Invalid payload: shipment_id and order_id are missing');
             }
 
+            const query = {};
+            if (shipment_id) query['trackingDetails.shipment_id'] = shipment_id;
+            if (order_id) query['trackingDetails.order_id'] = +order_id;
 
-            const order = await orderModel.findOne({
-                $or: [
-                    { 'trackingDetails.shipment_id': shipment_id },
-                    { 'trackingDetails.order_id': order_id },
-                ],
-            });
+            const order = await orderModel.findOne({ $or: [query] });
 
             if (!order) {
-                console.error(`Order not found for AWB: ${awb}, Shipment ID: ${shipment_id}, Order ID: ${order_id}`);
-                return httpResponse(req, res, 200, responseMessage.customMessage("Order Not Found"));
+                console.error(`Order not found for AWB: ${awb}, Shipment ID: ${shipment_id || 'N/A'}, Order ID: ${order_id || 'N/A'}`);
+                return httpResponse(req, res, 404, 'Order not found');
             }
-
 
             let newStatus;
             switch (shipment_status?.toUpperCase()) {
                 case 'IN TRANSIT':
+                case 'SHIPPED':
+                    newStatus = EOrderStatus.SHIPPED;
+                    if (!order.trackingDetails.shippedAt) {
+                        order.trackingDetails.shippedAt = new Date();
+                    }
+                    break;
                 case 'OUT FOR DELIVERY':
                     newStatus = EOrderStatus.SHIPPED;
                     if (!order.trackingDetails.shippedAt) {
@@ -44,17 +46,6 @@ export default {
                     newStatus = EOrderStatus.DELIVERED;
                     order.trackingDetails.deliveredAt = new Date();
                     order.actualDeliveryDate = new Date();
-                    // if (order.type === 'subscription') {
-                    //     order.subscription.deliveryCount += 1;
-                    //     order.subscription.nextDeliveryDate = order.calculateNextDeliveryDate();
-                    //     order.subscription.modificationHistory.push({
-                    //         action: 'delivery',
-                    //         details: {
-                    //             deliveryCount: order.subscription.deliveryCount,
-                    //             nextDeliveryDate: order.subscription.nextDeliveryDate,
-                    //         },
-                    //     });
-                    // }
                     break;
                 case 'CANCELLED':
                     newStatus = EOrderStatus.CANCELLED;
@@ -82,6 +73,7 @@ export default {
                     newStatus = order.status;
             }
 
+            // Update tracking details
             order.trackingDetails = {
                 ...order.trackingDetails,
                 awb_code: awb || order.trackingDetails.awb_code,
@@ -89,7 +81,7 @@ export default {
                 status: current_status || order.trackingDetails.status,
                 status_code: current_status_id || order.trackingDetails.status_code,
                 shipment_id: shipment_id || order.trackingDetails.shipment_id,
-                order_id: order_id || order.trackingDetails.order_id,
+                // order_id: order_id || order.trackingDetails.order_id,
                 courier_company_id: order.trackingDetails.courier_company_id,
                 onboarding_completed_now: order.trackingDetails.onboarding_completed_now,
                 shippedAt: order.trackingDetails.shippedAt,
@@ -101,12 +93,18 @@ export default {
             }
 
             await order.save();
-            console.log(`Order ${order.orderNumber} updated to status ${newStatus}  Shipment ID ${shipment_id || 'N/A'}, Order ID ${order_id || 'N/A'}`);
+            console.log(`Order ${order.orderNumber} updated to status ${newStatus} (Shipment ID: ${shipment_id || 'N/A'}, Order ID: ${order_id || 'N/A'})`);
 
-            httpResponse(req, res, 200, 'Webhook processed successfully');
+            return httpResponse(req, res, 200, 'Webhook processed successfully');
         } catch (err) {
             console.error('Error processing Shiprocket webhook:', err);
-            httpResponse(req, res, 200, 'Error processing webhook');
+            return httpResponse(req, res, 500, 'Error processing webhook', null, err.message);
         }
     },
+
+    test: async (req, res, next) => {
+        httpResponse(req, res, 200, responseMessage.SUCCESS, {
+            message: "test Webhook"
+        })
+    }
 };

@@ -17,7 +17,8 @@ const allowedOrigins = [
     'https://rabtnaturals.com',
     'https://qa.rabtnaturals.com:8443',
     'http://127.0.0.1:5500',
-    'https://apiv2.shiprocket.co'
+    'https://apiv2.shiprocket.co',
+    'https://app.shiprocket.in',
 ]
 
 app.use(

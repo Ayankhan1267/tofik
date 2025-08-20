@@ -5,25 +5,25 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { 
-    Table, 
-    TableBody, 
-    TableCell, 
-    TableHead, 
-    TableHeader, 
-    TableRow 
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow
 } from '@/components/ui/table'
-import { 
-    Select, 
-    SelectContent, 
-    SelectItem, 
-    SelectTrigger, 
-    SelectValue 
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue
 } from '@/components/ui/select'
 import { useLowStockAlerts } from '@/hooks/useLowStock'
-import { 
-    AlertTriangle, 
-    Package, 
+import {
+    AlertTriangle,
+    Package,
     TrendingDown,
     ArrowUpDown,
     Filter,
@@ -43,7 +43,7 @@ export default function LowStockAlertsPage() {
     })
 
     const { data, isLoading, error } = useLowStockAlerts(filters)
-    
+
     const products = data?.products || []
     const pagination = data?.pagination || {}
     const statistics = data?.statistics || {}
@@ -186,7 +186,7 @@ export default function LowStockAlertsPage() {
                                     <SelectValue placeholder="All Categories" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="">All Categories</SelectItem>
+                                    <SelectItem value="all">All Categories</SelectItem>
                                     <SelectItem value="skincare">Skincare</SelectItem>
                                     <SelectItem value="haircare">Haircare</SelectItem>
                                     <SelectItem value="bodycare">Body Care</SelectItem>
@@ -320,7 +320,7 @@ export default function LowStockAlertsPage() {
                                                             <div key={variant._id} className="text-sm">
                                                                 <div className="flex items-center justify-between">
                                                                     <span className="text-gray-600">{variant.size}</span>
-                                                                    <Badge 
+                                                                    <Badge
                                                                         className={getStockStatusColor(variant.stock, filters.threshold)}
                                                                         variant="secondary">
                                                                         {variant.stock} units
@@ -334,7 +334,7 @@ export default function LowStockAlertsPage() {
                                                     </div>
                                                 </TableCell>
                                                 <TableCell>
-                                                    <Badge 
+                                                    <Badge
                                                         className={getStockStatusColor(product.minStock, filters.threshold)}
                                                         variant="secondary">
                                                         {getStockStatusText(product.minStock)}
