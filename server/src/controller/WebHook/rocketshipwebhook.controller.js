@@ -6,29 +6,30 @@ import { EOrderStatus } from '../../constant/application.js';
 export default {
     handleShiprocketWebhook: async (req, res, next) => {
         try {
-            const { awb, courier_name, current_status, current_status_id, shipment_status, shipment_id, sr_order_id } = req.body;
+            const { awb, courier_name, current_status, current_status_id, shipment_status, shipment_id, sr_order_id, order_id } = req.body;
 
             console.log('Webhook Payload:', req.body);
-            console.log('WEBHOOK CALL', shipment_status, sr_order_id);
+            console.log('WEBHOOK CALL :   ', shipment_status, sr_order_id, order_id);
 
-            if (!shipment_id && !sr_order_id) {
-                console.error('Invalid webhook payload: Missing shipment_id and order_id', req.body);
-                return httpResponse(req, res, 200, 'Invalid payload: shipment_id and order_id are missing');
+            if (!sr_order_id && !order_id) {
+                console.error('Invalid webhook payload: At least one of sr_order_id or order_id is required', req.body);
+                return httpResponse(req, res, 400, 'Invalid payload: At least one of sr_order_id or order_id is required');
             }
 
-            const query = {};
-            // if (shipment_id) query['trackingDetails.shipment_id'] = shipment_id;
-            if (order_id) query['trackingDetails.order_id'] = sr_order_id;
+            const query = [];
+            if (order_id) query.push({ orderNumber: order_id });
+            if (sr_order_id) query.push({ 'trackingDetails.order_id': Number(sr_order_id) });
 
-            const order = await orderModel.findOne({ $or: [query] });
+            const order = await orderModel.findOne({ $or: query });
 
             if (!order) {
-                console.error(`Order not found for AWB: ${awb}, Shipment ID: ${shipment_id || 'N/A'}, Order ID: ${order_id || 'N/A'}`);
-                return httpResponse(req, res, 200, 'Order not found');
+                console.error(`Order not found for AWB: ${awb}, Shipment ID: ${shipment_id || 'N/A'}, Order ID: ${sr_order_id || order_id || 'N/A'}`);
+                return httpResponse(req, res, 404, 'Order not found');
             }
 
             let newStatus;
-            switch (shipment_status?.toUpperCase()) {
+            const status = typeof shipment_status === 'string' ? shipment_status.toUpperCase() : null;
+            switch (status) {
                 case 'IN TRANSIT':
                 case 'REACHED AT DESTINATION HUB':
                 case 'SHIPPED':
@@ -70,7 +71,7 @@ export default {
                     newStatus = EOrderStatus.RETURNED;
                     break;
                 default:
-                    console.warn(`Unknown Shiprocket shipment_status: ${shipment_status}`);
+                    console.warn(`Unknown Shiprocket shipment_status: ${shipment_status || 'undefined'}`);
                     newStatus = order.status;
             }
 
@@ -82,24 +83,24 @@ export default {
                 status: current_status || order.trackingDetails.status,
                 status_code: current_status_id || order.trackingDetails.status_code,
                 shipment_id: shipment_id || order.trackingDetails.shipment_id,
-                order_id: sr_order_id || order.trackingDetails.order_id,
+                order_id: sr_order_id ? Number(sr_order_id) : order.trackingDetails.order_id,
                 courier_company_id: order.trackingDetails.courier_company_id,
                 onboarding_completed_now: order.trackingDetails.onboarding_completed_now,
                 shippedAt: order.trackingDetails.shippedAt,
                 deliveredAt: order.trackingDetails.deliveredAt,
             };
 
-            if (newStatus && newStatus !== order.status) {
+            if (newStatus !== order.status) {
                 order.status = newStatus;
             }
 
             await order.save();
-            console.log(`Order ${order.orderNumber} updated to status ${newStatus} (Shipment ID: ${shipment_id || 'N/A'}, Order ID: ${order_id || 'N/A'})`);
+            console.log(`Order ${order.orderNumber} updated to status ${newStatus} (Shipment ID: ${shipment_id || 'N/A'}, Order ID: ${order_id || sr_order_id || 'N/A'})`);
 
             return httpResponse(req, res, 200, 'Webhook processed successfully');
         } catch (err) {
             console.error('Error processing Shiprocket webhook:', err);
-            return httpResponse(req, res, 200, 'Error processing webhook', null, err.message);
+            return httpError(next, err, req, 500);
         }
     },
 
