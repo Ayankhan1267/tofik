@@ -252,6 +252,10 @@ export default {
                     } = shiprocketResponse
 
                     order.status = EOrderStatus.PROCESSING
+                    order.payment = {
+                        method: "cod",
+                        status: "success"
+                    }
                     order.trackingDetails = {
                         order_id,
                         channel_order_id,
@@ -262,7 +266,8 @@ export default {
                         awb_code,
                         courier_company_id,
                         courier_name,
-                        shippedAt: new Date()
+                        shippedAt: new Date(),
+
                     }
                     await order.save()
                 } catch (shiprocketError) {

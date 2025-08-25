@@ -13,8 +13,7 @@ const useCartStore = create(
             couponDiscount: 0,
             couponCode: '',
             // Payment method state
-            paymentMethod: 'razorpay', // Default to razorpay
-
+            paymentMethod: 'cod',
             addToCart: (product) => {
                 const { items } = get()
                 const existingItem = items.find(

@@ -15,44 +15,52 @@ const self = (req, res) => {
 }
 
 const getDateRange = (filter) => {
+    // Use Indian timezone (UTC+5:30)
     const now = new Date()
-    const startOfDay = new Date(now)
+    const indianOffset = 5.5 * 60 * 60 * 1000; // 5:30 hours in milliseconds
+    const indianNow = new Date(now.getTime() + indianOffset)
+
+    // Get start and end of day in Indian timezone, then convert back to UTC for database query
+    const startOfDay = new Date(indianNow)
     startOfDay.setHours(0, 0, 0, 0)
-    const endOfDay = new Date(now)
+    const startOfDayUTC = new Date(startOfDay.getTime() - indianOffset)
+
+    const endOfDay = new Date(indianNow)
     endOfDay.setHours(23, 59, 59, 999)
+    const endOfDayUTC = new Date(endOfDay.getTime() - indianOffset)
 
     switch (filter) {
         case 'today':
-            return { start: startOfDay, end: endOfDay }
+            return { start: startOfDayUTC, end: endOfDayUTC }
         case '7d':
             return {
-                start: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
-                end: endOfDay
+                start: new Date(startOfDayUTC.getTime() - 6 * 24 * 60 * 60 * 1000),
+                end: endOfDayUTC
             }
         case '30d':
             return {
-                start: new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000),
-                end: endOfDay
+                start: new Date(startOfDayUTC.getTime() - 29 * 24 * 60 * 60 * 1000),
+                end: endOfDayUTC
             }
         case '15d':
             return {
-                start: new Date(now.getTime() - 15 * 24 * 60 * 60 * 1000),
-                end: endOfDay
+                start: new Date(startOfDayUTC.getTime() - 14 * 24 * 60 * 60 * 1000),
+                end: endOfDayUTC
             }
         case '45d':
             return {
-                start: new Date(now.getTime() - 45 * 24 * 60 * 60 * 1000),
-                end: endOfDay
+                start: new Date(startOfDayUTC.getTime() - 44 * 24 * 60 * 60 * 1000),
+                end: endOfDayUTC
             }
         case '60d':
             return {
-                start: new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000),
-                end: endOfDay
+                start: new Date(startOfDayUTC.getTime() - 59 * 24 * 60 * 60 * 1000),
+                end: endOfDayUTC
             }
         default:
             return {
-                start: new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000),
-                end: endOfDay
+                start: new Date(startOfDayUTC.getTime() - 29 * 24 * 60 * 60 * 1000),
+                end: endOfDayUTC
             }
     }
 }
@@ -99,8 +107,9 @@ const getDashboardStats = async (req, res, next) => {
                 {
                     $match: {
                         ...matchCondition,
-                        status: EOrderStatus.DELIVERED,
-                        'payment.status': EPaymentStatus.SUCCESS
+                        status: {
+                            $in: [EOrderStatus.CONFIRMED, EOrderStatus.DELIVERED, EOrderStatus.PROCESSING, EOrderStatus.SHIPPED]
+                        },
                     }
                 },
                 {
@@ -180,7 +189,12 @@ const getDashboardStats = async (req, res, next) => {
                         revenue: {
                             $sum: {
                                 $cond: [
-                                    { $eq: ['$payment.status', EPaymentStatus.SUCCESS] },
+                                    {
+                                        $or: [
+                                            { $eq: ['$payment.status', EPaymentStatus.SUCCESS] },
+                                            { $in: ['$status', [EOrderStatus.PENDING, EOrderStatus.CONFIRMED, EOrderStatus.PROCESSING, EOrderStatus.SHIPPED]] }
+                                        ]
+                                    },
                                     '$pricing.total',
                                     0
                                 ]
@@ -203,31 +217,46 @@ const getDashboardStats = async (req, res, next) => {
                 status: 'active'
             }),
 
-            // Enhanced Today's Stats
-            (async () => {
-                const todayRange = getDateRange('today')
-                return await orderModel.aggregate([
-                    {
-                        $match: {
-                            createdAt: {
-                                $gte: todayRange.start,
-                                $lte: todayRange.end
+            // Enhanced Today's Stats - Using simpler date calculation
+            orderModel.aggregate([
+                {
+                    $addFields: {
+                        // Convert UTC to Indian timezone (UTC+5:30)
+                        indianTime: {
+                            $dateAdd: {
+                                startDate: '$createdAt',
+                                unit: 'minute',
+                                amount: 330 // 5.5 hours = 330 minutes
                             }
                         }
-                    },
-                    {
-                        $group: {
-                            _id: {
-                                status: '$status',
-                                paymentMethod: '$payment.method',
-                                paymentStatus: '$payment.status'
-                            },
-                            count: { $sum: 1 },
-                            revenue: { $sum: '$pricing.total' }
+                    }
+                },
+                {
+                    $match: {
+                        $expr: {
+                            $and: [
+                                {
+                                    $eq: [
+                                        { $dateToString: { format: '%Y-%m-%d', date: '$indianTime' } },
+                                        { $dateToString: { format: '%Y-%m-%d', date: { $dateAdd: { startDate: new Date(), unit: 'minute', amount: 330 } } } }
+                                    ]
+                                }
+                            ]
                         }
                     }
-                ])
-            })(),
+                },
+                {
+                    $group: {
+                        _id: {
+                            status: '$status',
+                            paymentMethod: '$payment.method',
+                            paymentStatus: '$payment.status'
+                        },
+                        count: { $sum: 1 },
+                        revenue: { $sum: '$pricing.total' }
+                    }
+                }
+            ]),
 
             // Revenue Over Time (Daily breakdown)
             orderModel.aggregate([
@@ -239,12 +268,34 @@ const getDashboardStats = async (req, res, next) => {
                     }
                 },
                 {
+                    $addFields: {
+                        indianTime: {
+                            $dateAdd: {
+                                startDate: '$createdAt',
+                                unit: 'hour',
+                                amount: 5
+                            }
+                        }
+                    }
+                },
+                {
+                    $addFields: {
+                        indianTime: {
+                            $dateAdd: {
+                                startDate: '$indianTime',
+                                unit: 'minute',
+                                amount: 30
+                            }
+                        }
+                    }
+                },
+                {
                     $group: {
                         _id: {
                             date: {
                                 $dateToString: {
                                     format: '%Y-%m-%d',
-                                    date: '$createdAt'
+                                    date: '$indianTime'
                                 }
                             }
                         },
@@ -402,7 +453,7 @@ const getDashboardStats = async (req, res, next) => {
         orderCounts.forEach(order => {
             const count = order.count
             totalOrders += count
-            
+
             if (order._id.paymentMethod === 'cod') {
                 totalCodOrders += count
             } else {
@@ -432,7 +483,7 @@ const getDashboardStats = async (req, res, next) => {
             const revenue = stat.revenue
 
             todayBreakdown.totalOrders += count
-            
+
             if (paymentStatus === EPaymentStatus.SUCCESS) {
                 todayBreakdown.totalRevenue += revenue
             } else {
@@ -545,34 +596,34 @@ const getDashboardStats = async (req, res, next) => {
                 overview: {
                     // 1) Total Revenue (Delivered + Payment Success)
                     totalRevenue: currentTotalRevenue,
-                    
+
                     // 2) COD Processing Revenue  
                     codProcessingRevenue: codProcessingRevenue,
-                    
+
                     // 3) Total COD Revenue (Delivered)
                     totalCodRevenue: codTotalRevenue,
-                    
+
                     // 4) COD Cancelled/RTP Revenue
                     codCancelledRtpRevenue: codCancelledRtpRevenue,
-                    
+
                     // 5) Prepaid Processing Revenue
                     prepaidProcessingRevenue: prepaidProcessingRevenue,
-                    
+
                     // 6) Total Prepaid Revenue (Delivered)
                     totalPrepaidRevenue: prepaidTotalRevenue,
-                    
+
                     // 7) Prepaid Cancelled/RTP Revenue
                     prepaidCancelledRtpRevenue: prepaidCancelledRtpRevenue,
-                    
+
                     // 8) Order Counts
                     totalOrders: totalOrders,
                     totalCodOrders: totalCodOrders,
                     totalPrepaidOrders: totalPrepaidOrders,
-                    
+
                     // 9) Active Products & Customers
                     activeProducts: productCount,
                     totalCustomers: customerCount,
-                    
+
                     growth: {
                         revenue: calculateGrowth(currentTotalRevenue, prevRevenue),
                         orders: calculateGrowth(totalOrders, previousOrders),
