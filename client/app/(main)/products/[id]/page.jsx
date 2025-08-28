@@ -17,6 +17,7 @@ import FrequentlyBoughtTogether from '@/components/product/FrequentlyBoughtToget
 import { Separator } from '@/components/ui/separator'
 import { useProduct } from '@/hooks/useProducts'
 import { Skeleton } from '@/components/ui/skeleton'
+import CustomerReviews from '@/components/common/Review/CustomerReviews'
 
 function ProductDetails() {
     const { id } = useParams()
@@ -40,76 +41,76 @@ function ProductDetails() {
     // Transform API data for UI
     const transformedProduct = product
         ? {
-              id: product._id || product.id,
-              name: product.name,
-              slug: product.slug,
-              category: product.category,
-              subcategory: product.subcategory,
-              skinType: Array.isArray(product.skinType) ? product.skinType.join(', ') : product.skinType,
-              rating: 4.8, // Default as not in API
-              reviewCount: 8, // Default as not in API
-              price: selectedVariant?.price?.discounted || product.currentPrice,
-              originalPrice: selectedVariant?.price?.original || product.basePrice,
-              discount: product.discountPercentage ? `${product.discountPercentage}% OFF` : null,
-              description: product.description?.long || product.description?.short,
-              shortDescription: product.description?.short,
-              promise: product.keyBenefits?.[0] || 'Premium skincare solution',
-              variants: product.variants || [],
-              images: product.images?.sort((a, b) => a.order - b.order)?.map((img) => img.url) || [],
-              bestseller: product.badges?.includes('bestseller'),
-              newArrival: product.badges?.includes('new-arrival'),
-              keyBenefits: product.keyBenefits || [],
-              skinConcerns: product.skinConcerns || [],
-              ingredients: product.ingredients || [],
-              keyIngredients: product.keyIngredients || [],
-              howToUse: product.howToUse || [],
-              faqs: product.faqs || [],
-              attributes: product.attributes || {},
-              subscription: product.subscription || { available: false, discount: 10 },
-              shipping: product.shipping || { freeShippingThreshold: 400 },
-              socialProof: {
-                  soldRecently: '19.2k', // Default
-                  viewsThisWeek: '5k+' // Default
-              },
-              frequentlyBoughtTogether: (product.frequentlyUsedProducts || [])
-                  .map((frequentlyProduct) => {
-                      const defaultVariant = frequentlyProduct.variants?.find((v) => v.isDefault) || frequentlyProduct.variants?.[0]
-                      const primaryImage = frequentlyProduct.images?.find((img) => img.isPrimary)?.url || frequentlyProduct.images?.[0]?.url
+            id: product._id || product.id,
+            name: product.name,
+            slug: product.slug,
+            category: product.category,
+            subcategory: product.subcategory,
+            skinType: Array.isArray(product.skinType) ? product.skinType.join(', ') : product.skinType,
+            rating: 4.8, // Default as not in API
+            reviewCount: 8, // Default as not in API
+            price: selectedVariant?.price?.discounted || product.currentPrice,
+            originalPrice: selectedVariant?.price?.original || product.basePrice,
+            discount: product.discountPercentage ? `${product.discountPercentage}% OFF` : null,
+            description: product.description?.long || product.description?.short,
+            shortDescription: product.description?.short,
+            promise: product.keyBenefits?.[0] || 'Premium skincare solution',
+            variants: product.variants || [],
+            images: product.images?.sort((a, b) => a.order - b.order)?.map((img) => img.url) || [],
+            bestseller: product.badges?.includes('bestseller'),
+            newArrival: product.badges?.includes('new-arrival'),
+            keyBenefits: product.keyBenefits || [],
+            skinConcerns: product.skinConcerns || [],
+            ingredients: product.ingredients || [],
+            keyIngredients: product.keyIngredients || [],
+            howToUse: product.howToUse || [],
+            faqs: product.faqs || [],
+            attributes: product.attributes || {},
+            subscription: product.subscription || { available: false, discount: 10 },
+            shipping: product.shipping || { freeShippingThreshold: 400 },
+            socialProof: {
+                soldRecently: '19.2k', // Default
+                viewsThisWeek: '5k+' // Default
+            },
+            frequentlyBoughtTogether: (product.frequentlyUsedProducts || [])
+                .map((frequentlyProduct) => {
+                    const defaultVariant = frequentlyProduct.variants?.find((v) => v.isDefault) || frequentlyProduct.variants?.[0]
+                    const primaryImage = frequentlyProduct.images?.find((img) => img.isPrimary)?.url || frequentlyProduct.images?.[0]?.url
 
-                      const variants =
-                          frequentlyProduct.variants?.map((variant) => ({
-                              id: variant._id || variant.id,
-                              size: variant.size,
-                              price: variant.price?.discounted || variant.price,
-                              originalPrice: variant.price?.original || variant.price,
-                              stock: variant.stock,
-                              sku: variant.sku,
-                              weight: variant.weight,
-                              isDefault: variant.isDefault || false
-                          })) || []
+                    const variants =
+                        frequentlyProduct.variants?.map((variant) => ({
+                            id: variant._id || variant.id,
+                            size: variant.size,
+                            price: variant.price?.discounted || variant.price,
+                            originalPrice: variant.price?.original || variant.price,
+                            stock: variant.stock,
+                            sku: variant.sku,
+                            weight: variant.weight,
+                            isDefault: variant.isDefault || false
+                        })) || []
 
-                      return {
-                          id: frequentlyProduct._id || frequentlyProduct.id,
-                          name: frequentlyProduct.name,
-                          category: frequentlyProduct.category,
-                          image: primaryImage,
-                          rating: 4.8,
-                          reviewCount: 6,
-                          price: defaultVariant?.price?.discounted || frequentlyProduct.currentPrice || frequentlyProduct.basePrice,
-                          originalPrice: defaultVariant?.price?.original || frequentlyProduct.basePrice,
-                          discount: frequentlyProduct.discountPercentage ? `${frequentlyProduct.discountPercentage}% OFF` : null,
-                          variants: variants,
-                          sizes: variants.map((v) => v.size),
-                          defaultSize: defaultVariant?.size || '100g',
-                          defaultVariantId: defaultVariant?._id || defaultVariant?.id,
-                          badges: frequentlyProduct.badges || [],
-                          skinConcerns: frequentlyProduct.skinConcerns || [],
-                          description: frequentlyProduct.description || {},
-                          images: frequentlyProduct.images || []
-                      }
-                  })
-                  .filter(Boolean)
-          }
+                    return {
+                        id: frequentlyProduct._id || frequentlyProduct.id,
+                        name: frequentlyProduct.name,
+                        category: frequentlyProduct.category,
+                        image: primaryImage,
+                        rating: 4.8,
+                        reviewCount: 6,
+                        price: defaultVariant?.price?.discounted || frequentlyProduct.currentPrice || frequentlyProduct.basePrice,
+                        originalPrice: defaultVariant?.price?.original || frequentlyProduct.basePrice,
+                        discount: frequentlyProduct.discountPercentage ? `${frequentlyProduct.discountPercentage}% OFF` : null,
+                        variants: variants,
+                        sizes: variants.map((v) => v.size),
+                        defaultSize: defaultVariant?.size || '100g',
+                        defaultVariantId: defaultVariant?._id || defaultVariant?.id,
+                        badges: frequentlyProduct.badges || [],
+                        skinConcerns: frequentlyProduct.skinConcerns || [],
+                        description: frequentlyProduct.description || {},
+                        images: frequentlyProduct.images || []
+                    }
+                })
+                .filter(Boolean)
+        }
         : null
 
     const handleAddToCart = () => {
@@ -519,6 +520,15 @@ function ProductDetails() {
                         </div>
                     </div>
                 )}
+
+
+                {/* Review Section */}
+                <CustomerReviews 
+                    productId={transformedProduct.id} 
+                    productName={transformedProduct.name}
+                    productImage={transformedProduct.images?.[0]}
+                />
+
 
                 {/* FAQs Section */}
                 {transformedProduct.faqs.length > 0 && (

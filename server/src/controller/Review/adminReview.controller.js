@@ -24,16 +24,28 @@ export default {
             const reviews = await ReviewModel.find(query)
                 .populate("user", "phoneNumber firstName lastName email image")
                 .populate('productId')
-                .populate('orderId')
+                .populate({
+                    path: 'orderId',
+                    select: '_id orderNumber status totalAmount'
+                })
                 .sort(sort)
                 .skip((page - 1) * limit)
                 .limit(limit)
                 .lean();
 
+            // Filter out orderId from response if it's null/undefined
+            const filteredReviews = reviews.map(review => {
+                const reviewData = { ...review };
+                if (!reviewData.orderId) {
+                    delete reviewData.orderId;
+                }
+                return reviewData;
+            });
+
             const total = await ReviewModel.countDocuments(query);
 
             httpResponse(req, res, 200, responseMessage.SUCCESS, {
-                reviews,
+                reviews: filteredReviews,
                 pagination: {
                     total,
                     page,

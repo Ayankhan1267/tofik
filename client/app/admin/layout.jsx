@@ -42,7 +42,9 @@ import {
     Tag,
     AlertTriangle,
     Image,
-    Store
+    Store,
+    MessageSquare,
+    Star
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -77,6 +79,12 @@ const sidebarItems = [
         icon: Users,
         href: '/admin/customers',
         isActive: (path) => path.startsWith('/admin/customers')
+    },
+    {
+        title: 'Reviews',
+        icon: MessageSquare,
+        href: '/admin/reviews',
+        isActive: (path) => path.startsWith('/admin/reviews')
     },
     {
         title: 'Coupons',

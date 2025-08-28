@@ -6,7 +6,7 @@ export const createReviewSchema = z.object({
     }),
     orderId: z.string().refine((val) => /^[0-9a-fA-F]{24}$/.test(val), {
         message: 'Invalid order ID format',
-    }),
+    }).optional(),
     review: z.string().min(1, 'Review content is required').max(500, 'Review cannot exceed 500 characters'),
     rating: z.number().int().min(1, 'Rating must be at least 1').max(5, 'Rating cannot exceed 5'),
 });

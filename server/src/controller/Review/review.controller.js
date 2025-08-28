@@ -13,19 +13,27 @@ export default {
             const { productId, orderId, review, rating } = req.body;
             const user = req.authenticatedUser;
 
-            const order = await orderModel.findOne({
-                _id: orderId,
-                user: user._id,
-                status: EOrderStatus.DELIVERED
-            });
-            if (!order) {
-                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Order')), req, 404);
+            // Only allow users to create reviews, not admin or skin-specialist
+            if (user.role !== 'user') {
+                return httpError(next, new Error('Only customers can create reviews'), req, 403);
             }
 
-            // Verify product exists in order
-            const hasProduct = order.items.some((item) => item.product.toString() === productId);
-            if (!hasProduct) {
-                return httpError(next, new Error(responseMessage.ERROR.INVALID('Product not found in order')), req, 400);
+            // Only validate order if orderId is provided
+            if (orderId) {
+                const order = await orderModel.findOne({
+                    _id: orderId,
+                    user: user._id,
+                    status: EOrderStatus.DELIVERED
+                });
+                if (!order) {
+                    return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Order')), req, 404);
+                }
+
+                // Verify product exists in order
+                const hasProduct = order.items.some((item) => item.product.toString() === productId);
+                if (!hasProduct) {
+                    return httpError(next, new Error(responseMessage.ERROR.INVALID('Product not found in order')), req, 400);
+                }
             }
 
             // Check if product exists
@@ -34,28 +42,40 @@ export default {
                 return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Product')), req, 404);
             }
 
-            // Check if review already exists for this product and order
-            const existingReview = await ReviewModel.findOne({ productId, orderId, user: user._id });
+            // Check if review already exists for this product and user
+            const existingReviewQuery = { productId, user: user._id };
+            if (orderId) {
+                existingReviewQuery.orderId = orderId;
+            }
+            const existingReview = await ReviewModel.findOne(existingReviewQuery);
             if (existingReview) {
-                return httpError(next, new Error(responseMessage.COMMON.ACTION_NOT_ALLOWED), req, 400);
+                return httpError(next, new Error(responseMessage.customMessage("You Already Give Review For Product")), req, 400);
             }
 
-            const newReview = new ReviewModel({
+            const newReviewData = {
                 productId,
-                orderId,
                 user: user._id,
                 review,
                 rating,
-            });
+            };
+            if (orderId) {
+                newReviewData.orderId = orderId;
+            }
 
+            const newReview = new ReviewModel(newReviewData);
             await newReview.save();
 
-            httpResponse(req, res, 201, responseMessage.CREATED, {
+            const responseData = {
                 id: newReview._id,
                 productId,
                 review,
                 rating,
-            });
+            };
+            if (orderId) {
+                responseData.orderId = orderId;
+            }
+
+            httpResponse(req, res, 201, responseMessage.CREATED, responseData);
         } catch (err) {
             httpError(next, err, req, 500);
         }
@@ -123,16 +143,28 @@ export default {
             const reviews = await ReviewModel.find(query)
                 .populate("user", "phoneNumber firstName lastName email image")
                 .populate('productId')
-                .populate('orderId')
+                .populate({
+                    path: 'orderId',
+                    select: '_id orderNumber status totalAmount'
+                })
                 .sort(sort)
                 .skip((page - 1) * limit)
                 .limit(limit)
                 .lean();
 
+            // Filter out orderId from response if it's null/undefined
+            const filteredReviews = reviews.map(review => {
+                const reviewData = { ...review };
+                if (!reviewData.orderId) {
+                    delete reviewData.orderId;
+                }
+                return reviewData;
+            });
+
             const total = await ReviewModel.countDocuments(query);
 
             httpResponse(req, res, 200, responseMessage.SUCCESS, {
-                reviews,
+                reviews: filteredReviews,
                 pagination: {
                     total,
                     page,
@@ -165,10 +197,14 @@ export default {
 
             const sort = { [sortBy]: sortOrder === 'asc' ? 1 : -1 };
 
-            const [reviews, total, avgRatingResult] = await Promise.all([
+            const [reviews, total, avgRatingResult, ratingDistribution] = await Promise.all([
                 ReviewModel.find(query)
                     .populate('user', 'firstName lastName email')
                     .populate('productId', 'name slug images')
+                    .populate({
+                        path: 'orderId',
+                        select: '_id orderNumber status totalAmount'
+                    })
                     .sort(sort)
                     .skip((page - 1) * limit)
                     .limit(limit)
@@ -178,15 +214,37 @@ export default {
                     { $match: { productId: new mongoose.Types.ObjectId(productId) } },
                     { $group: { _id: null, averageRating: { $avg: '$rating' } } },
                 ]),
+                ReviewModel.aggregate([
+                    { $match: { productId: new mongoose.Types.ObjectId(productId) } },
+                    { $group: { _id: '$rating', count: { $sum: 1 } } },
+                ]),
             ]);
+
+            // Filter out orderId from response if it's null/undefined
+            const filteredReviews = reviews.map(review => {
+                const reviewData = { ...review };
+                if (!reviewData.orderId) {
+                    delete reviewData.orderId;
+                }
+                return reviewData;
+            });
 
             const averageRating = avgRatingResult[0]?.averageRating
                 ? Number(avgRatingResult[0].averageRating.toFixed(1))
                 : 0;
 
+            // Process rating distribution
+            const ratingCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+            ratingDistribution.forEach(item => {
+                if (item._id >= 1 && item._id <= 5) {
+                    ratingCounts[item._id] = item.count;
+                }
+            });
+
             httpResponse(req, res, 200, responseMessage.SUCCESS, {
-                reviews,
+                reviews: filteredReviews,
                 averageRating,
+                ratingDistribution: ratingCounts,
                 pagination: {
                     total,
                     page,
