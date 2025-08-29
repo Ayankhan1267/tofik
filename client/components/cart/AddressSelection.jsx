@@ -5,7 +5,7 @@ import { SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
-import { ArrowLeft, MapPin, Plus, Edit2, Loader2, Check, CreditCard, DollarSign } from 'lucide-react'
+import { ArrowLeft, MapPin, Plus, Edit2, Loader2, Check, CreditCard, DollarSign, IndianRupeeIcon } from 'lucide-react'
 import { useGetProfile, useAddAddress, useUpdateAddress } from '@/hooks/useAuth'
 import useUserStore from '@/store/userStore'
 import useCartStore from '@/store/cartStore'
@@ -266,6 +266,10 @@ const AddressSelection = ({ onBack, onSubmit }) => {
         )
     }
 
+    useEffect(() => {
+        setPaymentMethod('cod')
+    }, [])
+
     return (
         <>
             <SheetHeader className="px-6 py-4 border-b">
@@ -304,9 +308,24 @@ const AddressSelection = ({ onBack, onSubmit }) => {
                             <h3 className="text-lg font-semibold text-gray-900 mb-4">Payment Method</h3>
                             <div className="grid grid-cols-2 gap-3">
                                 <label
-                                    className={`flex items-center p-3 border rounded-lg cursor-pointer transition-all ${
-                                        paymentMethod === 'razorpay' ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'
-                                    }`}>
+                                    className={`flex items-center p-3 border rounded-lg cursor-pointer transition-all ${paymentMethod === 'cod' ? 'border-green-500 bg-green-50' : 'border-gray-200 hover:border-gray-300'
+                                        }`}>
+                                    <input
+                                        type="radio"
+                                        name="paymentMethod"
+                                        value="cod"
+                                        checked={paymentMethod === 'cod'}
+                                        onChange={(e) => setPaymentMethod(e.target.value)}
+                                        className="mr-2"
+                                    />
+                                    <div className="flex items-center">
+                                        <IndianRupeeIcon className="h-4 w-4 text-green-600 mr-2" />
+                                        <span className="font-medium text-sm">COD</span>
+                                    </div>
+                                </label>
+                                <label
+                                    className={`flex items-center p-3 border rounded-lg cursor-pointer transition-all ${paymentMethod === 'razorpay' ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'
+                                        }`}>
                                     <input
                                         type="radio"
                                         name="paymentMethod"
@@ -321,23 +340,7 @@ const AddressSelection = ({ onBack, onSubmit }) => {
                                     </div>
                                 </label>
 
-                                <label
-                                    className={`flex items-center p-3 border rounded-lg cursor-pointer transition-all ${
-                                        paymentMethod === 'cod' ? 'border-green-500 bg-green-50' : 'border-gray-200 hover:border-gray-300'
-                                    }`}>
-                                    <input
-                                        type="radio"
-                                        name="paymentMethod"
-                                        value="cod"
-                                        checked={paymentMethod === 'cod'}
-                                        onChange={(e) => setPaymentMethod(e.target.value)}
-                                        className="mr-2"
-                                    />
-                                    <div className="flex items-center">
-                                        <DollarSign className="h-4 w-4 text-green-600 mr-2" />
-                                        <span className="font-medium text-sm">COD</span>
-                                    </div>
-                                </label>
+
                             </div>
                         </div>
 
@@ -349,11 +352,10 @@ const AddressSelection = ({ onBack, onSubmit }) => {
                                     <div
                                         key={address._id}
                                         onClick={() => setSelectedAddressId(address._id)}
-                                        className={`relative border rounded-lg p-4 cursor-pointer transition-all ${
-                                            selectedAddressId === address._id
-                                                ? 'border-primary border-2 bg-primary/5'
-                                                : 'border-gray-200 hover:border-gray-300'
-                                        }`}>
+                                        className={`relative border rounded-lg p-4 cursor-pointer transition-all ${selectedAddressId === address._id
+                                            ? 'border-primary border-2 bg-primary/5'
+                                            : 'border-gray-200 hover:border-gray-300'
+                                            }`}>
                                         {selectedAddressId === address._id && (
                                             <div className="absolute top-3 right-3 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
                                                 <Check className="w-3 h-3 text-white" />
@@ -452,9 +454,8 @@ const AddressSelection = ({ onBack, onSubmit }) => {
                                 <select
                                     value={formData.state}
                                     onChange={(e) => handleInputChange('state', e.target.value)}
-                                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent ${
-                                        errors.state ? 'border-red-500' : 'border-gray-300'
-                                    }`}>
+                                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent ${errors.state ? 'border-red-500' : 'border-gray-300'
+                                        }`}>
                                     <option value="">Select State*</option>
                                     {[
                                         'Andhra Pradesh',
@@ -502,9 +503,8 @@ const AddressSelection = ({ onBack, onSubmit }) => {
                                     value={formData.street}
                                     onChange={(e) => handleInputChange('street', e.target.value)}
                                     rows={3}
-                                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none ${
-                                        errors.street ? 'border-red-500' : 'border-gray-300'
-                                    }`}
+                                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none ${errors.street ? 'border-red-500' : 'border-gray-300'
+                                        }`}
                                 />
                                 {errors.street && <p className="text-red-500 text-xs mt-1">{errors.street}</p>}
                             </div>
