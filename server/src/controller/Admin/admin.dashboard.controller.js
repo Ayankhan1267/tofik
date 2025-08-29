@@ -191,8 +191,8 @@ const getDashboardStats = async (req, res, next) => {
                                 $cond: [
                                     {
                                         $or: [
-                                            { $eq: ['$payment.status', EPaymentStatus.SUCCESS] },
-                                            { $in: ['$status', [EOrderStatus.PENDING, EOrderStatus.CONFIRMED, EOrderStatus.PROCESSING, EOrderStatus.SHIPPED]] }
+                                            // { $eq: ['$payment.status', EPaymentStatus.SUCCESS] },
+                                            { $in: ['$status', [...Object.values(EOrderStatus)]] }
                                         ]
                                     },
                                     '$pricing.total',
