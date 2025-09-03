@@ -107,7 +107,7 @@ export default function AdminDashboard() {
     const orderStatusData = useMemo(() => {
         const stats = data?.orderStats
         if (!stats) return []
-        const order = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded']
+        const order = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded', "returned"]
         const labels = {
             pending: 'Pending',
             confirmed: 'Confirmed',
@@ -115,7 +115,8 @@ export default function AdminDashboard() {
             shipped: 'Shipped',
             delivered: 'Delivered',
             cancelled: 'Cancelled',
-            refunded: 'Refunded'
+            refunded: 'Refunded',
+            returned: "Returned"
         }
         const colors = {
             pending: 'bg-gray-100 text-gray-700',
@@ -124,7 +125,8 @@ export default function AdminDashboard() {
             shipped: 'bg-blue-100 text-blue-700',
             delivered: 'bg-green-100 text-green-700',
             cancelled: 'bg-red-100 text-red-700',
-            refunded: 'bg-purple-100 text-purple-700'
+            refunded: 'bg-purple-100 text-purple-700',
+            returned: 'bg-red-100 text-red-700'
         }
         return order.map((key) => ({
             key,
@@ -571,10 +573,10 @@ export default function AdminDashboard() {
                                                 order.status === 'delivered'
                                                     ? 'bg-green-100 text-green-700'
                                                     : order.status === 'shipped'
-                                                      ? 'bg-blue-100 text-blue-700'
-                                                      : order.status === 'processing'
-                                                        ? 'bg-yellow-100 text-yellow-700'
-                                                        : 'bg-gray-100 text-gray-700'
+                                                        ? 'bg-blue-100 text-blue-700'
+                                                        : order.status === 'processing'
+                                                            ? 'bg-yellow-100 text-yellow-700'
+                                                            : 'bg-gray-100 text-gray-700'
                                             }>
                                             {order.status}
                                         </Badge>
