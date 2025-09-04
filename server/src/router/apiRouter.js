@@ -45,11 +45,13 @@ import orderController from '../controller/Order/order.controller.js'
 import productController from '../controller/Products/product.controller.js'
 import adminProductController from '../controller/Products/admin.product.controller.js'
 import couponController from '../controller/Coupons/coupon.controller.js'
-import authorization from '../middleware/authorization.js'
+import authorize, { authorization, requirePermissions } from '../middleware/authorization.js'
 import { EUserRole } from '../constant/application.js'
+import { EPermission } from '../constant/rolePermissions.js'
 import adminOrderController from '../controller/Order/admin.order.controller.js'
 import adminDashboardController from '../controller/Admin/admin.dashboard.controller.js'
 import adminCustomerController from '../controller/Admin/customer-management.controller.js'
+import teamController from '../controller/Admin/team.controller.js'
 import uploadController from '../controller/Upload/upload.controller.js'
 import { uploadFiles } from '../middleware/multerHandler.js'
 import { createReviewSchema, getProductReviewsSchema, getReviewsQuerySchema, reviewIdSchema, updateReviewSchema } from '../schema/review.schema.js'
@@ -61,6 +63,7 @@ import lowStockController from '../controller/Admin/low-stock.controller.js'
 import bannerController from '../controller/Admin/banner.controller.js'
 import { getLowStockAlertsQuerySchema, getStockSummaryQuerySchema } from '../schema/lowStock.schema.js'
 import { createBannerSchema, updateBannerSchema, getBannersQuerySchema, bannerIdSchema, toggleBannerStatusSchema } from '../schema/banner.schema.js'
+import { createTeamMemberSchema, updateTeamMemberSchema, getTeamMembersQuerySchema, teamMemberIdSchema, roleSchema } from '../schema/team.schema.js'
 
 const router = Router()
 
@@ -93,29 +96,29 @@ router.get('/admin/products/health', adminProductController.self)
 router.post(
     '/admin/products',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.PRODUCTS_CREATE] }),
     validateRequest(createProductSchema),
     adminProductController.createProduct
 )
 router.get(
     '/admin/products',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.PRODUCTS_READ] }),
     validateRequest(getProductsQuerySchema, 'query'),
     adminProductController.getAllProducts
 )
-router.get('/admin/products/analytics', authentication, authorization([EUserRole.ADMIN]), adminProductController.getProductAnalytics)
+router.get('/admin/products/analytics', authentication, authorize({ permissions: [EPermission.ANALYTICS_READ] }), adminProductController.getProductAnalytics)
 router.get(
     '/admin/products/:id',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.PRODUCTS_READ] }),
     validateRequest(productIdSchema, 'params'),
     adminProductController.getProductById
 )
 router.put(
     '/admin/products/:id',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.PRODUCTS_UPDATE] }),
     validateRequest(productIdSchema, 'params'),
     validateRequest(updateProductSchema),
     adminProductController.updateProduct
@@ -123,28 +126,28 @@ router.put(
 router.delete(
     '/admin/products/:id',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.PRODUCTS_DELETE] }),
     validateRequest(productIdSchema, 'params'),
     adminProductController.deleteProduct
 )
 router.patch(
     '/admin/products/bulk-update',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.PRODUCTS_UPDATE] }),
     validateRequest(bulkUpdateProductsSchema),
     adminProductController.bulkUpdateProducts
 )
 router.patch(
     '/admin/products/:id/status',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.PRODUCTS_UPDATE] }),
     validateRequest(productIdSchema, 'params'),
     adminProductController.updateProductStatus
 )
 router.patch(
     '/admin/products/:id/stock',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.INVENTORY_UPDATE] }),
     validateRequest(productIdSchema, 'params'),
     adminProductController.updateProductStock
 )
@@ -154,26 +157,26 @@ router.post('/coupons/apply', validateRequest(applyCouponSchema), couponControll
 router.post('/coupons/validate', validateRequest(validateCouponSchema), couponController.validateCoupon)
 
 router.get('/admin/coupons/health', couponController.self)
-router.post('/admin/coupons', authentication, authorization([EUserRole.ADMIN]), validateRequest(createCouponSchema), couponController.addNewCoupon)
+router.post('/admin/coupons', authentication, authorize({ permissions: [EPermission.COUPONS_CREATE] }), validateRequest(createCouponSchema), couponController.addNewCoupon)
 router.get(
     '/admin/coupons',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.COUPONS_READ] }),
     validateRequest(getCouponsQuerySchema, 'query'),
     couponController.getAllCoupons
 )
-router.get('/admin/coupons/analytics', authentication, authorization([EUserRole.ADMIN]), couponController.getCouponAnalytics)
+router.get('/admin/coupons/analytics', authentication, authorize({ permissions: [EPermission.ANALYTICS_READ] }), couponController.getCouponAnalytics)
 router.get(
     '/admin/coupons/:id',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.COUPONS_READ] }),
     validateRequest(couponIdSchema, 'params'),
     couponController.getCouponById
 )
 router.put(
     '/admin/coupons/:id',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.COUPONS_UPDATE] }),
     validateRequest(couponIdSchema, 'params'),
     validateRequest(updateCouponSchema),
     couponController.updateCoupon
@@ -181,14 +184,14 @@ router.put(
 router.delete(
     '/admin/coupons/:id',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.COUPONS_DELETE] }),
     validateRequest(couponIdSchema, 'params'),
     couponController.deleteCoupon
 )
 router.patch(
     '/admin/coupons/bulk-update',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.COUPONS_UPDATE] }),
     validateRequest(bulkUpdateCouponsSchema),
     couponController.bulkUpdateCoupons
 )
@@ -247,28 +250,28 @@ router.get('/admin/orders/health', adminOrderController.self)
 router.get(
     '/admin/orders',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.ORDERS_READ] }),
     validateRequest(getAdminOrdersQuerySchema, 'query'),
     adminOrderController.getAllOrders
 )
 router.get(
     '/admin/orders/analytics',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.ANALYTICS_READ] }),
     validateRequest(getAnalyticsQuerySchema, 'query'),
     adminOrderController.getOrderAnalytics
 )
 router.get(
     '/admin/orders/:id',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.ORDERS_READ] }),
     validateRequest(orderIdSchema, 'params'),
     adminOrderController.getOrderById
 )
 router.patch(
     '/admin/orders/:id/status',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.ORDERS_UPDATE] }),
     validateRequest(orderIdSchema, 'params'),
     validateRequest(updateOrderStatusSchema),
     adminOrderController.updateOrderStatus
@@ -276,7 +279,7 @@ router.patch(
 router.patch(
     '/admin/orders/:id/shipping',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.ORDERS_UPDATE] }),
     validateRequest(orderIdSchema, 'params'),
     validateRequest(updateShippingDetailsSchema),
     adminOrderController.updateShippingDetails
@@ -284,7 +287,7 @@ router.patch(
 router.patch(
     '/admin/orders/:id/cancel',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.ORDERS_UPDATE] }),
     validateRequest(orderIdSchema, 'params'),
     validateRequest(adminCancelOrderSchema),
     adminOrderController.cancelOrder
@@ -292,7 +295,7 @@ router.patch(
 router.post(
     '/admin/orders/:id/refund',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.FINANCE_REFUND] }),
     validateRequest(orderIdSchema, 'params'),
     validateRequest(processRefundSchema),
     adminOrderController.processRefund
@@ -300,7 +303,7 @@ router.post(
 router.patch(
     '/admin/orders/bulk-update',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.ORDERS_UPDATE] }),
     validateRequest(bulkUpdateOrdersSchema),
     adminOrderController.bulkUpdateOrders
 )
@@ -332,14 +335,14 @@ router.get('/admin/dashboard/health', adminDashboardController.self)
 router.get(
     '/admin/dashboard/stats',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.DASHBOARD_READ] }),
     validateRequest(getDashboardStatsQuerySchema, 'query'),
     adminDashboardController.getDashboardStats
 )
 router.get(
     '/admin/dashboard/analytics',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.ANALYTICS_READ] }),
     validateRequest(getAnalyticsStatsQuerySchema, 'query'),
     adminDashboardController.getAnalyticsStats
 )
@@ -378,14 +381,14 @@ router.delete(
 router.get(
     '/admin/reviews/',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.REVIEWS_READ] }),
     validateRequest(getReviewsQuerySchema, 'query'),
     adminReviewController.getAllReviews
 )
 router.delete(
     '/admin/reviews/:reviewId',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.REVIEWS_DELETE] }),
     validateRequest(reviewIdSchema, 'params'),
     adminReviewController.deleteReview
 )
@@ -395,19 +398,19 @@ router.get('/admin/customers/health', adminCustomerController.self)
 router.get(
     '/admin/customers',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.CUSTOMERS_READ] }),
     adminCustomerController.getAllCustomers
 )
 router.get(
     '/admin/customers/:userId',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.CUSTOMERS_READ] }),
     adminCustomerController.getUserDetails
 )
 router.get(
     '/admin/customers/:userId/orders',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.CUSTOMERS_READ] }),
     adminCustomerController.getUserOrders
 )
 router.get(
@@ -421,14 +424,14 @@ router.get(
 router.get(
     '/admin/inventory/low-stock',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.INVENTORY_READ] }),
     validateRequest(getLowStockAlertsQuerySchema, 'query'),
     lowStockController.getLowStockAlerts
 )
 router.get(
     '/admin/inventory/stock-summary',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.INVENTORY_READ] }),
     validateRequest(getStockSummaryQuerySchema, 'query'),
     lowStockController.getStockSummary
 )
@@ -437,21 +440,21 @@ router.get(
 router.post(
     '/admin/banners',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.BANNERS_CREATE] }),
     validateRequest(createBannerSchema),
     bannerController.createBanner
 )
 router.get(
     '/admin/banners',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.BANNERS_READ] }),
     validateRequest(getBannersQuerySchema, 'query'),
     bannerController.getAllBanners
 )
 router.get(
     '/admin/banners/:id',
     authentication,
-    authorization([EUserRole.ADMIN]),
+    authorize({ permissions: [EPermission.BANNERS_READ] }),
     validateRequest(bannerIdSchema, 'params'),
     bannerController.getBannerById
 )
@@ -481,5 +484,57 @@ router.delete(
 
 // Public Banner Route (for frontend to get active banner)
 router.get('/banners/active', bannerController.getActiveBanner)
+
+// Admin Team Management Routes
+router.get('/admin/team/health', teamController.self)
+router.get(
+    '/admin/team',
+    authentication,
+    authorize({ permissions: [EPermission.TEAM_READ] }),
+    validateRequest(getTeamMembersQuerySchema, 'query'),
+    teamController.getAllTeamMembers
+)
+router.get(
+    '/admin/team/roles',
+    authentication,
+    authorize({ permissions: [EPermission.TEAM_READ] }),
+    teamController.getAllRoles
+)
+router.get(
+    '/admin/team/roles/:role/permissions',
+    authentication,
+    authorize({ permissions: [EPermission.TEAM_READ] }),
+    validateRequest(roleSchema, 'params'),
+    teamController.getRolePermissions
+)
+router.get(
+    '/admin/team/:id',
+    authentication,
+    authorize({ permissions: [EPermission.TEAM_READ] }),
+    validateRequest(teamMemberIdSchema, 'params'),
+    teamController.getTeamMemberById
+)
+router.post(
+    '/admin/team',
+    authentication,
+    authorize({ permissions: [EPermission.TEAM_CREATE] }),
+    validateRequest(createTeamMemberSchema),
+    teamController.createTeamMember
+)
+router.put(
+    '/admin/team/:id',
+    authentication,
+    authorize({ permissions: [EPermission.TEAM_UPDATE] }),
+    validateRequest(teamMemberIdSchema, 'params'),
+    validateRequest(updateTeamMemberSchema),
+    teamController.updateTeamMember
+)
+router.delete(
+    '/admin/team/:id',
+    authentication,
+    authorize({ permissions: [EPermission.TEAM_DELETE] }),
+    validateRequest(teamMemberIdSchema, 'params'),
+    teamController.deleteTeamMember
+)
 
 export default router

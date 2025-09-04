@@ -25,6 +25,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import AdminGuard from '@/components/admin/AdminGuard'
 import useUserStore from '@/store/userStore'
 import { useLogout, useIsAuthenticated } from '@/hooks/useAuth'
+import { USER_ROLES, PERMISSIONS, hasPermission, canAccessRoute, ROUTE_PERMISSIONS } from '@/lib/rolePermissions'
 import {
     LayoutDashboard,
     Package,
@@ -44,7 +45,8 @@ import {
     Image,
     Store,
     MessageSquare,
-    Star
+    Star,
+    UserCog
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -56,56 +58,84 @@ const sidebarItems = [
         title: 'Dashboard',
         icon: LayoutDashboard,
         href: '/admin',
-        isActive: (path) => path === '/admin'
+        isActive: (path) => path === '/admin',
+        permissions: [PERMISSIONS.DASHBOARD_READ]
     },
     {
         title: 'Products',
         icon: Package,
         href: '/admin/products',
         isActive: (path) => path.startsWith('/admin/products'),
+        permissions: [PERMISSIONS.PRODUCTS_READ],
         subItems: [
-            { title: 'All Products', href: '/admin/products', icon: Eye },
-            { title: 'Add Product', href: '/admin/products/add', icon: Plus }
+            {
+                title: 'All Products',
+                href: '/admin/products',
+                icon: Eye,
+                permissions: [PERMISSIONS.PRODUCTS_READ]
+            },
+            {
+                title: 'Add Product',
+                href: '/admin/products/add',
+                icon: Plus,
+                permissions: [PERMISSIONS.PRODUCTS_CREATE]
+            }
         ]
     },
     {
         title: 'Orders',
         icon: ShoppingCart,
         href: '/admin/orders',
-        isActive: (path) => path.startsWith('/admin/orders')
+        isActive: (path) => path.startsWith('/admin/orders'),
+        permissions: [PERMISSIONS.ORDERS_READ]
     },
     {
         title: 'Customers',
         icon: Users,
         href: '/admin/customers',
-        isActive: (path) => path.startsWith('/admin/customers')
+        isActive: (path) => path.startsWith('/admin/customers'),
+        permissions: [PERMISSIONS.CUSTOMERS_READ]
     },
     {
         title: 'Reviews',
         icon: MessageSquare,
         href: '/admin/reviews',
-        isActive: (path) => path.startsWith('/admin/reviews')
+        isActive: (path) => path.startsWith('/admin/reviews'),
+        permissions: [PERMISSIONS.REVIEWS_READ]
     },
     {
         title: 'Coupons',
         icon: Tag,
         href: '/admin/coupons',
-        isActive: (path) => path.startsWith('/admin/coupons')
+        isActive: (path) => path.startsWith('/admin/coupons'),
+        permissions: [PERMISSIONS.COUPONS_READ]
     },
     {
         title: 'Analytics',
         icon: BarChart3,
         href: '/admin/analytics',
-        isActive: (path) => path.startsWith('/admin/analytics')
+        isActive: (path) => path.startsWith('/admin/analytics'),
+        permissions: [PERMISSIONS.ANALYTICS_READ]
     },
     {
         title: 'Inventory',
         icon: Store,
         href: '/admin/inventory/low-stock',
         isActive: (path) => path.startsWith('/admin/inventory'),
+        permissions: [PERMISSIONS.INVENTORY_READ],
         subItems: [
-            { title: 'Low Stock Alerts', href: '/admin/inventory/low-stock', icon: AlertTriangle },
-            { title: 'Stock Summary', href: '/admin/inventory/stock-summary', icon: Package }
+            {
+                title: 'Low Stock Alerts',
+                href: '/admin/inventory/low-stock',
+                icon: AlertTriangle,
+                permissions: [PERMISSIONS.INVENTORY_READ]
+            },
+            {
+                title: 'Stock Summary',
+                href: '/admin/inventory/stock-summary',
+                icon: Package,
+                permissions: [PERMISSIONS.INVENTORY_READ]
+            }
         ]
     },
     {
@@ -113,9 +143,42 @@ const sidebarItems = [
         icon: Image,
         href: '/admin/banners',
         isActive: (path) => path.startsWith('/admin/banners'),
+        permissions: [PERMISSIONS.BANNERS_READ],
         subItems: [
-            { title: 'All Banners', href: '/admin/banners', icon: Eye },
-            { title: 'Add Banner', href: '/admin/banners/add', icon: Plus }
+            {
+                title: 'All Banners',
+                href: '/admin/banners',
+                icon: Eye,
+                permissions: [PERMISSIONS.BANNERS_READ]
+            },
+            {
+                title: 'Add Banner',
+                href: '/admin/banners/add',
+                icon: Plus,
+                permissions: [PERMISSIONS.BANNERS_CREATE]
+            }
+        ]
+    },
+    {
+        title: 'Team Management',
+        icon: UserCog,
+        href: '/admin/team',
+        isActive: (path) => path.startsWith('/admin/team'),
+        permissions: [PERMISSIONS.TEAM_READ],
+        requiresRole: [USER_ROLES.ADMIN, USER_ROLES.SITE_ADMIN],
+        subItems: [
+            {
+                title: 'All Team Members',
+                href: '/admin/team',
+                icon: Eye,
+                permissions: [PERMISSIONS.TEAM_READ]
+            },
+            {
+                title: 'Add Team Member',
+                href: '/admin/team/add',
+                icon: Plus,
+                permissions: [PERMISSIONS.TEAM_CREATE]
+            }
         ]
     }
 ]
@@ -124,8 +187,37 @@ export default function AdminLayout({ children }) {
     const router = useRouter()
     const pathname = usePathname()
     const { isAuthenticated, user, isLoading } = useIsAuthenticated()
-    const { isAdmin } = useUserStore()
+    const { isAdminUser, hasRole, hasAnyRole, getUserRole } = useUserStore()
     const logoutMutation = useLogout()
+
+    const userHasPermission = (permissions) => {
+        if (!user) return false
+        const userRole = getUserRole()
+        if (!userRole) return false
+
+        // Admin has all permissions
+        if (userRole === USER_ROLES.ADMIN) return true
+
+        // If no permissions required, allow access
+        if (!permissions || permissions.length === 0) return true
+
+        // Check if user has any of the required permissions
+        return permissions.some(permission => hasPermission(userRole, permission))
+    }
+
+    const canShowMenuItem = (item) => {
+        // Check role requirements first
+        if (item.requiresRole && !hasAnyRole(item.requiresRole)) {
+            return false
+        }
+
+        // Check permission requirements
+        if (item.permissions && !userHasPermission(item.permissions)) {
+            return false
+        }
+
+        return true
+    }
 
     useEffect(() => {
         // If not loading and not authenticated, redirect to home
@@ -134,14 +226,7 @@ export default function AdminLayout({ children }) {
             router.push('/')
             return
         }
-
-        // If authenticated but not admin, redirect to home
-        if (!isLoading && isAuthenticated && user && !isAdmin()) {
-            toast.error('Access denied')
-            router.push('/')
-            return
-        }
-    }, [isAuthenticated, user, isLoading, router, isAdmin])
+    }, [isAuthenticated, isLoading, router])
 
     // Show loading while checking authentication
     if (isLoading) {
@@ -152,13 +237,14 @@ export default function AdminLayout({ children }) {
         )
     }
 
-    // Don't render admin content if not authenticated or not admin
-    if (!isAuthenticated || !isAdmin()) {
+    // Don't render admin content if not authenticated
+    if (!isAuthenticated) {
         return null
     }
 
     const handleLogout = () => {
         logoutMutation.mutate()
+        router.push('/')
     }
 
     return (
@@ -182,7 +268,7 @@ export default function AdminLayout({ children }) {
                             <SidebarGroup>
                                 <SidebarGroupContent>
                                     <SidebarMenu>
-                                        {sidebarItems.map((item) => (
+                                        {sidebarItems.filter(canShowMenuItem).map((item) => (
                                             <SidebarMenuItem key={item.href}>
                                                 <SidebarMenuButton
                                                     asChild
@@ -202,21 +288,25 @@ export default function AdminLayout({ children }) {
 
                                                 {item.subItems && item.isActive(pathname) && (
                                                     <SidebarMenuSub className="ml-4 mt-1">
-                                                        {item.subItems.map((subItem) => (
+                                                        {item.subItems.filter(subItem =>
+                                                            !subItem.permissions || userHasPermission(subItem.permissions)
+                                                        ).map((subItem) => (
                                                             <SidebarMenuSubItem key={subItem.href}>
                                                                 <SidebarMenuSubButton
                                                                     asChild
                                                                     className={cn(
-                                                                        'px-3 py-2 text-sm rounded-md',
+                                                                        'px-3 py-2 text-sm rounded-md min-h-[36px] whitespace-normal leading-tight',
                                                                         pathname === subItem.href
                                                                             ? 'bg-teal-100 text-teal-800'
                                                                             : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
                                                                     )}>
                                                                     <Link
                                                                         href={subItem.href}
-                                                                        className="flex items-center gap-2">
-                                                                        <subItem.icon className="w-4 h-4" />
-                                                                        {subItem.title}
+                                                                        className="flex items-start gap-2 w-full py-1">
+                                                                        <subItem.icon className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                                                                        <span className="flex-1 text-left break-words">
+                                                                            {subItem.title}
+                                                                        </span>
                                                                     </Link>
                                                                 </SidebarMenuSubButton>
                                                             </SidebarMenuSubItem>

@@ -1,6 +1,8 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import RoleGuard from '@/components/admin/RoleGuard'
+import { PERMISSIONS } from '@/lib/rolePermissions'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -185,7 +187,8 @@ export default function AdminDashboard() {
     }
 
     return (
-        <div className="space-y-8">
+        <RoleGuard requiredPermissions={[PERMISSIONS.DASHBOARD_READ]}>
+            <div className="space-y-8">
             {/* Header */}
             <div className="flex items-center justify-between gap-4 flex-wrap">
                 <div>
@@ -592,6 +595,7 @@ export default function AdminDashboard() {
                     </div>
                 </CardContent>
             </Card>
-        </div>
+            </div>
+        </RoleGuard>
     )
 }

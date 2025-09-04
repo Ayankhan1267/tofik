@@ -6,7 +6,15 @@ export const EApplicationEnvironment = Object.freeze({
 export const EUserRole = Object.freeze({
     ADMIN: 'admin',
     USER: 'user',
-    SKIN_SPECIALIST: 'skin-specialist'
+    SKIN_SPECIALIST: 'skin-specialist',
+    SITE_ADMIN: 'site-admin',
+    CATALOG_MANAGER: 'catalog-manager',
+    CONTENT_MANAGER: 'content-manager',
+    MARKETING_MANAGER: 'marketing-manager',
+    ORDERS_SUPPORT: 'orders-support',
+    FINANCE: 'finance',
+    INVENTORY_OPS: 'inventory-ops',
+    EXTERNAL_AUDITOR: 'external-auditor'
 })
 
 export const EProductCategory = Object.freeze({

@@ -9,7 +9,7 @@ import { ShieldX, Home, Loader2 } from 'lucide-react'
 
 const AdminGuard = ({ children }) => {
     const router = useRouter()
-    const { user, isAdmin } = useUserStore()
+    const { user, isAdminUser } = useUserStore()
 
     // useGetProfile will only run if a token exists and provides the validation status.
     const { isLoading, isSuccess, isError } = useGetProfile()
@@ -26,41 +26,47 @@ const AdminGuard = ({ children }) => {
         )
     }
 
-    // After validation, if the profile was fetched successfully and the user is an admin.
-    if (isSuccess && isAdmin()) {
-        return children
-    }
-
-    // If the user is authenticated but not an admin.
-    if (isSuccess && !isAdmin()) {
-        return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-50">
-                <Card className="w-full max-w-md">
-                    <CardContent className="pt-6">
-                        <div className="text-center space-y-4">
-                            <ShieldX className="h-12 w-12 text-red-500 mx-auto" />
-                            <h2 className="text-xl font-semibold text-gray-900">Access Denied</h2>
-                            <p className="text-gray-600">You don't have permission to access the admin panel.</p>
-                            <div className="space-y-2">
-                                <p className="text-sm text-gray-500">
-                                    Logged in as: <span className="font-medium">{user?.phoneNumber || 'N/A'}</span>
-                                </p>
-                                <p className="text-sm text-gray-500">
-                                    Current Role: <span className="font-medium capitalize">{user?.role || 'user'}</span>
-                                </p>
+    // After validation, check if user has admin role
+    if (isSuccess) {
+        if (user && isAdminUser()) {
+            return children
+        }
+        
+        // If user is authenticated but not an admin, show access denied
+        if (user && !isAdminUser()) {
+            return (
+                <div className="min-h-screen flex items-center justify-center bg-gray-50">
+                    <Card className="w-full max-w-md">
+                        <CardContent className="pt-6">
+                            <div className="text-center space-y-4">
+                                <ShieldX className="h-12 w-12 text-red-500 mx-auto" />
+                                <h2 className="text-xl font-semibold text-gray-900">Access Denied</h2>
+                                <p className="text-gray-600">You don't have permission to access the admin panel.</p>
+                                <div className="space-y-2">
+                                    <p className="text-sm text-gray-500">
+                                        Logged in as: <span className="font-medium">{user?.phoneNumber || user?.email || 'N/A'}</span>
+                                    </p>
+                                    <p className="text-sm text-gray-500">
+                                        Current Role: <span className="font-medium capitalize">{user?.role || 'user'}</span>
+                                    </p>
+                                </div>
+                                <Button
+                                    onClick={() => router.push('/')}
+                                    variant="outline"
+                                    className="w-full">
+                                    <Home className="h-4 w-4 mr-2" />
+                                    Go to Home
+                                </Button>
                             </div>
-                            <Button
-                                onClick={() => router.push('/')}
-                                variant="outline"
-                                className="w-full">
-                                <Home className="h-4 w-4 mr-2" />
-                                Go to Home
-                            </Button>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-        )
+                        </CardContent>
+                    </Card>
+                </div>
+            )
+        }
+        
+        // If no user data but authentication was successful, allow rendering
+        // The individual pages will handle their own role checking
+        return children
     }
 
     // This case covers users who are not authenticated (no token) or whose token is invalid (isError is true).

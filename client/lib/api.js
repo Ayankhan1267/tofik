@@ -151,6 +151,56 @@ export const adminOrderAPI = {
     }
 }
 
+// Admin team operations
+export const adminTeamAPI = {
+    // Get all team members
+    getAllTeamMembers: async (params = {}) => {
+        const queryString = new URLSearchParams()
+        Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== '') {
+                queryString.append(key, String(value))
+            }
+        })
+        const qs = queryString.toString()
+        return apiClient.get(`/admin/team${qs ? `?${qs}` : ''}`)
+    },
+
+    // Get team member by ID
+    getTeamMember: async (memberId) => {
+        return apiClient.get(`/admin/team/${memberId}`)
+    },
+
+    // Create new team member
+    createTeamMember: async (memberData) => {
+        return apiClient.post('/admin/team', memberData)
+    },
+
+    // Update team member
+    updateTeamMember: async (memberId, memberData) => {
+        return apiClient.put(`/admin/team/${memberId}`, memberData)
+    },
+
+    // Delete team member
+    deleteTeamMember: async (memberId) => {
+        return apiClient.delete(`/admin/team/${memberId}`)
+    },
+
+    // Get all available roles
+    getRoles: async () => {
+        return apiClient.get('/admin/team/roles')
+    },
+
+    // Get permissions for a specific role
+    getRolePermissions: async (role) => {
+        return apiClient.get(`/admin/team/roles/${role}/permissions`)
+    },
+
+    // Toggle team member status
+    toggleStatus: async (memberId, isActive) => {
+        return apiClient.put(`/admin/team/${memberId}`, { isActive: !isActive })
+    }
+}
+
 // Error handler for queries
 export const handleApiError = (error) => {
     const message = error.message || 'Something went wrong'

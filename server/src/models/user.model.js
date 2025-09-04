@@ -237,5 +237,22 @@ userSchema.methods.getDefaultAddress = function () {
     return this.addresses.find(addr => addr.isDefault) || this.addresses[0]
 }
 
+userSchema.methods.hasPermission = function (permission) {
+    return this.permissions.includes(permission) || this.role === 'admin'
+}
+
+userSchema.methods.hasAnyPermission = function (permissionList) {
+    if (this.role === 'admin') return true
+    return permissionList.some(permission => this.permissions.includes(permission))
+}
+
+userSchema.methods.isAdminUser = function () {
+    const adminRoles = [
+        'admin', 'site-admin', 'catalog-manager', 'content-manager',
+        'marketing-manager', 'orders-support', 'finance', 'inventory-ops', 'external-auditor'
+    ]
+    return adminRoles.includes(this.role)
+}
+
 
 export default mongoose.model('User', userSchema)

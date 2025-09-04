@@ -59,7 +59,8 @@ export default {
                 await user.save()
                 return httpError(next, new Error(otpVerification.message), req, 400)
             }
-
+            user.isActive = true
+            await user.save()
             const accessToken = quicker.generateToken(
                 { userId: user._id },
                 config.auth.jwtSecret,
