@@ -60,16 +60,38 @@ const useUserStore = create(
                 get().clearUser()
             },
 
-            // Check if user is admin
+            // Check if user is admin (super admin only)
             isAdmin: () => {
                 const { user } = get()
-                return user?.role === 'admin' || user?.isAdmin === true
+                return user?.role === 'admin'
             },
 
-            // Check if user has specific permission
-            hasPermission: (permission) => {
+            // Check if user has any admin role
+            isAdminUser: () => {
                 const { user } = get()
-                return user?.permissions?.includes(permission) || get().isAdmin()
+                const adminRoles = [
+                    'admin', 'site-admin', 'catalog-manager', 'content-manager',
+                    'marketing-manager', 'orders-support', 'finance', 'inventory-ops', 'external-auditor'
+                ]
+                return adminRoles.includes(user?.role)
+            },
+
+            // Check if user has specific role
+            hasRole: (role) => {
+                const { user } = get()
+                return user?.role === role
+            },
+
+            // Check if user has any of the specified roles
+            hasAnyRole: (roles) => {
+                const { user } = get()
+                return roles.includes(user?.role)
+            },
+
+            // Get user role
+            getUserRole: () => {
+                const { user } = get()
+                return user?.role
             },
 
             // Check if user is authenticated

@@ -39,7 +39,7 @@ export default {
                     }
                     break;
                 case 'OUT FOR DELIVERY':
-                    newStatus = EOrderStatus.SHIPPED;
+                    newStatus = EOrderStatus.PROCESSING;
                     if (!order.trackingDetails.shippedAt) {
                         order.trackingDetails.shippedAt = new Date();
                     }
