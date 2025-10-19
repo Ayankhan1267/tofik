@@ -4,6 +4,7 @@ import Script from 'next/script'
 
 import { Toaster } from 'sonner'
 import QueryProvider from '../providers/QueryProvider'
+import MaintenancePage from '../components/MaintenancePage'
 
 const montserrat = Montserrat({
     weight: ['400', '500', '600', '700'],
@@ -16,10 +17,15 @@ export const metadata = {
 }
 
 export default function RootLayout({ children }) {
+    // Check if maintenance mode is enabled
+    const isMaintenanceMode = 'true'
+
     return (
         <html lang="en">
             <body className={`${montserrat.className} antialiased`}>
-                <QueryProvider>{children}</QueryProvider>
+                <QueryProvider>
+                    {isMaintenanceMode ? <MaintenancePage /> : children}
+                </QueryProvider>
 
                 <Toaster
                     position="top-left"
