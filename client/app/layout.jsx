@@ -18,7 +18,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
     // Check if maintenance mode is enabled
-    const isMaintenanceMode = 'true'
+    const isMaintenanceMode = 'false'
 
     return (
         <html lang="en">
