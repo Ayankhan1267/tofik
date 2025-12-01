@@ -1,9 +1,9 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Fragment } from 'react'
 import Image from 'next/image'
-import { useParams } from 'next/navigation';
-import { Star, Heart, ShoppingCart, Info, BookOpenCheck, HelpCircle, Sparkles } from 'lucide-react'
+import { useParams } from 'next/navigation'
+import { Star, Heart, ShoppingCart, Info, BookOpenCheck, HelpCircle, Sparkles, BadgeCheck } from 'lucide-react'
 import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator, BreadcrumbPage } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -92,7 +92,8 @@ function ProductDetails() {
                             stock: variant.stock,
                             sku: variant.sku,
                             weight: variant.weight,
-                            isDefault: variant.isDefault || false
+                            isDefault: variant.isDefault || false,
+                            slug: variant.slug || ''
                         })) || []
 
                     return {
@@ -112,7 +113,8 @@ function ProductDetails() {
                         badges: frequentlyProduct.badges || [],
                         skinConcerns: frequentlyProduct.skinConcerns || [],
                         description: frequentlyProduct.description || {},
-                        images: frequentlyProduct.images || []
+                        images: frequentlyProduct.images || [],
+                        slug: frequentlyProduct.slug || ''
                     }
                 })
                 .filter(Boolean)
@@ -163,6 +165,14 @@ function ProductDetails() {
 
     const toggleFavorite = () => {
         setIsFavorite(!isFavorite)
+    }
+
+    const handleScrollToReviews = (e) => {
+        e.preventDefault()
+        const reviewsSection = document.getElementById('customer-reviews')
+        if (reviewsSection) {
+            reviewsSection.scrollIntoView({ behavior: 'smooth' })
+        }
     }
 
     // Handle scroll for sticky button
@@ -312,13 +322,25 @@ function ProductDetails() {
                             <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">{transformedProduct.name}</h1>
                         </div>
 
-                        <div className="flex items-center gap-2">
-                            <Star className="w-4 h-4 lg:w-5 lg:h-5 fill-yellow-400 text-yellow-400" />
-                            <span className="font-medium text-yellow-400 text-sm lg:text-base">{transformedProduct.rating}</span>
-                            <span className="text-gray-400">|</span>
-                            <span className="text-blue-600 underline cursor-pointer text-sm lg:text-base">
-                                {transformedProduct.reviewCount} reviews
-                            </span>
+                        <div className="flex items-center gap-2 h-5">
+                            <div className="flex items-center bg-yellow-400 rounded-sm px-2 py-0.5">
+                                <Star className="w-4 h-4 fill-white text-white" />
+                                <span className="text-xs font-medium text-white ml-1">{transformedProduct.rating}</span>
+                            </div>
+                            {transformedProduct.reviewCount > 0 && (
+                                <Fragment>
+                                    <a
+                                        href="#customer-reviews"
+                                        onClick={handleScrollToReviews}
+                                        className="flex items-center gap-1 cursor-pointer group">
+                                        <BadgeCheck className="w-4 h-4 text-white  fill-green-600 transition-colors" />
+                                        <span className="text-xs text-gray-500 group-hover:text-gray-800 underline transition-colors">
+                                            ({transformedProduct.reviewCount} Verified Reviews)
+                                        </span>
+                                    </a>
+                                </Fragment>
+                            )}
+                            {transformedProduct.reviewCount === 0 && <span className="text-xs text-gray-500">(0 reviews)</span>}
                         </div>
 
                         <p className="text-gray-900 font-medium text-sm lg:text-base">{transformedProduct.promise}</p>
@@ -590,11 +612,13 @@ function ProductDetails() {
                 )}
 
                 {/* Review Section */}
-                <CustomerReviews 
-                    productId={transformedProduct.id} 
-                    productName={transformedProduct.name}
-                    productImage={transformedProduct.images?.[0]}
-                />
+                <div id="customer-reviews" className="scroll-mt-20">
+                    <CustomerReviews 
+                        productId={transformedProduct.id} 
+                        productName={transformedProduct.name}
+                        productImage={transformedProduct.images?.[0]}
+                    />
+                </div>
             </div>
 
             <FrequentlyBoughtTogether products={transformedProduct?.frequentlyBoughtTogether || []} />

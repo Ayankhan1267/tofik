@@ -121,7 +121,8 @@ const transformFrequentlyBoughtProduct = (apiProduct) => {
             stock: variant.stock,
             sku: variant.sku,
             weight: variant.weight,
-            isDefault: variant.isDefault || false
+            isDefault: variant.isDefault || false,
+            slug: variant.slug || ''
         })) || []
 
     return {
@@ -141,7 +142,8 @@ const transformFrequentlyBoughtProduct = (apiProduct) => {
         bestseller: apiProduct.badges?.includes('bestseller') || false,
         skinConcerns: apiProduct.skinConcerns || [],
         description: apiProduct.description || {},
-        images: apiProduct.images || []
+        images: apiProduct.images || [],
+        slug: apiProduct.slug || ''
     }
 }
 
@@ -162,7 +164,8 @@ export const transformProductData = (apiProduct) => {
             stock: variant.stock,
             sku: variant.sku,
             weight: variant.weight,
-            isDefault: variant.isDefault || false
+            isDefault: variant.isDefault || false,
+            slug: variant.slug || ''
         })) || []
 
     return {
@@ -184,6 +187,7 @@ export const transformProductData = (apiProduct) => {
         skinConcerns: apiProduct.skinConcerns || [],
         description: apiProduct.description || {},
         images: apiProduct.images || [],
+        slug: apiProduct.slug || '',
         frequentlyBoughtTogether: (apiProduct.frequentlyUsedProducts || [])
             .map((product) => transformFrequentlyBoughtProduct(product))
             .filter(Boolean)

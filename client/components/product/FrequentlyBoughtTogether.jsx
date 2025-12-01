@@ -9,7 +9,7 @@ const FrequentlyBoughtTogether = ({ products = [] }) => {
     // Handle both array of product objects and array of product IDs
     const productList = Array.isArray(products) ? products : []
 
-    console.log('productList', productList)
+    // console.log('productList', productList)
 
     // Loading skeleton component
     const ProductSkeleton = () => (

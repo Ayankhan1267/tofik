@@ -123,14 +123,14 @@ const AddressSelection = ({ onBack, onSubmit }) => {
 
         if (!formData.street.trim()) {
             newErrors.street = 'Street address is required'
-        } else if (formData.street.trim().length < 20) {
-            newErrors.street = 'Street address must be at least 20 characters'
+        } else if (formData.street.trim().length < 16) {
+            newErrors.street = 'Street address must be at least 16 characters'
         }
 
         if (!formData.landmark.trim()) {
             newErrors.landmark = 'Landmark is required'
-        } else if (formData.landmark.trim().length < 14) {
-            newErrors.landmark = 'Landmark must be at least 14 characters'
+        } else if (formData.landmark.trim().length < 10) {
+            newErrors.landmark = 'Landmark must be at least 10 characters'
         }
 
         // Name and email validation removed since they're managed in UserInfoForm step

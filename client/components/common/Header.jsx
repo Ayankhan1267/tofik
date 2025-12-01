@@ -83,7 +83,7 @@ const Header = () => {
         (product) => {
             setSearchOpen(false)
             setSearchQuery('')
-            router.push(`/products/${product.id}`)
+            router.push(`/products/${product.slug}/${product.id}`)
         },
         [router]
     )
@@ -142,8 +142,8 @@ const Header = () => {
                         <Image
                             src="/images/logo.png"
                             alt="Logo"
-                            width={80}
-                            height={80}
+                            width={100}
+                            height={100}
                             quality={100}
                         />
                     </Link>

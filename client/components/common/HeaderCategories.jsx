@@ -19,7 +19,7 @@ const HeaderCategories = () => {
     return (
         <nav className="border-gray-100">
             {/* Mobile Carousel Navigation */}
-            <div className="md:hidden py-2 sm:py-4 px-2 sm:px-6">
+            <div className="md:hidden py-2 sm:py-4 px-1 sm:px-6">
                 <Carousel
                     opts={{
                         align: 'start',
@@ -30,7 +30,7 @@ const HeaderCategories = () => {
                         {headerCategoriesItems.map((item, index) => (
                             <CarouselItem
                                 key={index}
-                                className="basis-[23%] pl-4 md:basis-1/4">
+                                className={`basis-[20%] md:basis-1/4 ${index === 0 ? 'pl-6' : 'pl-2'}`}>
                                 <button
                                     onClick={() => router.push(`/products?category=${item.id}`)}
                                     className="flex flex-col items-center gap-2 text-center w-full">
@@ -43,7 +43,7 @@ const HeaderCategories = () => {
                                             className="object-cover w-full h-full"
                                         />
                                     </div>
-                                    <span className="text-xs font-medium text-gray-700">{item.name}</span>
+                                    <span className={`text-xs font-medium text-gray-700 ${index === 4 ? 'w-fit truncate max-w-18': ""} `}>{item.name}</span>
                                 </button>
                             </CarouselItem>
                         ))}
@@ -80,4 +80,3 @@ const HeaderCategories = () => {
 }
 
 export default HeaderCategories
-

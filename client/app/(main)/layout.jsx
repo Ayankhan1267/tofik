@@ -12,7 +12,7 @@ export default function RootLayout({ children }) {
     const pathname = usePathname()
     
     // Hide BottomNavigationBar on product detail pages
-    const isProductDetailPage = pathname.match(/^\/products\/[a-zA-Z0-9]+$/)
+    const isProductDetailPage = pathname.match(/^\/products\/[a-zA-Z0-9-]+\/[a-zA-Z0-9]+$/)
 
     return (
         <div className="flex flex-col min-h-screen">
@@ -24,4 +24,3 @@ export default function RootLayout({ children }) {
         </div>
     )
 }
-

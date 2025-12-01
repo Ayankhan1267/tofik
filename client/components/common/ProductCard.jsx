@@ -3,8 +3,8 @@
 import { Button } from '@/components/ui/button'
 import useCartStore from '@/store/cartStore'
 
-import { useState, useEffect } from 'react'
-import { Heart, Star, ShoppingCart } from 'lucide-react'
+import { useState, useEffect, Fragment } from 'react'
+import { Heart, Star, ShoppingCart, BadgeCheck } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { Badge } from '../ui/badge'
@@ -15,7 +15,6 @@ export const ProductCard = ({ product }) => {
     const addToCart = useCartStore((state) => state.addToCart)
     const [favorites, setFavorites] = useState(new Set())
     const [selectedVariant, setSelectedVariant] = useState(null)
-
     // Initialize selected variant with default variant
     useEffect(() => {
         if (product.variants && product.variants.length > 0) {
@@ -85,7 +84,7 @@ export const ProductCard = ({ product }) => {
             {/* Image Section - Fixed Height */}
             <div className="relative h-[240px] flex-shrink-0 overflow-hidden">
                 <Link
-                    href={`/products/${product.id || product._id}`}
+                    href={`/products/${product?.slug}/${product.id || product._id}`}
                     className="block w-full h-full overflow-hidden bg-gray-50">
                     <Image
                         src={primaryImage.url}
@@ -124,7 +123,7 @@ export const ProductCard = ({ product }) => {
                 </button>
 
                 <Link
-                    href={`/products/${product.id || product._id}`}
+                    href={`/products/${product.slug}/${product.id || product._id}`}
                     className="absolute inset-0 bg-black/0 hover:bg-black/5 transition-all duration-300 opacity-0 group-hover:opacity-100 flex items-center justify-center">
                     <div className="bg-white/90 backdrop-blur-sm rounded-full p-3 shadow-lg transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
                         <svg
@@ -149,7 +148,7 @@ export const ProductCard = ({ product }) => {
                     {/* Product Info Section */}
                     <div className="min-h-0">
                         <Link
-                            href={`/products/${product.id || product._id}`}
+                            href={`/products/${product.slug}/${product.id || product._id}`}
                             className="block">
                             {/* Product Name - Single line only */}
                             <h3 className="font-semibold text-gray-900 text-base leading-tight group-hover:text-primary transition-colors duration-200 truncate h-6 mb-2">
@@ -166,11 +165,17 @@ export const ProductCard = ({ product }) => {
 
                             {/* Rating */}
                             <div className="flex items-center gap-2 mb-3 h-5">
-                                <div className="flex items-center">
-                                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                                    <span className="text-sm font-medium text-gray-700 ml-1">{product.rating || '4.5'}</span>
+                                <div className="flex items-center bg-yellow-400 rounded-sm px-2 py-0.5">
+                                    <Star className="w-4 h-4 fill-white text-white" />
+                                    <span className="text-xs font-medium text-white ml-1">{product.rating || '4.5'}</span>
                                 </div>
-                                <span className="text-xs text-gray-500">({product.reviewCount || '0'} reviews)</span>
+                                {product.reviewCount > 0 && (
+                                    <Fragment>
+                                        <BadgeCheck className="w-4 h-4 text-white fill-green-500" />
+                                        <span className="text-xs text-gray-500 -ml-1">({product.reviewCount})</span>
+                                    </Fragment>
+                                )}
+                                {product.reviewCount === 0 && <span className="text-xs text-gray-500">(0 reviews)</span>}
                             </div>
 
                             {/* Skin Concerns - Only 2 tags max, single line */}
@@ -252,4 +257,3 @@ export const ProductCard = ({ product }) => {
         </div>
     )
 }
-
