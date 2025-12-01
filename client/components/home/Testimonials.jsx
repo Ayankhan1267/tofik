@@ -63,13 +63,13 @@ const Testimonials = () => {
     )
 
     return (
-        <section className="py-12 sm:py-16 lg:py-20 bg-white overflow-hidden">
+        <section className="py-4 sm:py-16 lg:py-20 bg-white overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <Heading title="Our Loved's One" />
+                <Heading className='mb-2 max-sm:text-3xl' title="Our Loved's One" />
             </div>
 
             {/* Mobile Carousel */}
-            <div className="sm:hidden mt-8">
+            <div className="sm:hidden mt-2">
                 <Carousel
                     opts={{
                         align: 'start',

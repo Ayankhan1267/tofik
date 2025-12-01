@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://qa.rabtnaturals.com:8443/api'
 
 // Token management
 export const tokenManager = {

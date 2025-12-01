@@ -12,7 +12,10 @@ const montserrat = Montserrat({
 
 export const metadata = {
     title: 'Rabt Naturals',
-    description: 'Natural skincare products for healthy, glowing skin'
+    description: 'Natural skincare products for healthy, glowing skin',
+    icons: {
+        icon: '/favicon.png',
+    },
 }
 
 export default function RootLayout({ children }) {

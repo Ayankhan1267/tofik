@@ -62,6 +62,34 @@ const AddressSelection = ({ onBack, onSubmit }) => {
         }
     }, [profileData, user, selectedAddressId])
 
+    // Fetch city and state from pincode
+    useEffect(() => {
+        const fetchCityAndState = async () => {
+            if (formData.pincode.length === 6) {
+                try {
+                    const response = await fetch(`https://api.postalpincode.in/pincode/${formData.pincode}`)
+                    const data = await response.json()
+
+                    if (data && data[0].Status === 'Success') {
+                        const postOffice = data[0].PostOffice[0]
+                        handleInputChange('city', postOffice.District)
+                        handleInputChange('state', postOffice.State)
+                    } else {
+                        toast.error('Invalid Pincode. City and State not found.')
+                        handleInputChange('city', '')
+                        handleInputChange('state', '')
+                    }
+                } catch (error) {
+                    console.error('Failed to fetch pincode data:', error)
+                    toast.error('Could not fetch city and state for the pincode.')
+                }
+            }
+        }
+
+        fetchCityAndState()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [formData.pincode])
+
     const handleInputChange = (field, value) => {
         setFormData((prev) => ({
             ...prev,
@@ -95,10 +123,14 @@ const AddressSelection = ({ onBack, onSubmit }) => {
 
         if (!formData.street.trim()) {
             newErrors.street = 'Street address is required'
+        } else if (formData.street.trim().length < 20) {
+            newErrors.street = 'Street address must be at least 20 characters'
         }
 
         if (!formData.landmark.trim()) {
             newErrors.landmark = 'Landmark is required'
+        } else if (formData.landmark.trim().length < 14) {
+            newErrors.landmark = 'Landmark must be at least 14 characters'
         }
 
         // Name and email validation removed since they're managed in UserInfoForm step
@@ -581,4 +613,3 @@ const AddressSelection = ({ onBack, onSubmit }) => {
 }
 
 export default AddressSelection
-

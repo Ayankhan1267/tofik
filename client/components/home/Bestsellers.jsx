@@ -48,7 +48,7 @@ const Bestsellers = () => {
 
     // Loading skeleton component
     const ProductSkeleton = () => (
-        <div className="basis-[80%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4">
+        <div className="basis-[55%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4">
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100/80 overflow-hidden h-[580px] flex flex-col">
                 <Skeleton className="h-[240px] w-full flex-shrink-0" />
                 <div className="p-4 flex flex-col flex-1 space-y-4">
@@ -73,10 +73,10 @@ const Bestsellers = () => {
     )
 
     return (
-        <section className="py-12 sm:py-16 lg:py-20 bg-white">
+        <section className="py-2 sm:py-16 lg:py-20 bg-white">
             <div className="max-w-7xl mx-auto">
-                <div className="px-4 sm:px-6 lg:px-8">
-                    <Heading title="Bestsellers" />
+                <div className="px-4 sm:px-6 lg:px-8 mb-2 sm:mb-8">
+                    <Heading className='mb-2 max-sm:text-3xl' title="Bestsellers" />
                 </div>
 
                 <Tabs
@@ -85,13 +85,13 @@ const Bestsellers = () => {
                     className="w-full">
                     {/* Desktop Tabs */}
                     <div className="hidden sm:flex justify-center mb-12 px-4 sm:px-6 lg:px-8">
-                        <TabsList className="flex justify-center gap-4 bg-transparent border-0 p-0 mx-auto">
+                        <TabsList className="flex justify-center h-fit gap-4 bg-transparent border-0 pl-24  mx-auto overflow-x-auto">
                             {categories.map((category) => (
                                 <TabsTrigger
                                     key={category.id}
                                     value={category.id}
                                     className={cn(
-                                        'rounded-lg px-6 py-2.5 text-base font-medium min-w-[140px]',
+                                        'rounded-lg px-6 py-1 text-base font-medium min-w-[140px]',
                                         'transition-all duration-300',
                                         'data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-lg data-[state=active]:scale-105',
                                         'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-600 data-[state=inactive]:hover:bg-gray-50 data-[state=inactive]:hover:border-gray-300 cursor-pointer'
@@ -103,7 +103,7 @@ const Bestsellers = () => {
                     </div>
 
                     {/* Mobile Scrollable Tabs */}
-                    <div className="sm:hidden mb-8">
+                    <div className="sm:hidden mb-2">
                         <div className="relative">
                             <div className="overflow-x-auto scrollbar-hide">
                                 <TabsList className="flex gap-3 bg-transparent border-0 p-0 w-max px-4 sm:px-6 lg:px-8">
@@ -164,7 +164,7 @@ const Bestsellers = () => {
                                         {products.map((product) => (
                                             <CarouselItem
                                                 key={product.id}
-                                                className="basis-[80%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 pl-4">
+                                                className="basis-[55%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 pl-4 max-sm:pl-2">
                                                 <ProductCard product={product} />
                                             </CarouselItem>
                                         ))}

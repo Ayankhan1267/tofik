@@ -8,21 +8,44 @@ import AboutUs from '@/components/home/AboutUs'
 import Testimonials from '@/components/home/Testimonials'
 import HeaderCategories from '@/components/common/HeaderCategories'
 import Combos from '@/components/home/Combos'
+import ShopByConcern from '@/components/home/ShopByConcern'
+import Poster from '@/components/home/Poster'
 
 export default function Home() {
-    return (
-        <main className="min-h-screen ">
-            <HeaderCategories />
-            <Carousel />
-            <CustomerFavorites />
-            <Bestsellers />
 
-            <OfferBanner />
+    const posterImages = [
+        {
+            desktopSrc: '/posters/1.jpg',
+            mobileSrc: '/posters/1mobile.jpg',
+            alt: 'Description for image 1'
+        },
+        {
+            desktopSrc: '/posters/2.jpg',
+            mobileSrc: '/posters/2mobile.jpg',
+            alt: 'Description for image 2'
+        },
+        {
+            desktopSrc: '/posters/3.jpg',
+            mobileSrc: '/posters/3mobile.jpg',
+            alt: 'Description for image 2'
+        }
+    ];
+
+    return (
+        <main className="min-h-screen">
+            <HeaderCategories />
+            {/* <Carousel /> */}
+            <Poster images={posterImages}/>
+            <CustomerFavorites />
+            <Poster images={posterImages}/>
+            <Bestsellers />
+            {/* <OfferBanner /> */}
             <NewArrivals />
+            <ShopByConcern />
+            <VideoSection />
             <Combos />
             <AboutUs />
             <Testimonials />
-            <VideoSection />
         </main>
     )
 }

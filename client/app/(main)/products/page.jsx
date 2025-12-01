@@ -147,10 +147,10 @@ function ProductsSection() {
     useEffect(() => {
         const search = searchParams.get('search') || ''
         const filters = {
-            category: searchParams.get('category')?.split(',') || [],
-            skinType: searchParams.get('skinType')?.split(',') || [],
-            skinConcerns: searchParams.get('skinConcerns')?.split(',') || [],
-            badges: searchParams.get('badges')?.split(',') || []
+            category: searchParams.get('category')?.split(',').filter(Boolean) || [],
+            skinType: searchParams.get('skinType')?.split(',').filter(Boolean) || [],
+            skinConcerns: searchParams.get('skinConcerns')?.split(',').filter(Boolean) || [],
+            badges: searchParams.get('badges')?.split(',').filter(Boolean) || []
         }
         const minPrice = parseInt(searchParams.get('minPrice')) || 0
         const maxPrice = parseInt(searchParams.get('maxPrice')) || 2000
@@ -467,7 +467,7 @@ function ProductsSection() {
                                             {products.map((product) => (
                                                 <CarouselItem
                                                     key={product.id}
-                                                    className="basis-[80%] pl-4">
+                                                    className="basis-[55%] pl-4 max-sm:pl-2">
                                                     <ProductCard product={product} />
                                                 </CarouselItem>
                                             ))}

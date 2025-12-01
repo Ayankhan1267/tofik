@@ -126,11 +126,12 @@ function ProductDetails() {
             price: finalPrice,
             image: transformedProduct.images[0],
             selectedSize: selectedVariant.size,
-            variantId: selectedVariant._id, // Add actual variant ID
-            quantity
+            variantId: selectedVariant._id,
+            quantity: quantity // Pass quantity correctly
         })
 
-        toast.success('Added to cart')
+        toast.success(`${quantity} item(s) added to cart`)
+        setQuantity(1) // Reset after adding
     }
 
     const handleBuyNow = () => {
@@ -146,11 +147,12 @@ function ProductDetails() {
             price: finalPrice,
             image: transformedProduct.images[0],
             selectedSize: selectedVariant.size,
-            variantId: selectedVariant._id, // Add actual variant ID
-            quantity
+            variantId: selectedVariant._id,
+            quantity: quantity // Pass quantity correctly
         })
 
-        toast.success('Added to cart')
+        toast.success(`${quantity} item(s) added to cart`)
+        setQuantity(1) // Reset after adding
     }
 
     const toggleFavorite = () => {
@@ -165,7 +167,7 @@ function ProductDetails() {
             const documentHeight = document.documentElement.scrollHeight
 
             // Show sticky button when user scrolls past 50% of the viewport
-            if (scrollPosition > windowHeight * 0.5) {
+            if (scrollPosition > windowHeight * 0.3) {
                 setShowStickyButton(true)
             } else {
                 setShowStickyButton(false)
@@ -601,6 +603,48 @@ function ProductDetails() {
                         <Heart className="w-4 h-4 mr-2" />
                         Buy Now
                     </Button>
+                </div>
+            )}
+
+            {/* Sticky Bottom Add to Cart Section - Mobile Only */}
+            {showStickyButton && (
+                <div className="fixed bottom-0 left-0 right-0 md:hidden z-50 bg-primary border-t border-gray-200 shadow-2xl">
+                    <div className="px-4 py-3 flex items-center justify-between gap-3">
+                        {/* Quantity Control */}
+                        <div className="flex items-center border-2 border-gray-300 rounded-lg bg-white">
+                            <button
+                                onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                                className="w-8 h-8 flex items-center justify-center text-gray-600 hover:text-gray-900 transition-colors font-bold text-lg">
+                                −
+                            </button>
+                            <span className="w-12 h-8 flex items-center justify-center font-semibold text-gray-900 border-l border-r border-gray-300">
+                                {quantity}
+                            </span>
+                            <button
+                                onClick={() => setQuantity(quantity + 1)}
+                                className="w-8 h-8 flex items-center justify-center text-gray-600 hover:text-gray-900 transition-colors font-bold text-lg">
+                                +
+                            </button>
+                        </div>
+
+                        {/* Total Price Display */}
+                        <div className="flex flex-col min-w-fit">
+                            <span className="text-xs text-white">Total</span>
+                            <span className="text-lg font-bold text-white">
+                                ₹{(transformedProduct.subscription.available
+                                    ? Math.round(transformedProduct.price * (1 - transformedProduct.subscription.discount / 100))
+                                    : transformedProduct.price) * quantity}
+                            </span>
+                        </div>
+
+                        {/* Add to Cart Button */}
+                        <button
+                            onClick={handleAddToCart}
+                            className="flex-1 h-8 max-w-fit px-4 bg-white hover:bg-gray-300 text-black font-bold rounded-lg transition-colors duration-200 flex items-center justify-center gap-2 text-sm">
+                            <ShoppingCart className="w-5 h-5" />
+                            Add To Cart
+                        </button>
+                    </div>
                 </div>
             )}
         </div>

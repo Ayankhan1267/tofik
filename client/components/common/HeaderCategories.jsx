@@ -19,7 +19,7 @@ const HeaderCategories = () => {
     return (
         <nav className="border-gray-100">
             {/* Mobile Carousel Navigation */}
-            <div className="md:hidden py-4 px-4 sm:px-6">
+            <div className="md:hidden py-2 sm:py-4 px-2 sm:px-6">
                 <Carousel
                     opts={{
                         align: 'start',
@@ -34,7 +34,7 @@ const HeaderCategories = () => {
                                 <button
                                     onClick={() => router.push(`/products?category=${item.id}`)}
                                     className="flex flex-col items-center gap-2 text-center w-full">
-                                    <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-primary/20">
+                                    <div className="w-20 max-sm:w-16 h-20 max-sm:h-16 rounded-full overflow-hidden border-2 border-primary/20">
                                         <Image
                                             src={item.image}
                                             alt={item.name}

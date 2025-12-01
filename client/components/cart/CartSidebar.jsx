@@ -273,7 +273,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                     <div className="p-6 space-y-6">
                                         {items.map((item) => (
                                             <div
-                                                key={`${item.id}-${item.selectedSize}`}
+                                                key={`${item.id}-${item.selectedSize}-${item.variantId}`}
                                                 className="bg-white rounded-lg border border-gray-100 p-4">
                                                 <div className="flex gap-4">
                                                     <div className="w-20 h-20 bg-gradient-to-br from-orange-200 to-red-200 rounded-lg overflow-hidden flex-shrink-0">

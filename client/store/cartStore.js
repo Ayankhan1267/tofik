@@ -16,21 +16,33 @@ const useCartStore = create(
             paymentMethod: 'cod',
             addToCart: (product) => {
                 const { items } = get()
+                
+                // Find existing item with same id, size, and variant
                 const existingItem = items.find(
-                    (item) => item.id === product.id && item.selectedSize === product.selectedSize && item.variantId === product.variantId
+                    (item) => 
+                        item.id === product.id && 
+                        item.selectedSize === product.selectedSize && 
+                        item.variantId === product.variantId
                 )
 
                 if (existingItem) {
+                    // If item exists, ADD the new quantity to existing quantity
                     set((state) => ({
                         items: state.items.map((item) =>
-                            item.id === product.id && item.selectedSize === product.selectedSize && item.variantId === product.variantId
-                                ? { ...item, quantity: item.quantity + 1 }
+                            item.id === product.id && 
+                            item.selectedSize === product.selectedSize && 
+                            item.variantId === product.variantId
+                                ? { 
+                                    ...item, 
+                                    quantity: item.quantity + (product.quantity || 1)
+                                  }
                                 : item
                         )
                     }))
                 } else {
+                    // If new item, add with provided quantity
                     set((state) => ({
-                        items: [...state.items, { ...product, quantity: 1 }]
+                        items: [...state.items, { ...product, quantity: product.quantity || 1 }]
                     }))
                 }
 
@@ -67,7 +79,11 @@ const useCartStore = create(
 
                 set((state) => ({
                     items: state.items.map((item) =>
-                        item.id === productId && item.selectedSize === selectedSize && item.variantId === variantId ? { ...item, quantity } : item
+                        item.id === productId && 
+                        item.selectedSize === selectedSize && 
+                        item.variantId === variantId
+                            ? { ...item, quantity }
+                            : item
                     )
                 }))
                 get().calculateTotals()
@@ -110,7 +126,7 @@ const useCartStore = create(
             calculateTotals: () => {
                 const { items } = get()
                 const totalItems = items.reduce((sum, item) => sum + item.quantity, 0)
-                const totalPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0)
+                const totalPrice = items.reduce((sum, item) => sum + (item.price * item.quantity), 0)
                 set({ totalItems, totalPrice })
             },
 

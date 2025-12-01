@@ -114,7 +114,7 @@ export const ProductCard = ({ product }) => {
 
                 <button
                     onClick={() => toggleFavorite(product.id || product._id)}
-                    className="absolute top-3 right-3 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-md hover:shadow-lg transition-all duration-200 hover:scale-110">
+                    className="absolute z-10 top-3 right-3 w-9 h-9 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-md hover:shadow-lg transition-all duration-200 hover:scale-110">
                     <Heart
                         className={cn(
                             'w-4 h-4 transition-colors duration-200',
@@ -144,7 +144,7 @@ export const ProductCard = ({ product }) => {
             </div>
 
             {/* Content Section - Flexible with structured spacing */}
-            <div className="p-4 flex flex-col flex-1 min-h-0">
+            <div className="px-1.5 py-4 sm:p-4  flex flex-col flex-1 min-h-0">
                 <div className="flex flex-col flex-1">
                     {/* Product Info Section */}
                     <div className="min-h-0">
@@ -233,7 +233,7 @@ export const ProductCard = ({ product }) => {
                                 )}
                             </div>
                             {discountPercentage && (
-                                <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
+                                <span className="text-xs max-sm:text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
                                     {discountPercentage}% OFF
                                 </span>
                             )}

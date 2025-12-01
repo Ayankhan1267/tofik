@@ -79,12 +79,12 @@ const AboutUs = () => {
     ]
 
     return (
-        <section className="py-12 sm:py-16 lg:py-20 bg-white">
+        <section className="py-4 sm:py-16 lg:py-20 bg-white">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid lg:grid-cols-3 gap-12 lg:gap-16 items-center">
                     <div className="lg:col-span-1 space-y-6">
                         <div>
-                            <h2 className="text-4xl lg:text-4xl font-medium  text-gray-900 leading-tight">
+                            <h2 className="text-3xl sm:text-4xl lg:text-4xl font-medium  text-gray-900 leading-tight">
                                 All About
                                 <br />
                                 Rabt

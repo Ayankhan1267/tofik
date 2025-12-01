@@ -28,7 +28,7 @@ const Footer = () => {
     ]
 
     return (
-        <footer className="bg-[#003D40] text-white mt-20 md:mt-80 pb-16 md:pb-0">
+        <footer className="bg-[#003D40] text-white mt-5 md:mt-80 pb-16 md:pb-0">
             <div className="relative">
                 <div className="absolute -top-50 left-1/2 transform -translate-x-1/2 w-full max-w-5xl mx-auto px-4 hidden md:block">
                     <div className="bg-[#D4F2F4] rounded-[10px] p-0 shadow-lg overflow-hidden">

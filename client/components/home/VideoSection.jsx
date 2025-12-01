@@ -138,7 +138,7 @@ const VideoSection = () => {
                         onBuyClick(video)
                     }}
                     size="lg"
-                    className="h-11 w-full text-base font-semibold bg-primary hover:bg-primary/90 rounded-xl shadow-lg transition-all duration-300 group-hover:scale-105">
+                    className="h-11 w-full text-xs sm:text-base font-semibold bg-primary hover:bg-primary/90 rounded-xl shadow-lg transition-all duration-300 group-hover:scale-105">
                     <ShoppingCart className="mr-2 h-5 w-5" />
                     Buy This Item
                 </Button>
@@ -148,12 +148,12 @@ const VideoSection = () => {
 
     return (
         <>
-            <section className="py-12 sm:py-16 lg:py-20 bg-white">
+            <section className="py-4 sm:py-16 lg:py-20 bg-white">
                 <div className="max-w-7xl mx-auto">
                     <div className="px-4 sm:px-6 lg:px-8">
                         <Heading
                             title="Watch it. Love it."
-                            className="mb-8"
+                            className="mb-4 max-sm:text-3xl"
                         />
                     </div>
 
@@ -163,11 +163,11 @@ const VideoSection = () => {
                             loop: true
                         }}
                         className="w-full">
-                        <CarouselContent className="-ml-4 px-4 sm:px-6 lg:px-8">
+                        <CarouselContent className="-ml-0 px-4 sm:px-6 lg:px-8">
                             {videoData.map((video) => (
                                 <CarouselItem
                                     key={video.id}
-                                    className="pl-4 basis-[80%] sm:basis-[60%] md:basis-[45%] lg:basis-1/3 xl:basis-1/4">
+                                    className="pl-4 basis-[55%] sm:basis-[60%] md:basis-[45%] lg:basis-1/3 xl:basis-1/4">
                                     <VideoCard
                                         video={video}
                                         onPlayClick={openVideoModal}

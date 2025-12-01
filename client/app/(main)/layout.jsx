@@ -1,5 +1,6 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import Header from '@/components/common/Header'
 import Footer from '@/components/common/Footer'
 import { useAuthInit } from '../../hooks/useAuthInit'
@@ -8,14 +9,18 @@ import { Separator } from '@/components/ui/separator'
 
 export default function RootLayout({ children }) {
     useAuthInit()
+    const pathname = usePathname()
+    
+    // Hide BottomNavigationBar on product detail pages
+    const isProductDetailPage = pathname.match(/^\/products\/[a-zA-Z0-9]+$/)
 
     return (
-        <div className="flex flex-col min-h-screen bg-gray-50/50">
+        <div className="flex flex-col min-h-screen">
             <Header />
             <Separator className="hidden md:block" />
-            <main className="flex-grow pb-24 md:pb-0">{children}</main>
+            <main className="flex-grow pb-5 md:pb-0">{children}</main>
             <Footer />
-            <BottomNavigationBar />
+            {!isProductDetailPage && <BottomNavigationBar />}
         </div>
     )
 }
