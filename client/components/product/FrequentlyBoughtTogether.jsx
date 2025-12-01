@@ -38,11 +38,11 @@ const FrequentlyBoughtTogether = ({ products = [] }) => {
     )
 
     return (
-        <section className="py-16">
+        <section className="py-2 md:mb-4">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Section Header */}
-                <div className="mb-8">
-                    <Heading title="Frequently Bought Together" />
+                <div className="mb-2 md:mb-8">
+                    <Heading className='text-2xl lg:text-3xl font-bold mb-0' title="Frequently Bought Together" />
                 </div>
 
                 {/* Products Carousel */}

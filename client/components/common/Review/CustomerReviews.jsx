@@ -90,7 +90,7 @@ const CustomerReviews = ({ productId, productName, productImage }) => {
     // Loading state
     if (isLoading) {
         return (
-            <div id="reviews-section" className="mb-12 lg:mb-16">
+            <div id="reviews-section" className="mb-4 lg:mb-12">
                 <div className="text-center mb-8 lg:mb-10">
                     <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-3">Our Happy Customers</h2>
                 </div>
@@ -123,12 +123,12 @@ const CustomerReviews = ({ productId, productName, productImage }) => {
     }
 
     return (
-        <div id="reviews-section" className="mb-12 lg:mb-16">
-            <div className="text-center mb-8 lg:mb-10">
+        <div id="reviews-section" className="mb-4 lg:mb-16">
+            <div className="text-center mb-4 lg:mb-10">
                 <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-3">Our Happy Customers</h2>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-12">
                 {/* Rating Overview */}
                 <div className="space-y-6">
                     <div className="text-center lg:text-left">
@@ -192,7 +192,7 @@ const CustomerReviews = ({ productId, productName, productImage }) => {
                 {/* Reviews List */}
                 <div className="space-y-4 lg:space-y-6">
                     {totalReviews === 0 ? (
-                        <div className="text-center py-12">
+                        <div className="text-center py-6 md:py-12">
                             <div className="text-gray-400 mb-4">
                                 <Star className="w-16 h-16 mx-auto mb-4" />
                             </div>

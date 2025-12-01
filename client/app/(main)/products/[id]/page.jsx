@@ -1,23 +1,29 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useParams } from 'next/navigation'
-import { Star, Heart, ShoppingCart, Crown, Check, Loader2 } from 'lucide-react'
+import Image from 'next/image'
+import { useParams } from 'next/navigation';
+import { Star, Heart, ShoppingCart, Info, BookOpenCheck, HelpCircle, Sparkles } from 'lucide-react'
 import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator, BreadcrumbPage } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ProductImageCarousel } from '@/components/product/ProductImageCarousel'
 import { cn } from '@/lib/utils'
 import useCartStore from '@/store/cartStore'
-import { toast } from 'sonner'
-import FAQs from '@/components/product/FAQs'
+import { toast } from 'sonner';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
-import HowToUse from '@/components/product/HowToUse'
 import FrequentlyBoughtTogether from '@/components/product/FrequentlyBoughtTogether'
 import { Separator } from '@/components/ui/separator'
 import { useProduct } from '@/hooks/useProducts'
 import { Skeleton } from '@/components/ui/skeleton'
 import CustomerReviews from '@/components/common/Review/CustomerReviews'
+import {
+    Carousel,
+    CarouselContent,
+    CarouselItem,
+} from "@/components/ui/carousel";
+import Autoplay from "embla-carousel-autoplay";
+import ProductPoster from '@/components/product/ProductPoster';
 
 function ProductDetails() {
     const { id } = useParams()
@@ -237,10 +243,35 @@ function ProductDetails() {
         ? Math.round(transformedProduct.price * (1 - transformedProduct.subscription.discount / 100))
         : transformedProduct.price
 
+    const accordionData = [
+        {
+          value: "item-1",
+          title: "Product Details",
+          icon: <Info className="h-5 w-5 text-gray-700" />,
+          content: transformedProduct.description || "No product details available."
+        },
+        {
+          value: "item-2",
+          title: "How to Use",
+          icon: <BookOpenCheck className="h-5 w-5 text-gray-700" />,
+          content: (
+            <div className="space-y-4">
+                {transformedProduct.howToUse.map((step, index) => (
+                    <div key={index} className="flex gap-4 items-start">
+                        <div className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-semibold text-sm mt-1">{step.step}</div>
+                        <p className="text-gray-700 flex-1">{step.instruction}</p>
+                    </div>
+                ))}
+            </div>
+          ) || "No usage instructions available."
+        },
+        // FAQs are handled separately below in their original styled section
+      ];
+
     return (
         <div className="min-h-screen bg-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                <Breadcrumb className="mb-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+                <Breadcrumb className="mb-2 md:mb-8">
                     <BreadcrumbList>
                         <BreadcrumbItem>
                             <BreadcrumbLink
@@ -264,7 +295,7 @@ function ProductDetails() {
                     </BreadcrumbList>
                 </Breadcrumb>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 mb-12 lg:mb-16">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 mb-2 md:mb-12 lg:mb-16">
                     <div className="relative">
                         <ProductImageCarousel images={transformedProduct.images} />
                         <div className="absolute top-4 right-4 lg:right-6 flex flex-col gap-2">
@@ -276,24 +307,15 @@ function ProductDetails() {
                         </div>
                     </div>
 
-                    <div className="space-y-4 lg:space-y-6">
+                    <div className="space-y-2 lg:space-y-6">
                         <div>
                             <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">{transformedProduct.name}</h1>
                         </div>
 
                         <div className="flex items-center gap-2">
-                            <div className="flex">
-                                {[...Array(5)].map((_, i) => (
-                                    <Star
-                                        key={i}
-                                        className={cn(
-                                            'w-4 h-4 lg:w-5 lg:h-5',
-                                            i < Math.floor(transformedProduct.rating) ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'
-                                        )}
-                                    />
-                                ))}
-                            </div>
-                            <span className="font-medium text-gray-900 text-sm lg:text-base">{transformedProduct.rating}</span>
+                            <Star className="w-4 h-4 lg:w-5 lg:h-5 fill-yellow-400 text-yellow-400" />
+                            <span className="font-medium text-yellow-400 text-sm lg:text-base">{transformedProduct.rating}</span>
+                            <span className="text-gray-400">|</span>
                             <span className="text-blue-600 underline cursor-pointer text-sm lg:text-base">
                                 {transformedProduct.reviewCount} reviews
                             </span>
@@ -309,12 +331,12 @@ function ProductDetails() {
                             {transformedProduct.discount && <Badge variant="new">{transformedProduct.discount}</Badge>}
                         </div>
 
-                        {transformedProduct.shortDescription && (
+                        {/* {transformedProduct.shortDescription && (
                             <p className="text-gray-700 leading-relaxed text-sm lg:text-base">{transformedProduct.shortDescription}</p>
-                        )}
+                        )} */}
 
                         {/* Product Details */}
-                        <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+                        {/* <div className="bg-gray-50 rounded-lg p-4 space-y-3">
                             <div className="flex items-center gap-2">
                                 <div className="w-2 h-2 bg-red-500 rounded-full"></div>
                                 <span className="text-sm font-medium text-gray-700">Skin Type:</span>
@@ -331,10 +353,10 @@ function ProductDetails() {
                                     </>
                                 )}
                             </div>
-                        </div>
+                        </div> */}
 
                         {/* Key Benefits */}
-                        {transformedProduct.keyBenefits.length > 0 && (
+                        {/* {transformedProduct.keyBenefits.length > 0 && (
                             <div className="space-y-2">
                                 <h3 className="font-semibold text-gray-900">Key Benefits:</h3>
                                 <ul className="list-disc list-inside space-y-1 text-sm text-gray-700">
@@ -343,7 +365,7 @@ function ProductDetails() {
                                     ))}
                                 </ul>
                             </div>
-                        )}
+                        )} */}
 
                         {/* Skin Concerns */}
                         {transformedProduct.skinConcerns.length > 0 && (
@@ -384,7 +406,7 @@ function ProductDetails() {
                             </div>
                         )}
 
-                        <div className="flex flex-col sm:flex-row gap-3 lg:gap-4">
+                        <div className="flex flex-row gap-3 lg:gap-4">
                             <Button
                                 variant="outline"
                                 onClick={handleAddToCart}
@@ -398,7 +420,7 @@ function ProductDetails() {
                             </Button>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 text-xs lg:text-sm text-gray-600">
+                        <div className="flex flex-row items-start sm:items-center gap-2 sm:gap-4 text-xs lg:text-sm text-gray-600">
                             <span className="flex items-center gap-1">
                                 <span className="font-semibold text-gray-900">{transformedProduct.socialProof.soldRecently} Sold</span>
                                 recently
@@ -411,7 +433,7 @@ function ProductDetails() {
                         </div>
 
                         {/* Product Attributes */}
-                        <div className="grid grid-cols-3 lg:grid-cols-5 gap-3 lg:gap-4 pt-4 lg:pt-6 border-t">
+                        <div className="grid grid-cols-5 gap-2 lg:gap-4 pt-4 lg:pt-6 border-t">
                             {transformedProduct.attributes.paraben_free && (
                                 <div className="text-center">
                                     <div className="text-xl lg:text-2xl mb-1 lg:mb-2">🚫</div>
@@ -461,32 +483,75 @@ function ProductDetails() {
                     </div>
                 </div>
 
+                {/* Accordion for Product Details & How to Use */}
+                <div className="w-full py-4">
+                    <Accordion type="single" collapsible className="w-full space-y-4">
+                        {accordionData.map((item) => (
+                        <AccordionItem value={item.value} key={item.value} className="border border-gray-200 rounded-lg px-4">
+                            <AccordionTrigger className="hover:no-underline">
+                            <div className="flex items-center gap-3">
+                                {item.icon}
+                                <span className="font-semibold text-lg">{item.title}</span>
+                            </div>
+                            </AccordionTrigger>
+                            <AccordionContent className="pt-2 text-base text-gray-600">
+                                {item.content}
+                            </AccordionContent>
+                        </AccordionItem>
+                        ))}
+                    </Accordion>
+                </div>
+
                 {/* Key Ingredients Section */}
                 {transformedProduct.ingredients.length > 0 && (
-                    <div className="mb-12">
-                        <h2 className="text-2xl font-bold text-gray-900 mb-6">Key Ingredients</h2>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="mb-4 space-y-4">
+                        {/* Static Header styled like an Accordion Trigger */}
+                        <div className="border border-gray-100 rounded-lg px-4 py-4 flex items-center gap-3">
+                            <Sparkles className="h-5 w-5 text-gray-700" />
+                            <span className="font-semibold text-lg">Key Ingredients</span>
+                        </div>
+                        
+                        {/* Mobile View: Carousel */}
+                        <div className="md:hidden">
+                            <Carousel
+                                plugins={[Autoplay({ delay: 3000, stopOnInteraction: true })]}
+                                opts={{ loop: true, align: "start" }}
+                                className="w-full"
+                            >
+                                <CarouselContent className="-ml-4">
+                                    {transformedProduct.ingredients.map((ingredient, index) => (
+                                        <CarouselItem key={index} className="pl-4 w-[100vw] ">
+                                            <div className="bg-gray-200 p-4 rounded-lg h-full">
+                                                <div className="flex items-center justify-between mb-2">
+                                                    <h3 className="font-semibold text-gray-900">{ingredient.name}</h3>
+                                                    {ingredient.concentration && (
+                                                        <Badge variant="outline" className="text-xs">{ingredient.concentration}</Badge>
+                                                    )}
+                                                </div>
+                                                <p className="text-sm text-gray-600">{ingredient.purpose}</p>
+                                                {ingredient.featured && (
+                                                    <Badge variant="new" className="mt-2">Featured</Badge>
+                                                )}
+                                            </div>
+                                        </CarouselItem>
+                                    ))}
+                                </CarouselContent>
+                            </Carousel>
+                        </div>
+
+                        {/* Desktop View: Grid */}
+                        <div className="hidden md:grid grid-cols-2 lg:grid-cols-3 gap-4">
                             {transformedProduct.ingredients.map((ingredient, index) => (
-                                <div
-                                    key={index}
-                                    className="bg-gray-50 p-4 rounded-lg">
+                                <div key={index} className="bg-gray-50 p-4 rounded-lg">
                                     <div className="flex items-center justify-between mb-2">
                                         <h3 className="font-semibold text-gray-900">{ingredient.name}</h3>
                                         {ingredient.concentration && (
-                                            <Badge
-                                                variant="outline"
-                                                className="text-xs">
-                                                {ingredient.concentration}
-                                            </Badge>
+                                            <Badge variant="outline" className="text-xs">{ingredient.concentration}</Badge>
                                         )}
                                     </div>
                                     <p className="text-sm text-gray-600">{ingredient.purpose}</p>
                                     {ingredient.featured && (
-                                        <Badge
-                                            variant="new"
-                                            className="mt-2">
-                                            Featured
-                                        </Badge>
+                                        <Badge variant="new" className="mt-2">Featured</Badge>
                                     )}
                                 </div>
                             ))}
@@ -494,35 +559,35 @@ function ProductDetails() {
                     </div>
                 )}
 
-                {/* How to Use Section */}
-                {transformedProduct.howToUse.length > 0 && (
-                    <div className="mb-12">
-                        <h2 className="text-2xl font-bold text-gray-900 mb-6">How to Use</h2>
-                        <div className="space-y-4">
-                            {transformedProduct.howToUse.map((step, index) => (
-                                <div
-                                    key={index}
-                                    className="flex gap-4 p-4 bg-gray-50 rounded-lg">
-                                    <div className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-semibold text-sm">
-                                        {step.step}
+                {/* FAQs Section */}
+                {transformedProduct.faqs.length > 0 && (
+                    <div className="w-full mb-4">
+                        <Accordion type="single" collapsible className="w-full space-y-4">
+                            <AccordionItem value="faqs" className="border border-gray-200 rounded-lg px-4">
+                                <AccordionTrigger className="hover:no-underline">
+                                    <div className="flex items-center gap-3">
+                                        <HelpCircle className="h-5 w-5 text-gray-700" />
+                                        <span className="font-semibold text-lg">FAQs</span>
                                     </div>
-                                    <p className="text-gray-700 flex-1">{step.instruction}</p>
-                                </div>
-                            ))}
-                        </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="pt-2 text-base text-gray-600">
+                                    <Accordion type="single" collapsible className="w-full space-y-2">
+                                        {transformedProduct.faqs.map((faq, index) => (
+                                            <AccordionItem key={index} value={`faq-${index}`} className="border-none">
+                                                <AccordionTrigger className="text-left font-semibold text-gray-800 hover:no-underline">
+                                                    {faq.question}
+                                                </AccordionTrigger>
+                                                <AccordionContent className="text-gray-600 pb-2">
+                                                    {faq.answer}
+                                                </AccordionContent>
+                                            </AccordionItem>
+                                        ))}
+                                    </Accordion>
+                                </AccordionContent>
+                            </AccordionItem>
+                        </Accordion>
                     </div>
                 )}
-
-                {/* Product Description */}
-                {transformedProduct.description && (
-                    <div className="mb-12">
-                        <h2 className="text-2xl font-bold text-gray-900 mb-6">Product Description</h2>
-                        <div className="prose max-w-none">
-                            <p className="text-gray-700 leading-relaxed">{transformedProduct.description}</p>
-                        </div>
-                    </div>
-                )}
-
 
                 {/* Review Section */}
                 <CustomerReviews 
@@ -530,63 +595,14 @@ function ProductDetails() {
                     productName={transformedProduct.name}
                     productImage={transformedProduct.images?.[0]}
                 />
-
-
-                {/* FAQs Section */}
-                {transformedProduct.faqs.length > 0 && (
-                    <div className="mb-12">
-                        <div className="text-center mb-10">
-                            <h2 className="text-3xl font-bold text-gray-900 mb-3">Frequently Asked Questions</h2>
-                            <p className="text-gray-600 max-w-2xl mx-auto">
-                                Got questions? We've got answers. Find everything you need to know about this product.
-                            </p>
-                        </div>
-
-                        <div className="max-w-4xl mx-auto">
-                            <Accordion
-                                type="single"
-                                collapsible
-                                className="w-full space-y-4">
-                                {transformedProduct.faqs.map((faq, index) => (
-                                    <AccordionItem
-                                        key={index}
-                                        value={`faq-${index}`}
-                                        className="border border-gray-200 rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow duration-200">
-                                        <AccordionTrigger className="text-left px-6 py-5 hover:no-underline group">
-                                            <div className="flex items-start gap-4 w-full">
-                                                <div className="flex-shrink-0 w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center mt-0.5">
-                                                    <span className="text-primary font-semibold text-sm">Q</span>
-                                                </div>
-                                                <div className="flex-1 text-left">
-                                                    <h3 className="font-semibold text-gray-900 group-hover:text-primary transition-colors duration-200 text-base lg:text-lg leading-relaxed">
-                                                        {faq.question}
-                                                    </h3>
-                                                </div>
-                                            </div>
-                                        </AccordionTrigger>
-                                        <AccordionContent className="px-6 pb-6">
-                                            <div className="flex gap-4">
-                                                <div className="flex-shrink-0 w-8 h-8 bg-green-50 rounded-full flex items-center justify-center">
-                                                    <span className="text-green-600 font-semibold text-sm">A</span>
-                                                </div>
-                                                <div className="flex-1 pt-1">
-                                                    <p className="text-gray-700 leading-relaxed text-base">{faq.answer}</p>
-                                                </div>
-                                            </div>
-                                        </AccordionContent>
-                                    </AccordionItem>
-                                ))}
-                            </Accordion>
-                        </div>
-                    </div>
-                )}
             </div>
 
-            <Separator className="my-8" />
             <FrequentlyBoughtTogether products={transformedProduct?.frequentlyBoughtTogether || []} />
+                
+            <ProductPoster/>
 
             {/* Sticky Action Buttons */}
-            {showStickyButton && (
+            {/* {showStickyButton && (
                 <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 mb-20">
                     <Button
                         variant="outline"
@@ -604,7 +620,7 @@ function ProductDetails() {
                         Buy Now
                     </Button>
                 </div>
-            )}
+            )} */}
 
             {/* Sticky Bottom Add to Cart Section - Mobile Only */}
             {showStickyButton && (
@@ -652,4 +668,3 @@ function ProductDetails() {
 }
 
 export default ProductDetails
-
