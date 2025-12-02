@@ -371,7 +371,7 @@ const MyOrdersPage = () => {
                             <Skeleton className="h-20 w-full" />
                         </div>
                     ) : trackingData?.data ? (
-                        <div className="space-y-4">
+                        <div className="space-y-4 max-sm:w-[90vw]">
                             <div className="bg-gray-50 rounded-lg p-4">
                                 <h4 className="font-medium mb-2">Order ID: {trackingData.data.orderId}</h4>
 

@@ -191,7 +191,7 @@ function OrderConfirmationContent() {
                                             )}
                                         </div>
                                         <div className="min-w-0 flex-1">
-                                            <h4 className="font-semibold text-gray-900 text-sm sm:text-base truncate">
+                                            <h4 className="font-semibold text-gray-900 text-sm sm:text-base ">
                                                 {item.productSnapshot?.name}
                                             </h4>
                                             <p className="text-xs sm:text-sm text-gray-600">

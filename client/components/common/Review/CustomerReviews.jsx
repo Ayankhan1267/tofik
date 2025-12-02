@@ -183,7 +183,7 @@ const CustomerReviews = ({ productId, productName, productImage }) => {
                     <Button
                         variant="outline"
                         onClick={handleWriteReview}
-                        className="w-full lg:w-auto bg-teal-500 hover:bg-teal-600 text-white border-teal-500 hover:border-teal-600"
+                        className="w-full lg:w-auto bg-primary/90 hover:bg-primary text-white "
                     >
                         Write A Review
                     </Button>

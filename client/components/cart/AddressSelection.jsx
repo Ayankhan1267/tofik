@@ -74,6 +74,8 @@ const AddressSelection = ({ onBack, onSubmit }) => {
                         const postOffice = data[0].PostOffice[0]
                         handleInputChange('city', postOffice.District)
                         handleInputChange('state', postOffice.State)
+                        console.log('✅ Fetched state:', postOffice.State)
+                        console.log('✅ Fetched district:', postOffice.District)
                     } else {
                         toast.error('Invalid Pincode. City and State not found.')
                         handleInputChange('city', '')
@@ -490,34 +492,45 @@ const AddressSelection = ({ onBack, onSubmit }) => {
                                         }`}>
                                     <option value="">Select State*</option>
                                     {[
-                                        'Andhra Pradesh',
-                                        'Arunachal Pradesh',
-                                        'Assam',
-                                        'Bihar',
-                                        'Chhattisgarh',
-                                        'Delhi',
-                                        'Goa',
-                                        'Gujarat',
-                                        'Haryana',
-                                        'Himachal Pradesh',
-                                        'Karnataka',
-                                        'Kerala',
-                                        'Madhya Pradesh',
-                                        'Maharashtra',
-                                        'Manipur',
-                                        'Meghalaya',
-                                        'Mizoram',
-                                        'Nagaland',
-                                        'Odisha',
-                                        'Punjab',
-                                        'Rajasthan',
-                                        'Sikkim',
-                                        'Tamil Nadu',
-                                        'Telangana',
-                                        'Tripura',
-                                        'Uttar Pradesh',
-                                        'Uttarakhand',
-                                        'West Bengal'
+                                    // --- 28 STATES ---
+                                    'Andhra Pradesh',
+                                    'Arunachal Pradesh',
+                                    'Assam',
+                                    'Bihar',
+                                    'Chhattisgarh',
+                                    'Goa',
+                                    'Gujarat',
+                                    'Haryana',
+                                    'Himachal Pradesh',
+                                    'Jharkhand',
+                                    'Karnataka',
+                                    'Kerala',
+                                    'Madhya Pradesh',
+                                    'Maharashtra',
+                                    'Manipur',
+                                    'Meghalaya',
+                                    'Mizoram',
+                                    'Nagaland',
+                                    'Odisha',
+                                    'Punjab',
+                                    'Rajasthan',
+                                    'Sikkim',
+                                    'Tamil Nadu',
+                                    'Telangana',
+                                    'Tripura',
+                                    'Uttar Pradesh',
+                                    'Uttarakhand',
+                                    'West Bengal',
+
+                                    // --- 8 UNION TERRITORIES ---
+                                    'Andaman & Nicobar',
+                                    'Chandigarh',
+                                    'Dadra & Nagar Haveli',
+                                    'Delhi',
+                                    'Jammu & Kashmir',
+                                    'Ladakh',
+                                    'Lakshadweep',
+                                    'Puducherry'
                                     ].map((state) => (
                                         <option
                                             key={state}

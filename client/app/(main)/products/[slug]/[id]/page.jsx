@@ -265,9 +265,9 @@ function ProductDetails() {
           title: "How to Use",
           icon: <BookOpenCheck className="h-5 w-5 text-gray-700" />,
           content: (
-            <div className="space-y-4">
+            <div className="space-y-4 ">
                 {transformedProduct.howToUse.map((step, index) => (
-                    <div key={index} className="flex gap-4 items-start">
+                    <div key={index} className="flex gap-4  items-center">
                         <div className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-semibold text-sm mt-1">{step.step}</div>
                         <p className="text-gray-700 flex-1">{step.instruction}</p>
                     </div>
@@ -275,7 +275,6 @@ function ProductDetails() {
             </div>
           ) || "No usage instructions available."
         },
-        // FAQs are handled separately below in their original styled section
       ];
 
     return (
@@ -323,7 +322,7 @@ function ProductDetails() {
                         </div>
 
                         <div className="flex items-center gap-2 h-5">
-                            <div className="flex items-center bg-yellow-400 rounded-sm px-2 py-0.5">
+                            <div className="flex items-center bg-[#FAB12F] rounded-sm px-2 py-0.5">
                                 <Star className="w-4 h-4 fill-white text-white" />
                                 <span className="text-xs font-medium text-white ml-1">{transformedProduct.rating}</span>
                             </div>
@@ -350,7 +349,9 @@ function ProductDetails() {
                             {transformedProduct.originalPrice > transformedProduct.price && (
                                 <span className="text-lg text-gray-500 line-through">₹{transformedProduct.originalPrice}</span>
                             )}
-                            {transformedProduct.discount && <Badge variant="new">{transformedProduct.discount}</Badge>}
+                            {transformedProduct.discount &&  <span className="text-xs max-sm:text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
+                                    {transformedProduct.discount}
+                                </span> }
                         </div>
 
                         {/* {transformedProduct.shortDescription && (
@@ -507,9 +508,9 @@ function ProductDetails() {
 
                 {/* Accordion for Product Details & How to Use */}
                 <div className="w-full py-4">
-                    <Accordion type="single" collapsible className="w-full space-y-4">
+                    <Accordion type="single" collapsible className="w-full space-y-4 ">
                         {accordionData.map((item) => (
-                        <AccordionItem value={item.value} key={item.value} className="border border-gray-200 rounded-lg px-4">
+                        <AccordionItem value={item.value} key={item.value} className="border-2 border-gray-200 rounded-lg px-4">
                             <AccordionTrigger className="hover:no-underline">
                             <div className="flex items-center gap-3">
                                 {item.icon}
@@ -543,11 +544,11 @@ function ProductDetails() {
                                 <CarouselContent className="-ml-4">
                                     {transformedProduct.ingredients.map((ingredient, index) => (
                                         <CarouselItem key={index} className="pl-4 w-[100vw] ">
-                                            <div className="bg-gray-200 p-4 rounded-lg h-full">
+                                            <div className="bg-[#BFE5E8] p-4 rounded-lg h-full">
                                                 <div className="flex items-center justify-between mb-2">
                                                     <h3 className="font-semibold text-gray-900">{ingredient.name}</h3>
                                                     {ingredient.concentration && (
-                                                        <Badge variant="outline" className="text-xs">{ingredient.concentration}</Badge>
+                                                        <Badge variant="secondary" className="text-sm font-bold">{ingredient.concentration}</Badge>
                                                     )}
                                                 </div>
                                                 <p className="text-sm text-gray-600">{ingredient.purpose}</p>
@@ -562,13 +563,13 @@ function ProductDetails() {
                         </div>
 
                         {/* Desktop View: Grid */}
-                        <div className="hidden md:grid grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div className="hidden md:grid grid-cols-3 lg:grid-cols-3 gap-4">
                             {transformedProduct.ingredients.map((ingredient, index) => (
-                                <div key={index} className="bg-gray-50 p-4 rounded-lg">
+                                <div key={index} className="bg-[#BFE5E8] p-4 rounded-lg">
                                     <div className="flex items-center justify-between mb-2">
                                         <h3 className="font-semibold text-gray-900">{ingredient.name}</h3>
                                         {ingredient.concentration && (
-                                            <Badge variant="outline" className="text-xs">{ingredient.concentration}</Badge>
+                                            <Badge variant="secondary" className="text-sm font-bold">{ingredient.concentration}</Badge>
                                         )}
                                     </div>
                                     <p className="text-sm text-gray-600">{ingredient.purpose}</p>

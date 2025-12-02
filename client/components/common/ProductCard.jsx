@@ -165,7 +165,7 @@ export const ProductCard = ({ product }) => {
 
                             {/* Rating */}
                             <div className="flex items-center gap-2 mb-3 h-5">
-                                <div className="flex items-center bg-yellow-400 rounded-sm px-2 py-0.5">
+                                <div className="flex items-center bg-[#FAB12F] rounded-sm px-2 py-0.5">
                                     <Star className="w-4 h-4 fill-white text-white" />
                                     <span className="text-xs font-medium text-white ml-1">{product.rating || '4.5'}</span>
                                 </div>
