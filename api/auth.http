@@ -1,7 +1,7 @@
 @baseUrl = http://localhost:5000/v1
 @contentType = application/json
 
-@phoneNumber = +918879453949
+@phoneNumber = +917008974795
 @otp = 000000
 @accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2ODk5YTdkMDgyZTA5NjhmOWE4ZGJmNDEiLCJpYXQiOjE3NTQ5MDA0NDIsImV4cCI6MTc1NDk4Njg0Mn0.GeaR2Icdr8PvAoLUPEbJ1PtPUFV0W8d1Wj4Dc9ReKk8
 @addressId = 6876700496421837937ba4e7

@@ -1,0 +1,366 @@
+### SKIN CONSULTATION SYSTEM APIs
+### Base URL: http://localhost:5000/v1
+
+@baseUrl = http://localhost:5000/v1
+@token = your-jwt-token-here
+@specialistId = 65f1234567890abcdef12345
+@consultationId = 65f1234567890abcdef12345
+@sessionId = 65f1234567890abcdef12345
+@sessionToken = abc123def456ghi789
+@skinProfileId = 65f1234567890abcdef12345
+@payoutId = 65f1234567890abcdef12345
+
+### ============================================
+### ADMIN - SPECIALIST MANAGEMENT
+### ============================================
+
+### Create Specialist
+POST {{baseUrl}}/admin/specialists
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "name": "Dr. John Doe",
+  "email": "john@example.com",
+  "phoneNumber": "+919876543210",
+  "profilePhoto": "https://ik.imagekit.io/profile.jpg",
+  "commissionPercentage": 20
+}
+
+### Get All Specialists
+GET {{baseUrl}}/admin/specialists?page=1&limit=10&isActive=true&search=john
+Cookie: accessToken={{token}}
+
+### Get Specialist By ID
+GET {{baseUrl}}/admin/specialists/{{specialistId}}
+Cookie: accessToken={{token}}
+
+### Update Specialist
+PUT {{baseUrl}}/admin/specialists/{{specialistId}}
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "name": "Dr. John Updated",
+  "commissionPercentage": 25,
+  "isActive": true
+}
+
+### Delete Specialist
+DELETE {{baseUrl}}/admin/specialists/{{specialistId}}
+Cookie: accessToken={{token}}
+
+### ============================================
+### USER - CONSULTATION BOOKING
+### ============================================
+
+### Create Consultation (Know Your Skin)
+POST {{baseUrl}}/consultations
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "fullName": "John",
+  "lastName": "Doe",
+  "age": 25,
+  "address": {
+    "street": "123 Main St",
+    "city": "Mumbai",
+    "state": "Maharashtra",
+    "pincode": "400001"
+  },
+  "description": "I have dry skin issues with occasional breakouts",
+  "scheduledDate": "2024-12-20T00:00:00.000Z",
+  "scheduledTime": "14:00",
+  "images": [
+    { "url": "https://ik.imagekit.io/face1.jpg" },
+    { "url": "https://ik.imagekit.io/face2.jpg" }
+  ]
+}
+
+### Get User Consultations
+GET {{baseUrl}}/consultations?page=1&limit=10&status=pending
+Cookie: accessToken={{token}}
+
+### Get Consultation By ID
+GET {{baseUrl}}/consultations/{{consultationId}}
+Cookie: accessToken={{token}}
+
+### Cancel Consultation
+PATCH {{baseUrl}}/consultations/{{consultationId}}/cancel
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "reason": "Cannot make it on that date"
+}
+
+### ============================================
+### SPECIALIST - CONSULTATION MANAGEMENT
+### ============================================
+
+### Get Specialist Dashboard
+GET {{baseUrl}}/specialist/dashboard
+Cookie: accessToken={{token}}
+
+### Get Pending Consultations
+GET {{baseUrl}}/specialist/consultations/pending?page=1&limit=10
+Cookie: accessToken={{token}}
+
+### Get My Consultations
+GET {{baseUrl}}/specialist/consultations/my?page=1&limit=10&status=accepted
+Cookie: accessToken={{token}}
+
+### Accept Consultation
+POST {{baseUrl}}/specialist/consultations/accept
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "consultationId": "{{consultationId}}"
+}
+
+### Reject Consultation
+POST {{baseUrl}}/specialist/consultations/reject
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "consultationId": "{{consultationId}}",
+  "reason": "Schedule conflict"
+}
+
+### ============================================
+### ADMIN - CONSULTATION MANAGEMENT
+### ============================================
+
+### Get All Consultations
+GET {{baseUrl}}/admin/consultations?page=1&limit=10&status=completed&search=john
+Cookie: accessToken={{token}}
+
+### ============================================
+### VIDEO SESSION MANAGEMENT
+### ============================================
+
+### Get User Sessions
+GET {{baseUrl}}/sessions?page=1&limit=10&status=scheduled
+Cookie: accessToken={{token}}
+
+### Join Session (User or Specialist)
+GET {{baseUrl}}/sessions/{{sessionToken}}/join
+Cookie: accessToken={{token}}
+
+### Get Specialist Sessions
+GET {{baseUrl}}/specialist/sessions?page=1&limit=10&status=completed
+Cookie: accessToken={{token}}
+
+### End Session
+POST {{baseUrl}}/specialist/sessions/{{sessionId}}/end
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{}
+
+### ============================================
+### SKIN PROFILE MANAGEMENT
+### ============================================
+
+### Get User Skin Profile
+GET {{baseUrl}}/skin-profile
+Cookie: accessToken={{token}}
+
+### Get Skin Profile By ID (Specialist)
+GET {{baseUrl}}/specialist/skin-profiles/{{skinProfileId}}
+Cookie: accessToken={{token}}
+
+### Update Skin Data (Specialist)
+PATCH {{baseUrl}}/specialist/skin-profiles/{{skinProfileId}}/skin-data
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "skinType": "oily",
+  "skinConcerns": ["acne", "oiliness"],
+  "currentSkincare": "Using basic cleanser and moisturizer",
+  "allergies": "None known",
+  "skinGoals": "Clear skin, reduce acne",
+  "diet": "Vegetarian, balanced",
+  "waterIntake": "2-3 liters daily",
+  "stressLevel": "high",
+  "junkIntake": "low",
+  "sugarIntake": "moderate"
+}
+
+### Update Skin Routine (Specialist)
+PATCH {{baseUrl}}/specialist/skin-profiles/{{skinProfileId}}/routine
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "morning": [
+    {
+      "step": 1,
+      "productType": "Cleanser",
+      "description": "Use gentle foaming cleanser on damp skin",
+      "recommendedProduct": "65f1234567890abcdef12345"
+    },
+    {
+      "step": 2,
+      "productType": "Toner",
+      "description": "Apply alcohol-free toner to balance pH",
+      "recommendedProduct": "65f1234567890abcdef67890"
+    },
+    {
+      "step": 3,
+      "productType": "Serum",
+      "description": "Apply vitamin C serum for brightening",
+      "recommendedProduct": "65f1234567890abcdef11111"
+    },
+    {
+      "step": 4,
+      "productType": "Moisturizer",
+      "description": "Use lightweight oil-free moisturizer",
+      "recommendedProduct": "65f1234567890abcdef22222"
+    },
+    {
+      "step": 5,
+      "productType": "Sunscreen",
+      "description": "Apply SPF 50 sunscreen as last step",
+      "recommendedProduct": "65f1234567890abcdef33333"
+    }
+  ],
+  "evening": [
+    {
+      "step": 1,
+      "productType": "Cleanser",
+      "description": "Double cleanse to remove makeup and dirt"
+    },
+    {
+      "step": 2,
+      "productType": "Toner",
+      "description": "Apply toner"
+    },
+    {
+      "step": 3,
+      "productType": "Serum",
+      "description": "Apply niacinamide serum for pores"
+    },
+    {
+      "step": 4,
+      "productType": "Moisturizer",
+      "description": "Apply moisturizer"
+    }
+  ],
+  "night": [
+    {
+      "step": 1,
+      "productType": "Cleanser",
+      "description": "Gentle cleanse"
+    },
+    {
+      "step": 2,
+      "productType": "Treatment",
+      "description": "Apply retinol or acne treatment"
+    },
+    {
+      "step": 3,
+      "productType": "Moisturizer",
+      "description": "Rich night cream"
+    }
+  ]
+}
+
+### ============================================
+### PAYOUT SYSTEM
+### ============================================
+
+### Create Payout Request (UPI)
+POST {{baseUrl}}/specialist/payouts
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "amount": 5000,
+  "paymentMethod": "upi",
+  "upiDetails": {
+    "upiId": "specialist@paytm",
+    "name": "Dr. John Doe"
+  }
+}
+
+### Create Payout Request (Bank Transfer)
+POST {{baseUrl}}/specialist/payouts
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "amount": 5000,
+  "paymentMethod": "bank_transfer",
+  "bankDetails": {
+    "accountNumber": "123456789",
+    "ifscCode": "SBIN0001234",
+    "accountHolderName": "Dr. John Doe",
+    "bankName": "State Bank of India",
+    "branchName": "Mumbai Branch"
+  }
+}
+
+### Get Specialist Payouts
+GET {{baseUrl}}/specialist/payouts?page=1&limit=10&status=paid
+Cookie: accessToken={{token}}
+
+### Get All Payouts (Admin)
+GET {{baseUrl}}/admin/payouts?page=1&limit=10&status=pending&specialistId={{specialistId}}
+Cookie: accessToken={{token}}
+
+### Approve Payout
+PATCH {{baseUrl}}/admin/payouts/{{payoutId}}/approve
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{}
+
+### Mark Payout as Paid
+PATCH {{baseUrl}}/admin/payouts/{{payoutId}}/pay
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "transactionId": "TXN1234567890"
+}
+
+### Reject Payout
+PATCH {{baseUrl}}/admin/payouts/{{payoutId}}/reject
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "reason": "Invalid bank details"
+}
+
+### ============================================
+### CONSULTATION SETTINGS
+### ============================================
+
+### Get Consultation Settings
+GET {{baseUrl}}/consultation-settings
+
+### Update Session Price
+PATCH {{baseUrl}}/admin/consultation-settings/session-price
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "sessionPrice": 300,
+  "currency": "INR"
+}
+
+### Set Free Consultations
+PATCH {{baseUrl}}/admin/consultation-settings/session-price
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "sessionPrice": 0,
+  "currency": "INR"
+}

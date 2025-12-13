@@ -64,6 +64,48 @@ import bannerController from '../controller/Admin/banner.controller.js'
 import { getLowStockAlertsQuerySchema, getStockSummaryQuerySchema } from '../schema/lowStock.schema.js'
 import { createBannerSchema, updateBannerSchema, getBannersQuerySchema, bannerIdSchema, toggleBannerStatusSchema } from '../schema/banner.schema.js'
 import { createTeamMemberSchema, updateTeamMemberSchema, getTeamMembersQuerySchema, teamMemberIdSchema, roleSchema } from '../schema/team.schema.js'
+import specialistController from '../controller/Consultation/specialist.controller.js'
+import consultationController from '../controller/Consultation/consultation.controller.js'
+import specialistConsultationController from '../controller/Consultation/specialistConsultation.controller.js'
+import sessionController from '../controller/Consultation/session.controller.js'
+import skinProfileController from '../controller/Consultation/skinProfile.controller.js'
+import payoutController from '../controller/Consultation/payout.controller.js'
+import consultationSettingsController from '../controller/Consultation/consultationSettings.controller.js'
+import {
+    createSpecialistSchema,
+    updateSpecialistSchema,
+    specialistIdSchema,
+    getSpecialistsQuerySchema
+} from '../schema/specialist.schema.js'
+import {
+    createConsultationSchema,
+    acceptConsultationSchema,
+    rejectConsultationSchema,
+    cancelConsultationSchema,
+    consultationIdSchema,
+    getConsultationsQuerySchema,
+    getSpecialistConsultationsQuerySchema
+} from '../schema/consultation.schema.js'
+import {
+    updateSkinDataSchema,
+    updateSkinRoutineSchema,
+    skinProfileIdSchema
+} from '../schema/skinProfile.schema.js'
+import {
+    joinSessionSchema,
+    sessionIdSchema,
+    getSessionsQuerySchema
+} from '../schema/session.schema.js'
+import {
+    createPayoutRequestSchema,
+    approvePayoutSchema,
+    rejectPayoutSchema,
+    payoutIdSchema,
+    getPayoutsQuerySchema
+} from '../schema/payout.schema.js'
+import {
+    updateSessionPriceSchema
+} from '../schema/consultationSettings.schema.js'
 
 const router = Router()
 
@@ -535,6 +577,233 @@ router.delete(
     authorize({ permissions: [EPermission.TEAM_DELETE] }),
     validateRequest(teamMemberIdSchema, 'params'),
     teamController.deleteTeamMember
+)
+
+router.get('/admin/specialists/health', specialistController.self)
+router.post(
+    '/admin/specialists',
+    authentication,
+    authorize({ permissions: [EPermission.SPECIALISTS_CREATE] }),
+    validateRequest(createSpecialistSchema),
+    specialistController.createSpecialist
+)
+router.get(
+    '/admin/specialists',
+    authentication,
+    authorize({ permissions: [EPermission.SPECIALISTS_READ] }),
+    validateRequest(getSpecialistsQuerySchema, 'query'),
+    specialistController.getAllSpecialists
+)
+router.get(
+    '/admin/specialists/:id',
+    authentication,
+    authorize({ permissions: [EPermission.SPECIALISTS_READ] }),
+    validateRequest(specialistIdSchema, 'params'),
+    specialistController.getSpecialistById
+)
+router.put(
+    '/admin/specialists/:id',
+    authentication,
+    authorize({ permissions: [EPermission.SPECIALISTS_UPDATE] }),
+    validateRequest(specialistIdSchema, 'params'),
+    validateRequest(updateSpecialistSchema),
+    specialistController.updateSpecialist
+)
+router.delete(
+    '/admin/specialists/:id',
+    authentication,
+    authorize({ permissions: [EPermission.SPECIALISTS_DELETE] }),
+    validateRequest(specialistIdSchema, 'params'),
+    specialistController.deleteSpecialist
+)
+
+router.get('/consultations/health', consultationController.self)
+router.post(
+    '/consultations',
+    authentication,
+    authorization([EUserRole.USER]),
+    validateRequest(createConsultationSchema),
+    consultationController.createConsultation
+)
+router.get(
+    '/consultations',
+    authentication,
+    authorization([EUserRole.USER]),
+    validateRequest(getConsultationsQuerySchema, 'query'),
+    consultationController.getUserConsultations
+)
+router.get(
+    '/consultations/:id',
+    authentication,
+    authorization([EUserRole.USER]),
+    validateRequest(consultationIdSchema, 'params'),
+    consultationController.getConsultationById
+)
+router.patch(
+    '/consultations/:id/cancel',
+    authentication,
+    authorization([EUserRole.USER]),
+    validateRequest(consultationIdSchema, 'params'),
+    validateRequest(cancelConsultationSchema),
+    consultationController.cancelConsultation
+)
+
+router.get('/specialist/consultations/health', specialistConsultationController.self)
+router.get(
+    '/specialist/consultations/pending',
+    authentication,
+    authorization([EUserRole.SKIN_SPECIALIST]),
+    validateRequest(getSpecialistConsultationsQuerySchema, 'query'),
+    specialistConsultationController.getPendingConsultations
+)
+router.get(
+    '/specialist/consultations/my',
+    authentication,
+    authorization([EUserRole.SKIN_SPECIALIST]),
+    validateRequest(getSpecialistConsultationsQuerySchema, 'query'),
+    specialistConsultationController.getMyConsultations
+)
+router.post(
+    '/specialist/consultations/accept',
+    authentication,
+    authorization([EUserRole.SKIN_SPECIALIST]),
+    validateRequest(acceptConsultationSchema),
+    specialistConsultationController.acceptConsultation
+)
+router.post(
+    '/specialist/consultations/reject',
+    authentication,
+    authorization([EUserRole.SKIN_SPECIALIST]),
+    validateRequest(rejectConsultationSchema),
+    specialistConsultationController.rejectConsultation
+)
+
+router.get('/specialist/dashboard', authentication, authorization([EUserRole.SKIN_SPECIALIST]), specialistController.getSpecialistDashboard)
+
+router.get('/admin/consultations/health', consultationController.self)
+router.get(
+    '/admin/consultations',
+    authentication,
+    authorize({ permissions: [EPermission.CONSULTATIONS_READ] }),
+    validateRequest(getConsultationsQuerySchema, 'query'),
+    consultationController.getAllConsultations
+)
+
+router.get('/sessions/health', sessionController.self)
+router.get(
+    '/sessions',
+    authentication,
+    authorization([EUserRole.USER]),
+    validateRequest(getSessionsQuerySchema, 'query'),
+    sessionController.getUserSessions
+)
+router.get(
+    '/sessions/:sessionToken/join',
+    authentication,
+    validateRequest(joinSessionSchema, 'params'),
+    sessionController.joinSession
+)
+
+router.get('/specialist/sessions/health', sessionController.self)
+router.get(
+    '/specialist/sessions',
+    authentication,
+    authorization([EUserRole.SKIN_SPECIALIST]),
+    validateRequest(getSessionsQuerySchema, 'query'),
+    sessionController.getSpecialistSessions
+)
+router.post(
+    '/specialist/sessions/:id/end',
+    authentication,
+    authorization([EUserRole.SKIN_SPECIALIST]),
+    validateRequest(sessionIdSchema, 'params'),
+    sessionController.endSession
+)
+
+router.get('/skin-profile/health', skinProfileController.self)
+router.get('/skin-profile', authentication, authorization([EUserRole.USER]), skinProfileController.getUserSkinProfile)
+
+router.get('/specialist/skin-profiles/health', skinProfileController.self)
+router.get(
+    '/specialist/skin-profiles/:id',
+    authentication,
+    authorization([EUserRole.SKIN_SPECIALIST]),
+    validateRequest(skinProfileIdSchema, 'params'),
+    skinProfileController.getSkinProfileById
+)
+router.patch(
+    '/specialist/skin-profiles/:id/skin-data',
+    authentication,
+    authorization([EUserRole.SKIN_SPECIALIST]),
+    validateRequest(skinProfileIdSchema, 'params'),
+    validateRequest(updateSkinDataSchema),
+    skinProfileController.updateSkinDataBySpecialist
+)
+router.patch(
+    '/specialist/skin-profiles/:id/routine',
+    authentication,
+    authorization([EUserRole.SKIN_SPECIALIST]),
+    validateRequest(skinProfileIdSchema, 'params'),
+    validateRequest(updateSkinRoutineSchema),
+    skinProfileController.updateSkinRoutine
+)
+
+router.get('/payouts/health', payoutController.self)
+router.post(
+    '/specialist/payouts',
+    authentication,
+    authorization([EUserRole.SKIN_SPECIALIST]),
+    validateRequest(createPayoutRequestSchema),
+    payoutController.createPayoutRequest
+)
+router.get(
+    '/specialist/payouts',
+    authentication,
+    authorization([EUserRole.SKIN_SPECIALIST]),
+    validateRequest(getPayoutsQuerySchema, 'query'),
+    payoutController.getSpecialistPayouts
+)
+
+router.get('/admin/payouts/health', payoutController.self)
+router.get(
+    '/admin/payouts',
+    authentication,
+    authorize({ permissions: [EPermission.PAYOUTS_READ] }),
+    validateRequest(getPayoutsQuerySchema, 'query'),
+    payoutController.getAllPayouts
+)
+router.patch(
+    '/admin/payouts/:id/approve',
+    authentication,
+    authorize({ permissions: [EPermission.PAYOUTS_APPROVE] }),
+    validateRequest(payoutIdSchema, 'params'),
+    payoutController.approvePayout
+)
+router.patch(
+    '/admin/payouts/:id/pay',
+    authentication,
+    authorize({ permissions: [EPermission.PAYOUTS_APPROVE] }),
+    validateRequest(payoutIdSchema, 'params'),
+    validateRequest(approvePayoutSchema),
+    payoutController.markPayoutPaid
+)
+router.patch(
+    '/admin/payouts/:id/reject',
+    authentication,
+    authorize({ permissions: [EPermission.PAYOUTS_REJECT] }),
+    validateRequest(payoutIdSchema, 'params'),
+    validateRequest(rejectPayoutSchema),
+    payoutController.rejectPayout
+)
+
+router.get('/consultation-settings/health', consultationSettingsController.self)
+router.get('/consultation-settings', consultationSettingsController.getSettings)
+router.patch(
+    '/admin/consultation-settings/session-price',
+    authentication,
+    authorize({ permissions: [EPermission.CONSULTATION_SETTINGS_UPDATE] }),
+    validateRequest(updateSessionPriceSchema),
+    consultationSettingsController.updateSessionPrice
 )
 
 export default router
