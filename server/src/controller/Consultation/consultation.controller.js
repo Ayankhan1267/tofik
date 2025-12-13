@@ -19,6 +19,20 @@ export default {
             const userId = req.authenticatedUser._id
             const { fullName, lastName, age, address, description, scheduledDate, scheduledTime, images } = req.body
 
+            const existingConsultation = await consultationModel.findOne({
+                user: userId,
+                status: { $in: ['pending', 'accepted'] }
+            })
+
+            if (existingConsultation) {
+                return httpError(
+                    next,
+                    new Error(responseMessage.customMessage('You already have an active consultation. Please cancel it first or wait until it is completed.')),
+                    req,
+                    400
+                )
+            }
+
             const settings = await consultationSettingsModel.findOne().sort({ createdAt: -1 })
             const sessionPrice = settings?.sessionPrice || 0
 

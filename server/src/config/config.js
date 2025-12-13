@@ -50,6 +50,9 @@ const config = {
     twofactor: {
         TWOF_ACTOR_API_KEY: process.env.TWOF_ACTOR_API_KEY,
         TWOF_ACTOR_OTP_TEMPLATE: process.env.TWOF_ACTOR_OTP_TEMPLATE || "OTP1"
+    },
+    openai: {
+        apiKey: process.env.OPENAI_API_KEY
     }
 }
 
