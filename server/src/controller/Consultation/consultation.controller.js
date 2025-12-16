@@ -4,6 +4,8 @@ import httpResponse from '../../util/httpResponse.js'
 import consultationModel from '../../models/consultation.model.js'
 import skinProfileModel from '../../models/skinProfile.model.js'
 import consultationSettingsModel from '../../models/consultationSettings.model.js'
+import productModel from '../../models/product.model.js'
+import { analyzeSkinFromImages, getProductRecommendations } from '../../service/openAi.js'
 
 export default {
     self: (req, res, next) => {
@@ -51,6 +53,84 @@ export default {
                     status: 'success'
                 }
             })
+
+            const runAIAnalysis = async () => {
+                try {
+                    console.log(`[AI] Starting analysis for consultation ${consultation.consultationNumber}`)
+
+                    const aiAnalysis = await analyzeSkinFromImages({
+                        description: consultation.description,
+                        imageUrls: consultation.images || [],
+                        userInfo: {
+                            age: consultation.age,
+                            concerns: 'As described by customer'
+                        }
+                    })
+
+                    if (!aiAnalysis.success) {
+                        console.error(`[AI] Analysis failed for ${consultation.consultationNumber}:`, aiAnalysis.error)
+                        return
+                    }
+
+                    console.log(`[AI] Analysis completed for ${consultation.consultationNumber}. Tokens: ${aiAnalysis.tokensUsed}`)
+
+                    let skinProfile = await skinProfileModel.findOne({ user: userId })
+
+                    if (skinProfile) {
+                        skinProfile.consultation = consultation._id
+                        skinProfile.aiExtractedData = {
+                            ...aiAnalysis.data,
+                            extractedAt: new Date()
+                        }
+                        await skinProfile.save()
+                        console.log(`[AI] Updated existing skin profile for user ${userId}`)
+                    } else {
+                        skinProfile = await skinProfileModel.create({
+                            user: userId,
+                            consultation: consultation._id,
+                            aiExtractedData: {
+                                ...aiAnalysis.data,
+                                extractedAt: new Date()
+                            }
+                        })
+                        console.log(`[AI] Created new skin profile for user ${userId}`)
+                    }
+
+                    const availableProducts = await productModel.find({
+                        status: 'active',
+                        'variants.0': { $exists: true }
+                    }).select('name category skinType skinConcerns keyBenefits ingredients')
+
+                    if (availableProducts.length > 0) {
+                        console.log(`[AI] Found ${availableProducts.length} products, generating recommendations...`)
+
+                        const recommendations = await getProductRecommendations(
+                            aiAnalysis.data,
+                            availableProducts
+                        )
+
+                        if (recommendations.success && recommendations.recommendations.length > 0) {
+                            skinProfile.aiRecommendations = recommendations.recommendations.map(rec => ({
+                                product: rec.productId,
+                                reason: rec.reason,
+                                generatedAt: new Date()
+                            }))
+                            await skinProfile.save()
+                            console.log(`[AI] Saved ${recommendations.recommendations.length} product recommendations. Tokens: ${recommendations.tokensUsed}`)
+                        } else {
+                            console.log(`[AI] No recommendations generated`)
+                        }
+                    } else {
+                        console.log(`[AI] No active products available for recommendations`)
+                    }
+
+                    console.log(`[AI] Complete processing for consultation ${consultation.consultationNumber}`)
+                } catch (error) {
+                    console.error(`[AI] Background processing error for ${consultation.consultationNumber}:`, error)
+                }
+            }
+
+            runAIAnalysis().catch(err => console.error('[AI] Async error:', err))
 
             httpResponse(req, res, 201, responseMessage.CREATED, consultation)
         } catch (err) {

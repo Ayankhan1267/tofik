@@ -80,11 +80,11 @@ Please provide a comprehensive skin analysis in the JSON format specified.`
             data: {
                 skinType: 'normal',
                 skinConcerns: [],
-                currentSkincare: description || 'Not specified',
-                allergies: 'Not specified',
-                skinGoals: 'Not specified',
-                diet: 'Not specified',
-                waterIntake: 'Not specified',
+                currentSkincare: description || 'Basic skincare routine',
+                allergies: 'No known allergies reported',
+                skinGoals: 'General skin health improvement',
+                diet: 'Standard diet, no specific restrictions mentioned',
+                waterIntake: 'Water intake not specified, hydration status unclear',
                 stressLevel: 'moderate',
                 junkIntake: 'moderate',
                 sugarIntake: 'moderate'

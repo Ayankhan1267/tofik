@@ -114,7 +114,8 @@ CRITICAL ANALYSIS GUIDELINES:
 
 1. ACCURACY OVER ASSUMPTIONS:
    - Base conclusions on visible evidence in images
-   - Use "Not specified" when information is truly unavailable
+   - For string fields (allergies, diet, waterIntake): Use "Not specified" when information is truly unavailable
+   - For enum fields (stressLevel, junkIntake, sugarIntake): ALWAYS select a value, use "moderate" as default if unclear
    - Don't fabricate details not present in description or images
    - Qualify uncertain assessments (e.g., "Appears to be combination skin based on visible oiliness in T-zone")
 
