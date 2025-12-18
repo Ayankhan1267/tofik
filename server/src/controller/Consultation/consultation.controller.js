@@ -60,7 +60,7 @@ export default {
 
                     const aiAnalysis = await analyzeSkinFromImages({
                         description: consultation.description,
-                        imageUrls: consultation.images || [],
+                        imageUrls: consultation.images?.map(img => img.url) || [],
                         userInfo: {
                             age: consultation.age,
                             concerns: 'As described by customer'
