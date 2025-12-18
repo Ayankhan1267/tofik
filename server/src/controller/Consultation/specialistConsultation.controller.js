@@ -4,6 +4,7 @@ import httpResponse from '../../util/httpResponse.js'
 import consultationModel from '../../models/consultation.model.js'
 import specialistModel from '../../models/specialist.model.js'
 import sessionModel from '../../models/session.model.js'
+import skinProfileModel from '../../models/skinProfile.model.js'
 import { randomBytes } from 'crypto'
 import config from '../../config/config.js'
 
@@ -89,6 +90,45 @@ export default {
                     pages: Math.ceil(total / parseInt(limit))
                 }
             })
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
+
+    getConsultationById: async (req, res, next) => {
+        try {
+            const userId = req.authenticatedUser._id
+            const { id } = req.params
+
+            const specialist = await specialistModel.findOne({ user: userId })
+
+            if (!specialist) {
+                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Specialist')), req, 404)
+            }
+
+            const consultation = await consultationModel
+                .findOne({
+                    _id: id,
+                    $or: [
+                        { assignedSpecialist: specialist._id },
+                        { status: 'pending', 'rejectedBy.specialist': { $ne: specialist._id } }
+                    ]
+                })
+                .populate('user', 'firstName lastName email phoneNumber')
+                .populate('assignedSpecialist', 'name profilePhoto email phoneNumber')
+
+            if (!consultation) {
+                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Consultation')), req, 404)
+            }
+
+            const skinProfile = await skinProfileModel
+                .findOne({ consultation: id })
+                .populate('aiRecommendations.product', 'name slug images basePrice category')
+                .populate('skinRoutine.morning.recommendedProduct', 'name slug images basePrice')
+                .populate('skinRoutine.evening.recommendedProduct', 'name slug images basePrice')
+                .populate('skinRoutine.night.recommendedProduct', 'name slug images basePrice')
+
+            httpResponse(req, res, 200, responseMessage.SUCCESS, { consultation, skinProfile })
         } catch (err) {
             httpError(next, err, req, 500)
         }

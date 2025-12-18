@@ -663,6 +663,13 @@ router.get(
     validateRequest(getSpecialistConsultationsQuerySchema, 'query'),
     specialistConsultationController.getMyConsultations
 )
+router.get(
+    '/specialist/consultations/:id',
+    authentication,
+    authorization([EUserRole.SKIN_SPECIALIST]),
+    validateRequest(consultationIdSchema, 'params'),
+    specialistConsultationController.getConsultationById
+)
 router.post(
     '/specialist/consultations/accept',
     authentication,

@@ -11,6 +11,27 @@
 @payoutId = 65f1234567890abcdef12345
 
 ### ============================================
+### SPECIALIST WORKFLOW - HOW TO GET IDs
+### ============================================
+
+# STEP 1: Get list of consultations
+#   GET /specialist/consultations/pending  (to see new consultations)
+#   GET /specialist/consultations/my       (to see accepted consultations)
+#   Response: { consultations: [{ _id: "abc123", ... }] }
+#   ↓ Get consultation._id from response
+
+# STEP 2: Get consultation details with skin profile
+#   GET /specialist/consultations/:id      (use consultation._id from step 1)
+#   Response: { consultation: {...}, skinProfile: { _id: "xyz789", aiExtractedData: {...}, aiRecommendations: [...] } }
+#   ↓ Get skinProfile._id from response
+
+# STEP 3: Work with skin profile
+#   GET    /specialist/skin-profiles/:id         (view full skin profile)
+#   PATCH  /specialist/skin-profiles/:id/skin-data    (update/correct AI extracted data)
+#   PATCH  /specialist/skin-profiles/:id/routine      (create personalized routine)
+#   ↓ Use skinProfile._id from step 2
+
+### ============================================
 ### ADMIN - SPECIALIST MANAGEMENT
 ### ============================================
 
@@ -109,6 +130,12 @@ Cookie: accessToken={{token}}
 
 ### Get My Consultations
 GET {{baseUrl}}/specialist/consultations/my?page=1&limit=10&status=accepted
+Cookie: accessToken={{token}}
+
+### Get Consultation Details (includes Skin Profile with AI data)
+# Use consultation._id from the list above
+# Response includes skinProfile._id which you'll use in skin profile APIs
+GET {{baseUrl}}/specialist/consultations/{{consultationId}}
 Cookie: accessToken={{token}}
 
 ### Accept Consultation
