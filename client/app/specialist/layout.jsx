@@ -15,7 +15,8 @@ import {
     Settings,
     LogOut,
     Menu,
-    X
+    X,
+    IndianRupee,
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -35,6 +36,12 @@ const sidebarItems = [
         icon: Users,
         href: '/specialist/my-patients',
         isActive: (path) => path.startsWith('/specialist/my-patients')
+    },
+    {
+        title: 'Payouts',
+        icon: IndianRupee,
+        href: '/specialist/payouts',
+        isActive: (path) => path.startsWith('/specialist/payouts')
     },
     {
         title: 'Settings',
