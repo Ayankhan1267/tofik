@@ -10,7 +10,28 @@ import cookieParser from 'cookie-parser'
 
 const app = express()
 
-app.use(helmet())
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                defaultSrc: ["'self'"],
+                connectSrc: [
+                    "'self'",
+                    'https://hint.stream-io-video.com',
+                    'https://*.stream-io-video.com',
+                    'wss://*.stream-io-video.com',
+                    'https://stream-io-api.com',
+                    'https://*.stream-io-api.com'
+                ],
+                imgSrc: ["'self'", 'data:', 'https:', 'http:'],
+                scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+                styleSrc: ["'self'", "'unsafe-inline'"],
+                fontSrc: ["'self'", 'data:', 'https:'],
+                mediaSrc: ["'self'", 'https:', 'blob:']
+            }
+        }
+    })
+)
 const allowedOrigins = [
     config.security.corsOrigin,
     'http://localhost:3000',
