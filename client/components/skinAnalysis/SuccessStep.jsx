@@ -1,8 +1,15 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 
-const SuccessStep = ({ onClose }) => {
+const SuccessStep = () => {
+    const router = useRouter();
+
+    const handleContinue = () => {
+        router.push('/profile');
+    };
+
     return (
         <div className="min-h-full bg-white px-6 py-8">
             <div className="max-w-3xl mx-auto text-center">
@@ -40,7 +47,7 @@ const SuccessStep = ({ onClose }) => {
                     {/* Close Button */}
                     <div className="mt-12">
                         <Button
-                            onClick={onClose}
+                            onClick={handleContinue}
                             className="bg-primary hover:bg-primary/90 text-white px-12 py-4 rounded-lg font-medium text-lg">
                             Continue to Dashboard
                         </Button>

@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect } from 'react'
 import useUserStore from '../store/userStore'
 import { useGetProfile } from './useAuth'

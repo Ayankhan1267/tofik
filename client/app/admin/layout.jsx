@@ -46,7 +46,8 @@ import {
     Store,
     MessageSquare,
     Star,
-    UserCog
+    UserCog,
+    Stethoscope
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -178,6 +179,28 @@ const sidebarItems = [
                 href: '/admin/team/add',
                 icon: Plus,
                 permissions: [PERMISSIONS.TEAM_CREATE]
+            }
+        ]
+    },
+    {
+        title: 'Specialists',
+        icon: Stethoscope,
+        href: '/admin/specialists',
+        isActive: (path) => path.startsWith('/admin/specialists'),
+        permissions: [PERMISSIONS.SPECIALISTS_READ],
+        requiresRole: [USER_ROLES.ADMIN, USER_ROLES.SITE_ADMIN],
+        subItems: [
+            {
+                title: 'All Specialists',
+                href: '/admin/specialists',
+                icon: Eye,
+                permissions: [PERMISSIONS.SPECIALISTS_READ]
+            },
+            {
+                title: 'Add Specialist',
+                href: '/admin/specialists/add',
+                icon: Plus,
+                permissions: [PERMISSIONS.SPECIALISTS_CREATE]
             }
         ]
     }

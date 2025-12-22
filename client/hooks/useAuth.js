@@ -1,9 +1,12 @@
+'use client';
+
 import React from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { authService } from '../services/authService'
 import { tokenManager, handleApiError } from '../lib/api'
 import { toast } from 'sonner'
 import useUserStore from '../store/userStore'
+import { useRouter, usePathname } from 'next/navigation'
 
 // Query keys
 export const authKeys = {
@@ -13,6 +16,23 @@ export const authKeys = {
 // Get user profile query
 export const useGetProfile = () => {
     const { setUser, clearUser, setLoading } = useUserStore()
+    const router = useRouter()
+    const pathname = usePathname()
+
+    // Helper to check if a user with a specific role is on a public path
+    const isPrivilegedUserOnPublicPath = (role) => {
+        const publicPaths = ['/', '/about', '/products', '/privacy', '/refund-policy', '/shipping-policy', '/terms'];
+        const isPublic = publicPaths.includes(pathname) || pathname.startsWith('/products/');
+        
+        if (!isPublic) return false;
+
+        if (role === 'specialist') return true;
+        
+        const adminRoles = ['admin', 'site-admin', 'catalog-manager', 'content-manager', 'marketing-manager', 'orders-support', 'finance', 'inventory-ops', 'external-auditor'];
+        if (adminRoles.includes(role)) return true;
+
+        return false;
+    }
 
     return useQuery({
         queryKey: authKeys.profile,
@@ -22,7 +42,16 @@ export const useGetProfile = () => {
         staleTime: 5 * 60 * 1000, // 5 minutes
         onSuccess: (data) => {
             if (data?.data) {
-                setUser(data.data)
+                const user = data.data;
+                setUser(user);
+
+                // Redirect based on role
+                const adminRoles = ['admin', 'site-admin', 'catalog-manager', 'content-manager', 'marketing-manager', 'orders-support', 'finance', 'inventory-ops', 'external-auditor'];
+                if (adminRoles.includes(user.role) && !pathname.startsWith('/admin')) {
+                    router.replace('/admin');
+                } else if (user.role === 'skin-specialist' && !pathname.startsWith('/specialist')) {
+                    router.replace('/specialist');
+                }
             }
         },
         onError: (error) => {

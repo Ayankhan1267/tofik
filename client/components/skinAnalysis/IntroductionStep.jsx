@@ -44,7 +44,7 @@ const IntroductionStep = ({ onNext }) => {
                         Back
                     </Button>
                     <Button
-                        onClick={onNext}
+                        onClick={() => onNext()}
                         className="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-lg font-medium text-lg">
                         Next
                     </Button>

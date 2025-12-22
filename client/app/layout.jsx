@@ -28,7 +28,7 @@ export default function RootLayout({ children }) {
                     position="top-left"
                     richColors={true}
                     expand={false}
-                    duration={1000}
+                    duration={3000}
                     closeButton={false}
                     className="text-sm"
                 />

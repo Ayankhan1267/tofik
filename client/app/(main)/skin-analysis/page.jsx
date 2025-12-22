@@ -1,9 +1,10 @@
 'use client'
 
 import { useState } from 'react'
-
+import AuthGuard from '@/components/auth/AuthGuard'
 import IntroductionStep from '@/components/skinAnalysis/IntroductionStep'
 import BasicDetailsStep from '@/components/skinAnalysis/BasicDetailsStep'
+import ImageStep from '@/components/skinAnalysis/ImageStep'
 import ScheduleStep from '@/components/skinAnalysis/ScheduleStep'
 import SuccessStep from '@/components/skinAnalysis/SuccessStep'
 
@@ -13,9 +14,14 @@ const SkinAnalysisPage = () => {
         firstName: '',
         lastName: '',
         age: '',
-        address: '',
+        address: {
+            street: '',
+            city: '',
+            state: '',
+            pincode: ''
+        },
         description: '',
-
+        images: [],
         selectedDate: null,
         selectedTime: null
     })
@@ -45,13 +51,21 @@ const SkinAnalysisPage = () => {
                 )
             case 3:
                 return (
-                    <ScheduleStep
+                    <ImageStep
                         onNext={handleNext}
                         onBack={handleBack}
                         formData={formData}
                     />
                 )
             case 4:
+                return (
+                    <ScheduleStep
+                        onNext={handleNext}
+                        onBack={handleBack}
+                        formData={formData}
+                    />
+                )
+            case 5:
                 return <SuccessStep />
             default:
                 return <IntroductionStep onNext={handleNext} />
@@ -59,9 +73,11 @@ const SkinAnalysisPage = () => {
     }
 
     return (
-        <div className="min-h-screen bg-white">
-            <div className="flex-1 mt-12">{renderStep()}</div>
-        </div>
+        <AuthGuard>
+            <div className="min-h-screen bg-white">
+                <div className="flex-1 mt-12">{renderStep()}</div>
+            </div>
+        </AuthGuard>
     )
 }
 

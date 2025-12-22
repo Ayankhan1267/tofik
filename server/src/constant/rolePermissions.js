@@ -55,7 +55,29 @@ export const EPermission = Object.freeze({
     TEAM_DELETE: 'team:delete',
 
     SETTINGS_READ: 'settings:read',
-    SETTINGS_UPDATE: 'settings:update'
+    SETTINGS_UPDATE: 'settings:update',
+
+    SPECIALISTS_CREATE: 'specialists:create',
+    SPECIALISTS_READ: 'specialists:read',
+    SPECIALISTS_UPDATE: 'specialists:update',
+    SPECIALISTS_DELETE: 'specialists:delete',
+
+    CONSULTATIONS_READ: 'consultations:read',
+    CONSULTATIONS_UPDATE: 'consultations:update',
+    CONSULTATIONS_DELETE: 'consultations:delete',
+
+    SESSIONS_READ: 'sessions:read',
+    SESSIONS_MANAGE: 'sessions:manage',
+
+    PAYOUTS_READ: 'payouts:read',
+    PAYOUTS_APPROVE: 'payouts:approve',
+    PAYOUTS_REJECT: 'payouts:reject',
+
+    SKIN_PROFILES_READ: 'skin-profiles:read',
+    SKIN_PROFILES_UPDATE: 'skin-profiles:update',
+
+    CONSULTATION_SETTINGS_READ: 'consultation-settings:read',
+    CONSULTATION_SETTINGS_UPDATE: 'consultation-settings:update'
 })
 
 export const ROLE_PERMISSIONS = Object.freeze({
@@ -90,7 +112,20 @@ export const ROLE_PERMISSIONS = Object.freeze({
         EPermission.INVENTORY_READ,
         EPermission.INVENTORY_UPDATE,
         EPermission.REVIEWS_READ,
-        EPermission.REVIEWS_DELETE
+        EPermission.REVIEWS_DELETE,
+        EPermission.SPECIALISTS_CREATE,
+        EPermission.SPECIALISTS_READ,
+        EPermission.SPECIALISTS_UPDATE,
+        EPermission.SPECIALISTS_DELETE,
+        EPermission.CONSULTATIONS_READ,
+        EPermission.CONSULTATIONS_UPDATE,
+        EPermission.SESSIONS_READ,
+        EPermission.PAYOUTS_READ,
+        EPermission.PAYOUTS_APPROVE,
+        EPermission.PAYOUTS_REJECT,
+        EPermission.SKIN_PROFILES_READ,
+        EPermission.CONSULTATION_SETTINGS_READ,
+        EPermission.CONSULTATION_SETTINGS_UPDATE
     ],
 
     [EUserRole.CATALOG_MANAGER]: [
@@ -173,7 +208,16 @@ export const ROLE_PERMISSIONS = Object.freeze({
     ],
 
     [EUserRole.USER]: [],
-    [EUserRole.SKIN_SPECIALIST]: []
+
+    [EUserRole.SKIN_SPECIALIST]: [
+        EPermission.CONSULTATIONS_READ,
+        EPermission.CONSULTATIONS_UPDATE,
+        EPermission.SESSIONS_READ,
+        EPermission.SESSIONS_MANAGE,
+        EPermission.SKIN_PROFILES_READ,
+        EPermission.SKIN_PROFILES_UPDATE,
+        EPermission.PAYOUTS_READ
+    ]
 })
 
 export const hasPermission = (userRole, permission) => {

@@ -65,7 +65,12 @@ export const PERMISSIONS = {
     TEAM_READ: 'team:read',
     TEAM_UPDATE: 'team:update',
     TEAM_DELETE: 'team:delete',
-    
+
+    SPECIALISTS_CREATE: 'specialists:create',
+    SPECIALISTS_READ: 'specialists:read',
+    SPECIALISTS_UPDATE: 'specialists:update',
+    SPECIALISTS_DELETE: 'specialists:delete',
+
     SETTINGS_READ: 'settings:read',
     SETTINGS_UPDATE: 'settings:update'
 }
@@ -102,7 +107,11 @@ export const ROLE_PERMISSIONS = {
         PERMISSIONS.INVENTORY_READ,
         PERMISSIONS.INVENTORY_UPDATE,
         PERMISSIONS.REVIEWS_READ,
-        PERMISSIONS.REVIEWS_DELETE
+        PERMISSIONS.REVIEWS_DELETE,
+        PERMISSIONS.SPECIALISTS_CREATE,
+        PERMISSIONS.SPECIALISTS_READ,
+        PERMISSIONS.SPECIALISTS_UPDATE,
+        PERMISSIONS.SPECIALISTS_DELETE
     ],
     
     [USER_ROLES.CATALOG_MANAGER]: [
@@ -244,5 +253,7 @@ export const ROUTE_PERMISSIONS = {
     '/admin/analytics': [PERMISSIONS.ANALYTICS_READ],
     '/admin/inventory': [PERMISSIONS.INVENTORY_READ],
     '/admin/banners': [PERMISSIONS.BANNERS_READ],
-    '/admin/team': [PERMISSIONS.TEAM_READ]
+    '/admin/team': [PERMISSIONS.TEAM_READ],
+    '/admin/specialists': [PERMISSIONS.SPECIALISTS_READ],
+    '/admin/specialists/add': [PERMISSIONS.SPECIALISTS_CREATE]
 }

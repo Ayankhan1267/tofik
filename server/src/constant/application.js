@@ -107,3 +107,39 @@ export const EPaymentMethod = {
     NET_BANKING: 'net_banking',
     WALLET: 'wallet'
 }
+
+export const EConsultationStatus = Object.freeze({
+    PENDING: 'pending',
+    ACCEPTED: 'accepted',
+    REJECTED: 'rejected',
+    COMPLETED: 'completed',
+    CANCELLED: 'cancelled'
+})
+
+export const ESessionStatus = Object.freeze({
+    SCHEDULED: 'scheduled',
+    IN_PROGRESS: 'in_progress',
+    COMPLETED: 'completed',
+    CANCELLED: 'cancelled',
+    NO_SHOW: 'no_show'
+})
+
+export const EPayoutStatus = Object.freeze({
+    PENDING: 'pending',
+    APPROVED: 'approved',
+    PAID: 'paid',
+    REJECTED: 'rejected'
+})
+
+export const EStressLevel = Object.freeze({
+    LOW: 'low',
+    MODERATE: 'moderate',
+    HIGH: 'high'
+})
+
+export const EIntakeLevel = Object.freeze({
+    LOW: 'low',
+    MODERATE: 'moderate',
+    HIGH: 'high',
+    VERY_HIGH: 'very_high'
+})
