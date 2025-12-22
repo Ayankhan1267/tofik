@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -28,6 +29,7 @@ import {
 import { toast } from 'sonner'
 
 export default function SpecialistDashboard() {
+    const router = useRouter()
     const { user } = useUserStore()
     const [pendingPage, setPendingPage] = useState(1)
     const [scheduledPage, setScheduledPage] = useState(1)
@@ -171,7 +173,7 @@ export default function SpecialistDashboard() {
                             size="sm"
                             className="mt-2 bg-teal-600 hover:bg-teal-700"
                             disabled={!isStartTimeReached(session.scheduledStartTime)}
-                            onClick={() => toast.info('Video call feature coming soon!')}
+                            onClick={() => window.open(session.sessionUrl, '_blank')}
                         >
                             <PlayCircle className="w-4 h-4 mr-1.5" />
                             Start

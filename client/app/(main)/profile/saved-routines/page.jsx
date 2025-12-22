@@ -2,122 +2,138 @@
 
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
-import { ChevronRight, Sun, Sunset, Moon } from 'lucide-react'
+import { Sun, Sunset, Moon, ChevronRight } from 'lucide-react'
+import { useSkinProfile } from '@/hooks/useSkinProfile'
+import Link from 'next/link'
+
+const getPrimaryImage = (images) => {
+    if (!images || images.length === 0) return '/images/product-placeholder.png'
+    const primary = images.find((img) => img.isPrimary)
+    return primary ? primary.url : images[0].url
+}
+
+const RoutineStep = ({ step }) => {
+    const hasProduct = !!step.recommendedProduct
+    const product = step.recommendedProduct
+
+    return (
+        <div className="p-4 border-b border-gray-100 last:border-b-0">
+            <div className="flex items-start space-x-4">
+                {hasProduct && (
+                    <div className="relative w-16 h-16 lg:w-20 lg:h-20 rounded-lg overflow-hidden bg-gray-50 border border-gray-100 flex-shrink-0">
+                        <Image
+                            src={getPrimaryImage(product.images)}
+                            alt={product.name}
+                            fill
+                            className="object-cover"
+                        />
+                    </div>
+                )}
+                <div className="flex-1">
+                    <div className="flex items-center space-x-2 mb-1">
+                        <span className="text-sm font-medium text-gray-500">Step {step.step}:</span>
+                        <span className="text-sm font-semibold text-gray-900">{step.productType}</span>
+                    </div>
+                    <p className="text-sm text-gray-700 leading-relaxed mb-3">{step.description}</p>
+                    {hasProduct && (
+                        <div className="flex flex-col space-y-2 mt-2">
+                            <span className="text-sm font-medium text-gray-700">Product: {product.name}</span>
+                            <Link href={`/products/${product.slug}/${product._id}`} passHref target='_blank'>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="text-primary border-primary hover:bg-primary hover:text-white">
+                                    Checkout Product <ChevronRight className="h-4 w-4 ml-1" />
+                                </Button>
+                            </Link>
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
+    )
+}
+
+const RoutineSection = ({ title, icon: Icon, steps, iconColor, bgColor, borderColor }) => (
+    <div className={`border ${borderColor} ${bgColor} rounded-lg`}>
+        <div className="flex items-center space-x-3 p-4">
+            <div className={`p-2 rounded-lg ${bgColor} ${borderColor} border`}>
+                <Icon className={`h-5 w-5 ${iconColor}`} />
+            </div>
+            <h2 className="text-lg font-medium text-gray-900">{title}</h2>
+        </div>
+        <div className="space-y-0 bg-white rounded-b-lg">
+            {steps && steps.length > 0 ? (
+                steps.map((stepInfo) => <RoutineStep key={stepInfo.step} step={stepInfo} />)
+            ) : (
+                <p className="p-4 text-center text-gray-500">No steps in this routine yet.</p>
+            )}
+        </div>
+    </div>
+)
 
 const SavedRoutinesPage = () => {
-    const routines = [
+    const { data: skinProfile, isLoading, isError } = useSkinProfile()
+
+    if (isLoading) {
+        return (
+            <div className="p-4 lg:p-6 text-center">
+                <p>Loading your saved routines...</p>
+            </div>
+        )
+    }
+
+    if (isError) {
+        return (
+            <div className="p-4 lg:p-6 text-center text-red-500">
+                <p>Could not load your routines. Please try again later.</p>
+            </div>
+        )
+    }
+
+    const { skinRoutine } = skinProfile || {}
+
+    if (!skinRoutine || (!skinRoutine.morning?.length && !skinRoutine.evening?.length && !skinRoutine.night?.length)) {
+        return (
+            <div className="p-4 lg:p-6 text-center">
+                <p>You don&apos;t have any saved routines yet. Get a consultation to build your routine!</p>
+            </div>
+        )
+    }
+
+    const routineConfig = [
         {
-            id: 1,
-            name: 'Morning Routines',
+            title: 'Morning Routine',
             icon: Sun,
+            steps: skinRoutine.morning,
             iconColor: 'text-yellow-600',
             bgColor: 'bg-yellow-50',
             borderColor: 'border-yellow-100'
         },
         {
-            id: 2,
-            name: 'Evening Routines',
+            title: 'Evening Routine',
             icon: Sunset,
+            steps: skinRoutine.evening,
             iconColor: 'text-orange-600',
             bgColor: 'bg-orange-50',
             borderColor: 'border-orange-100'
         },
         {
-            id: 3,
-            name: 'Night Routines',
+            title: 'Night Routine',
             icon: Moon,
+            steps: skinRoutine.night,
             iconColor: 'text-blue-600',
             bgColor: 'bg-blue-50',
             borderColor: 'border-blue-100'
         }
     ]
 
-    const routineSteps = [
-        {
-            step: 1,
-            title: 'Cleanser',
-            description: 'Gently removes oil and dirt without drying your skin.',
-            image: '/images/product1.png'
-        },
-        {
-            step: 2,
-            title: 'Serum',
-            description: 'Targets your skin concern - brightening, acne, or hydration.',
-            image: '/images/product1.png'
-        },
-        {
-            step: 3,
-            title: 'Sunscreen',
-            description: 'Protects from sun damage, essential for all skin types.',
-            image: '/images/product1.png'
-        }
-    ]
-
     return (
         <div className="p-4 lg:p-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
-                {/* Schedule */}
-                <div>
-                    <div className="border border-teal-100 bg-[#D4F2F4] rounded-lg">
-                        <h2 className="text-lg font-medium text-gray-900 p-4 lg:p-6">Schedule</h2>
-                        <div className="space-y-0 bg-white rounded-b-lg">
-                            {routines.map((routine, index) => {
-                                const Icon = routine.icon
-                                return (
-                                    <div
-                                        key={routine.id}
-                                        className={`p-4 cursor-pointer hover:bg-gray-50 transition-colors duration-200 ${
-                                            index !== routines.length - 1 ? 'border-b border-gray-100' : ''
-                                        } ${index === 0 ? 'rounded-t-none' : ''} ${index === routines.length - 1 ? 'rounded-b-lg' : ''}`}>
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex items-center space-x-3">
-                                                <div className={`p-2 rounded-lg ${routine.bgColor} ${routine.borderColor} border`}>
-                                                    <Icon className={`h-5 w-5 ${routine.iconColor}`} />
-                                                </div>
-                                                <span className="font-medium text-gray-900">{routine.name}</span>
-                                            </div>
-                                            <ChevronRight className="h-4 w-4 text-gray-400" />
-                                        </div>
-                                    </div>
-                                )
-                            })}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Recommended Products */}
-                <div>
-                    <div className="border border-teal-100 bg-[#D4F2F4] rounded-lg">
-                        <h2 className="text-lg font-medium text-gray-900 p-4 lg:p-6">Recommended Products</h2>
-                        <div className="space-y-0 bg-white rounded-b-lg">
-                            {routineSteps.map((step, index) => (
-                                <div
-                                    key={step.step}
-                                    className={`p-4 ${
-                                        index !== routineSteps.length - 1 ? 'border-b border-gray-100' : ''
-                                    } ${index === 0 ? 'rounded-t-none' : ''} ${index === routineSteps.length - 1 ? 'rounded-b-lg' : ''}`}>
-                                    <div className="flex items-center space-x-4">
-                                        <div className="relative w-12 h-12 lg:w-14 lg:h-14 rounded-lg overflow-hidden bg-gray-50 border border-gray-100">
-                                            <Image
-                                                src={step.image}
-                                                alt={step.title}
-                                                fill
-                                                className="object-cover"
-                                            />
-                                        </div>
-                                        <div className="flex-1">
-                                            <div className="flex items-center space-x-2 mb-1">
-                                                <span className="text-sm font-medium text-gray-500">Step {step.step}:</span>
-                                                <span className="text-sm font-semibold text-gray-900">{step.title}</span>
-                                            </div>
-                                            <p className="text-xs text-gray-600 leading-relaxed">{step.description}</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
+            <div className="grid grid-cols-1 gap-6 lg:gap-8">
+                {routineConfig.map((routine) => (
+                    <RoutineSection key={routine.title} {...routine} />
+                ))}
             </div>
         </div>
     )

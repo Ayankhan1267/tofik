@@ -1,3 +1,5 @@
+import streamClient from '../../util/stream.js';
+import config from '../../config/config.js';
 import responseMessage from '../../constant/responseMessage.js'
 import httpError from '../../util/httpError.js'
 import httpResponse from '../../util/httpResponse.js'
@@ -136,7 +138,19 @@ export default {
 
             await session.save()
 
-            httpResponse(req, res, 200, responseMessage.SUCCESS, session)
+            // Stream.io integration
+            const streamToken = streamClient.createToken(userId.toString());
+            const call = streamClient.video.call('default', session._id.toString());
+            await call.create({ data: { created_by_id: userId.toString(), members: [{ user_id: userId.toString() }] } });
+
+            const responseData = session.toObject();
+            responseData.stream = {
+                apiKey: config.stream.apiKey,
+                callId: call.id,
+                token: streamToken
+            };
+
+            httpResponse(req, res, 200, responseMessage.SUCCESS, responseData)
         } catch (err) {
             httpError(next, err, req, 500)
         }

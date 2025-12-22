@@ -21,7 +21,7 @@ import {
     UserX,
     Mail,
     Phone,
-    DollarSign,
+    IndianRupee,
     Users,
     CheckCircle2
 } from 'lucide-react'
@@ -264,7 +264,7 @@ export default function SpecialistManagement() {
                                                 </TableCell>
                                                 <TableCell>
                                                     <div className="flex items-center gap-2">
-                                                        <DollarSign className="w-4 h-4 text-gray-400" />
+                                                        <IndianRupee className="w-4 h-4 text-gray-400" />
                                                         <span className="font-medium">₹{(specialist.totalEarnings || 0).toLocaleString()}</span>
                                                     </div>
                                                 </TableCell>
@@ -288,6 +288,12 @@ export default function SpecialistManagement() {
                                                                 <Link href={`/admin/specialists/${specialist._id}/edit`} className="flex items-center gap-2">
                                                                     <Edit className="h-4 w-4" />
                                                                     Edit
+                                                                </Link>
+                                                            </DropdownMenuItem>
+                                                            <DropdownMenuItem asChild>
+                                                                <Link href={`/admin/payouts?specialistId=${specialist._id}`} className="flex items-center gap-2">
+                                                                    <IndianRupee className="h-4 w-4" />
+                                                                    View Payouts
                                                                 </Link>
                                                             </DropdownMenuItem>
                                                             <DropdownMenuItem

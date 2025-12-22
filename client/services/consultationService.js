@@ -1,15 +1,5 @@
 import { apiClient } from '../lib/api'
-
-const buildQueryString = (params = {}) => {
-    const query = new URLSearchParams()
-    Object.entries(params).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-            query.append(key, String(value))
-        }
-    })
-    const qs = query.toString()
-    return qs ? `?${qs}` : ''
-}
+import { buildQueryString } from '../lib/utils';
 
 export const consultationService = {
     // Create a new consultation
@@ -63,5 +53,24 @@ export const consultationService = {
     // Update skin profile routine
     updateSkinProfileRoutine: async (skinProfileId, routineData) => {
         return apiClient.patch(`/specialist/skin-profiles/${skinProfileId}/routine`, routineData)
+    },
+    // Get user sessions
+    getUserSessions: async (params = {}) => {
+        return apiClient.get(`/sessions${buildQueryString(params)}`)
+    },
+
+    // Get user consultations
+    getUserConsultations: async (params = {}) => {
+        return apiClient.get(`/consultations${buildQueryString(params)}`)
+    },
+
+    // Join a session
+    joinSession: async (sessionToken) => {
+        return apiClient.get(`/sessions/${sessionToken}/join`);
+    },
+
+    // End a session (specialist only)
+    endSession: async (sessionId) => {
+        return apiClient.post(`/specialist/sessions/${sessionId}/end`);
     }
 }

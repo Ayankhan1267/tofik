@@ -4,12 +4,20 @@ import { handleApiError } from '../lib/api'
 import { toast } from 'sonner'
 
 export const consultationKeys = {
-    root: ['specialist', 'consultations'],
-    dashboard: () => [...consultationKeys.root, 'dashboard'],
-    pending: (params) => [...consultationKeys.root, 'pending', params ?? {}],
-    my: (params) => [...consultationKeys.root, 'my', params ?? {}],
-    sessions: (params) => [...consultationKeys.root, 'sessions', params ?? {}],
-    detail: (consultationId) => [...consultationKeys.root, 'detail', consultationId]
+    root: ['consultations'],
+    specialist: {
+        root: ['specialist', 'consultations'],
+        dashboard: () => [...consultationKeys.specialist.root, 'dashboard'],
+        pending: (params) => [...consultationKeys.specialist.root, 'pending', params ?? {}],
+        my: (params) => [...consultationKeys.specialist.root, 'my', params ?? {}],
+        sessions: (params) => [...consultationKeys.specialist.root, 'sessions', params ?? {}],
+        detail: (consultationId) => [...consultationKeys.specialist.root, 'detail', consultationId]
+    },
+    user: {
+        root: ['user', 'consultations'],
+        consultations: (params) => [...consultationKeys.user.root, params ?? {}],
+        sessions: (params) => [...consultationKeys.user.root, 'sessions', params ?? {}]
+    }
 }
 
 // Create a new consultation (user-facing)
@@ -22,8 +30,8 @@ export const useCreateConsultation = () => {
         },
         onError: (error) => {
             // Custom error handling to show the full message
-            toast.error(error.message || 'An unknown error occurred while creating the consultation.');
-            console.error('Failed to create consultation:', error);
+            toast.error(error.message || 'An unknown error occurred while creating the consultation.')
+            console.error('Failed to create consultation:', error)
         }
     })
 }
@@ -31,7 +39,7 @@ export const useCreateConsultation = () => {
 // Get dashboard stats
 export const useDashboardStats = () => {
     return useQuery({
-        queryKey: consultationKeys.dashboard(),
+        queryKey: consultationKeys.specialist.dashboard(),
         queryFn: async () => {
             try {
                 const res = await consultationService.getDashboardStats()
@@ -48,7 +56,7 @@ export const useDashboardStats = () => {
 // Get pending consultations
 export const usePendingConsultations = (params) => {
     return useQuery({
-        queryKey: consultationKeys.pending(params),
+        queryKey: consultationKeys.specialist.pending(params),
         queryFn: async () => {
             try {
                 const res = await consultationService.getPendingConsultations(params)
@@ -66,7 +74,7 @@ export const usePendingConsultations = (params) => {
 // Get my consultations
 export const useMyConsultations = (params) => {
     return useQuery({
-        queryKey: consultationKeys.my(params),
+        queryKey: consultationKeys.specialist.my(params),
         queryFn: async () => {
             try {
                 const res = await consultationService.getMyConsultations(params)
@@ -84,7 +92,7 @@ export const useMyConsultations = (params) => {
 // Get specialist sessions
 export const useSpecialistSessions = (params) => {
     return useQuery({
-        queryKey: consultationKeys.sessions(params),
+        queryKey: consultationKeys.specialist.sessions(params),
         queryFn: async () => {
             try {
                 const res = await consultationService.getSpecialistSessions(params)
@@ -102,7 +110,7 @@ export const useSpecialistSessions = (params) => {
 // Get consultation details
 export const useConsultationDetails = (consultationId) => {
     return useQuery({
-        queryKey: consultationKeys.detail(consultationId),
+        queryKey: consultationKeys.specialist.detail(consultationId),
         queryFn: async () => {
             try {
                 const res = await consultationService.getConsultationDetails(consultationId)
@@ -132,8 +140,8 @@ export const useAcceptConsultation = () => {
             }
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: consultationKeys.root })
-            queryClient.invalidateQueries({ queryKey: consultationKeys.dashboard() })
+            queryClient.invalidateQueries({ queryKey: consultationKeys.specialist.root })
+            queryClient.invalidateQueries({ queryKey: consultationKeys.specialist.dashboard() })
             toast.success('Consultation accepted successfully!')
         },
         onError: (error) => {
@@ -157,8 +165,8 @@ export const useRejectConsultation = () => {
             }
         },
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: consultationKeys.root })
-            queryClient.invalidateQueries({ queryKey: consultationKeys.dashboard() })
+            queryClient.invalidateQueries({ queryKey: consultationKeys.specialist.root })
+            queryClient.invalidateQueries({ queryKey: consultationKeys.specialist.dashboard() })
             toast.success('Consultation rejected successfully!')
         },
         onError: (error) => {
@@ -181,7 +189,9 @@ export const useUpdateSkinProfileData = () => {
             }
         },
         onSuccess: (data, variables) => {
-            queryClient.invalidateQueries({ queryKey: consultationKeys.detail(variables.skinProfileId) })
+            queryClient.invalidateQueries({
+                queryKey: consultationKeys.specialist.detail(variables.skinProfileId)
+            })
             // Don't show toast here, handle it in a combined save function
         },
         onError: (error) => {
@@ -204,11 +214,74 @@ export const useUpdateSkinProfileRoutine = () => {
             }
         },
         onSuccess: (data, variables) => {
-            queryClient.invalidateQueries({ queryKey: consultationKeys.detail(variables.skinProfileId) })
+            queryClient.invalidateQueries({
+                queryKey: consultationKeys.specialist.detail(variables.skinProfileId)
+            })
             // Don't show toast here, handle it in a combined save function
         },
         onError: (error) => {
             toast.error(error.message || 'Failed to update skin routine.')
+        }
+    })
+}
+
+// Get user's sessions
+export const useUserSessions = (params) => {
+    return useQuery({
+        queryKey: consultationKeys.user.sessions(params),
+        queryFn: async () => {
+            try {
+                const res = await consultationService.getUserSessions(params)
+                return res?.data
+            } catch (err) {
+                handleApiError(err)
+                throw err
+            }
+        },
+        keepPreviousData: true,
+        refetchOnWindowFocus: false
+    })
+}
+
+// Get user's consultations
+export const useUserConsultations = (params) => {
+    return useQuery({
+        queryKey: consultationKeys.user.consultations(params),
+        queryFn: async () => {
+            try {
+                const res = await consultationService.getUserConsultations(params)
+                return res?.data
+            } catch (err) {
+                handleApiError(err)
+                throw err
+            }
+        },
+        keepPreviousData: true,
+        refetchOnWindowFocus: false
+    })
+}
+
+// End a session (specialist only)
+export const useEndSession = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: async (sessionId) => {
+            try {
+                const res = await consultationService.endSession(sessionId)
+                return res?.data
+            } catch (err) {
+                handleApiError(err)
+                throw err
+            }
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: consultationKeys.specialist.sessions() })
+            queryClient.invalidateQueries({ queryKey: consultationKeys.specialist.dashboard() })
+            toast.success('Session ended successfully!')
+        },
+        onError: (error) => {
+            toast.error(error.message || 'Failed to end the session.')
         }
     })
 }

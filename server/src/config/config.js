@@ -53,6 +53,10 @@ const config = {
     },
     openai: {
         apiKey: process.env.OPENAI_API_KEY
+    },
+    stream: {
+        apiKey: process.env.STREAM_API_KEY,
+        apiSecret: process.env.STREAM_API_SECRET
     }
 }
 
