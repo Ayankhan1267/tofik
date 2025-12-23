@@ -15,8 +15,8 @@ export default function Home() {
 
     const posterImages = [
         {
-            desktopSrc: '/posters/1.jpg',
-            mobileSrc: '/posters/1mobile.jpg',
+            desktopSrc: '/posters/te.png',
+            mobileSrc: '/posters/temobile.png',
             alt: 'Description for image 1'
         },
         {

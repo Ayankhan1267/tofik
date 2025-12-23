@@ -47,7 +47,8 @@ import {
     MessageSquare,
     Star,
     UserCog,
-    Stethoscope
+    Stethoscope,
+    ClipboardList
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -203,6 +204,13 @@ const sidebarItems = [
                 permissions: [PERMISSIONS.SPECIALISTS_CREATE]
             }
         ]
+    },
+    {
+        title: 'Consultations',
+        icon: ClipboardList,
+        href: '/admin/consultations',
+        isActive: (path) => path.startsWith('/admin/consultations'),
+        permissions: [PERMISSIONS.CONSULTATIONS_READ]
     }
 ]
 
@@ -212,6 +220,11 @@ export default function AdminLayout({ children }) {
     const { isAuthenticated, user, isLoading } = useIsAuthenticated()
     const { isAdminUser, hasRole, hasAnyRole, getUserRole } = useUserStore()
     const logoutMutation = useLogout()
+    const [isClient, setIsClient] = useState(false)
+
+    useEffect(() => {
+        setIsClient(true)
+    }, [])
 
     const userHasPermission = (permissions) => {
         if (!user) return false
@@ -251,8 +264,8 @@ export default function AdminLayout({ children }) {
         }
     }, [isAuthenticated, isLoading, router])
 
-    // Show loading while checking authentication
-    if (isLoading) {
+    // Show loading while checking authentication or before client has mounted
+    if (!isClient || isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
                 <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-teal-600"></div>

@@ -7,7 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ArrowLeft, Loader2 } from 'lucide-react'
 import useUserStore from '@/store/userStore'
 import { toast } from 'sonner'
-import { indianStates } from '@/lib/constants' // Assuming states are in a constants file
+import { indianStates } from '@/lib/constants'
+import { apiClient } from '@/lib/api'
 
 const BasicDetailsStep = ({ onNext, onBack, formData }) => {
     const { user } = useUserStore()
@@ -32,10 +33,9 @@ const BasicDetailsStep = ({ onNext, onBack, formData }) => {
             if (data.address.pincode.length === 6) {
                 setIsFetchingPincode(true);
                 try {
-                    const response = await fetch(`https://api.postalpincode.in/pincode/${data.address.pincode}`);
-                    const result = await response.json();
-                    if (result && result[0].Status === 'Success') {
-                        const postOffice = result[0].PostOffice[0];
+                    const result = await apiClient.get(`/pincode/${data.address.pincode}`);
+                    if (result.success) {
+                        const postOffice = result.data[0].PostOffice[0];
                         setData(prev => ({
                             ...prev,
                             address: {
@@ -45,11 +45,11 @@ const BasicDetailsStep = ({ onNext, onBack, formData }) => {
                             }
                         }));
                     } else {
-                        toast.error('Invalid Pincode. City and State not found.');
+                        toast.error(result.message || 'Invalid Pincode. City and State not found.');
                     }
                 } catch (error) {
                     console.error('Failed to fetch pincode data:', error);
-                    toast.error('Could not fetch city and state for the pincode.');
+                    toast.error(error.message || 'Could not fetch city and state for the pincode.');
                 } finally {
                     setIsFetchingPincode(false);
                 }

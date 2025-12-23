@@ -72,6 +72,7 @@ export default function MyPatientsPage() {
                                     <TableHeader>
                                         <TableRow>
                                             <TableHead className="font-semibold">Patient Name</TableHead>
+                                            <TableHead className="font-semibold">Consultation Number</TableHead>
                                             <TableHead className="font-semibold">Consultation Date</TableHead>
                                             <TableHead className="text-right font-semibold">Actions</TableHead>
                                         </TableRow>
@@ -84,21 +85,25 @@ export default function MyPatientsPage() {
                                                         <Avatar>
                                                             <AvatarImage src={consultation.user?.profilePhoto} />
                                                             <AvatarFallback>
-                                                                {consultation.user?.firstName?.charAt(0)}
-                                                                {consultation.user?.lastName?.charAt(0)}
+                                                                {consultation.fullName?.charAt(0)}
+                                                                {consultation.lastName?.charAt(0)}
                                                             </AvatarFallback>
                                                         </Avatar>
                                                         <div>
                                                             <p className="font-medium">
-                                                                {consultation.user?.firstName}{' '}
-                                                                {consultation.user?.lastName}
+                                                                {consultation.fullName}{' '}
+                                                                (Age: {consultation.age})
                                                             </p>
                                                             <p className="text-sm text-gray-500">
-                                                                {consultation.user?.email}
+                                                                Email: {consultation.user?.email}
+                                                            </p>
+                                                            <p className="text-sm text-gray-500">
+                                                                Mobile: {consultation.user?.phoneNumber}
                                                             </p>
                                                         </div>
                                                     </div>
                                                 </TableCell>
+                                                <TableCell>{consultation.consultationNumber}</TableCell>
                                                 <TableCell>
                                                     {formatDate(consultation.completedAt)}
                                                 </TableCell>

@@ -128,11 +128,13 @@ const SessionCard = ({ session, isPending = false }) => {
                     <div className="flex flex-col lg:flex-row space-y-2 lg:space-y-0 lg:space-x-2">
                         {session.status === 'scheduled' || session.status === 'in_progress' ? (
                             <StartButton scheduledTime={session.scheduledStartTime} sessionUrl={session.sessionUrl} />
-                        ) : session.status === 'completed' ? (
-                            <Button size="sm" className="bg-primary hover:bg-primary/90 text-white w-full lg:w-auto">
-                                Book Again
-                            </Button>
-                        ) : null}
+                        ) 
+                        // : session.status === 'completed' ? (
+                        //     <Button size="sm" className="bg-primary hover:bg-primary/90 text-white w-full lg:w-auto">
+                        //         Book Again
+                        //     </Button>
+                        // ) 
+                        : null}
                     </div>
                 </div>
             </div>

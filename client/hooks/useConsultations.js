@@ -17,6 +17,11 @@ export const consultationKeys = {
         root: ['user', 'consultations'],
         consultations: (params) => [...consultationKeys.user.root, params ?? {}],
         sessions: (params) => [...consultationKeys.user.root, 'sessions', params ?? {}]
+    },
+    admin: {
+        root: ['admin', 'consultations'],
+        list: (params) => [...consultationKeys.admin.root, params ?? {}],
+        detail: (consultationId) => [...consultationKeys.admin.root, 'detail', consultationId]
     }
 }
 
@@ -283,5 +288,41 @@ export const useEndSession = () => {
         onError: (error) => {
             toast.error(error.message || 'Failed to end the session.')
         }
+    })
+}
+
+// Get admin consultations
+export const useAdminConsultations = (params) => {
+    return useQuery({
+        queryKey: consultationKeys.admin.list(params),
+        queryFn: async () => {
+            try {
+                const res = await consultationService.getAdminConsultations(params)
+                return res?.data
+            } catch (err) {
+                handleApiError(err)
+                throw err
+            }
+        },
+        keepPreviousData: true,
+        refetchOnWindowFocus: false
+    })
+}
+
+// Get admin consultation details
+export const useAdminConsultationDetails = (consultationId) => {
+    return useQuery({
+        queryKey: consultationKeys.admin.detail(consultationId),
+        queryFn: async () => {
+            try {
+                const res = await consultationService.getAdminConsultationDetails(consultationId)
+                return res?.data
+            } catch (err) {
+                handleApiError(err)
+                throw err
+            }
+        },
+        enabled: !!consultationId,
+        refetchOnWindowFocus: false
     })
 }

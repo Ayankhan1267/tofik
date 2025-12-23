@@ -271,5 +271,39 @@ export default {
         } catch (err) {
             httpError(next, err, req, 500)
         }
+    },
+
+    getAdminConsultationById: async (req, res, next) => {
+        try {
+            const { id } = req.params;
+
+            const consultation = await consultationModel
+                .findById(id)
+                .populate('user', 'firstName lastName email phoneNumber profilePhoto')
+                .populate('assignedSpecialist', 'name profilePhoto email phoneNumber');
+
+            if (!consultation) {
+                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Consultation')), req, 404);
+            }
+
+            const skinProfile = await skinProfileModel.findOne({ consultation: id })
+                .populate('aiRecommendations.product', 'name slug images basePrice category')
+                .populate({
+                    path: 'skinRoutine.morning.recommendedProduct',
+                    select: 'name slug images basePrice category'
+                })
+                .populate({
+                    path: 'skinRoutine.evening.recommendedProduct',
+                    select: 'name slug images basePrice category'
+                })
+                .populate({
+                    path: 'skinRoutine.night.recommendedProduct',
+                    select: 'name slug images basePrice category'
+                });
+
+            httpResponse(req, res, 200, responseMessage.SUCCESS, { consultation, skinProfile });
+        } catch (err) {
+            httpError(next, err, req, 500);
+        }
     }
 }

@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { X, PlusCircle, Trash2, Loader2, Pencil } from 'lucide-react'
 import AddRoutineStepDialog from './AddRoutineStepDialog'
+import AIAnalysisDisplay from './AIAnalysisDisplay'
 import { useUpdateSkinProfileData, useUpdateSkinProfileRoutine } from '@/hooks/useConsultations'
 import { toast } from 'sonner'
 
@@ -77,9 +78,42 @@ function RoutineStep({ step, onRemove, onEdit }) {
 }
 
 export default function UpdateSkinProfile({ skinProfile }) {
-    const [skinData, setSkinData] = useState({})
+    // --- START: FIX FOR HYDRATION ERROR ---
+    // Initialize state directly to ensure server and client render the same initial UI.
+    const getInitialSkinData = () => {
+        const rawSpecialistData = skinProfile?.specialistUpdatedData || {};
+        const initialData = {};
+        // Filter out internal fields and empty skinConcerns
+        for (const key in rawSpecialistData) {
+            if (Object.prototype.hasOwnProperty.call(rawSpecialistData, key)) {
+                if (['updatedAt', 'updatedBy', '_id', '__v'].includes(key)) {
+                    continue;
+                }
+                if (key === 'skinConcerns' && Array.isArray(rawSpecialistData[key]) && rawSpecialistData[key].length === 0) {
+                    continue;
+                }
+                initialData[key] = rawSpecialistData[key];
+            }
+        }
+        return initialData;
+    }
+
+    const getInitialRoutines = () => {
+        if (skinProfile?.skinRoutine) {
+            return {
+                morning: skinProfile.skinRoutine.morning || [],
+                evening: skinProfile.skinRoutine.evening || [],
+                night: skinProfile.skinRoutine.night || [],
+            };
+        }
+        return { morning: [], evening: [], night: [] };
+    }
+
+    const [skinData, setSkinData] = useState(getInitialSkinData());
     const [customFields, setCustomFields] = useState([])
-    const [routines, setRoutines] = useState({ morning: [], evening: [], night: [] })
+    const [routines, setRoutines] = useState(getInitialRoutines());
+    // --- END: FIX FOR HYDRATION ERROR ---
+
     const [isDialogOpen, setIsDialogOpen] = useState(false)
     const [selectedRoutine, setSelectedRoutine] = useState('morning')
     const [editingStep, setEditingStep] = useState(null) // State to hold the step being edited
@@ -87,20 +121,6 @@ export default function UpdateSkinProfile({ skinProfile }) {
     const updateDataMutation = useUpdateSkinProfileData()
     const updateRoutineMutation = useUpdateSkinProfileRoutine()
 
-    useEffect(() => {
-        // Prioritize specialist-updated data, fall back to AI data
-        const initialSkinData = skinProfile?.specialistUpdatedData || skinProfile?.aiExtractedData || {}
-        setSkinData(initialSkinData)
-        
-        // Use specialist-updated routine if it exists
-        if (skinProfile?.skinRoutine) {
-            setRoutines({
-                morning: skinProfile.skinRoutine.morning || [],
-                evening: skinProfile.skinRoutine.evening || [],
-                night: skinProfile.skinRoutine.night || [],
-            })
-        }
-    }, [skinProfile])
 
     const handleSkinDataUpdate = (key, newValue) => {
         setSkinData(prevData => ({ ...prevData, [key]: newValue }))
@@ -234,6 +254,12 @@ export default function UpdateSkinProfile({ skinProfile }) {
     
     return (
         <div className="space-y-8 mt-8">
+            {/* Display for AI Generated data - Read Only */}
+            <AIAnalysisDisplay
+                aiData={skinProfile?.aiExtractedData}
+                aiRecommendations={skinProfile?.aiRecommendations}
+            />
+
             <Card>
                 <CardHeader>
                     <CardTitle>Scheduled Routine</CardTitle>
@@ -257,9 +283,9 @@ export default function UpdateSkinProfile({ skinProfile }) {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Skin Details</CardTitle>
+                    <CardTitle>Update Skin Details</CardTitle>
                     <CardDescription>
-                        AI-generated skin analysis. You can edit these details.
+                        Update and manage the patient's skin profile details.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">

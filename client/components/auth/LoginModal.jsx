@@ -38,6 +38,20 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
         })
     }
 
+    const handleResendOtp = () => {
+        const formattedPhone = phoneNumber.startsWith('+91') ? phoneNumber : `+91${phoneNumber}`
+        loginMutation.mutate(formattedPhone, {
+            onSuccess: (data) => {
+                // Update received OTP for development display
+                if (data?.data?.otp) {
+                    setReceivedOtp(data.data.otp)
+                }
+                // Optional: show a toast message indicating OTP resent
+                // toast.success('OTP has been resent!');
+            }
+        })
+    }
+
     const handleOtpSubmit = async (e) => {
         e.preventDefault()
         if (otp.length !== 6) {
@@ -87,7 +101,7 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
                 className="bg-primary p-0 overflow-hidden border-0 shadow-none 
                           w-[95vw] sm:w-[85vw] md:w-[75vw] lg:w-[70vw] xl:w-[65vw] 
                           h-[40vh] md:h-[85vh] lg:h-[80vh] 
-                          max-w-6xl max-h-[900px] min-h-[600px]"
+                          max-w-6xl max-h-225 min-h-150"
                 showCloseButton={false}>
                 {/* Custom Close Button */}
                 <button
@@ -265,10 +279,8 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
                                             <button
                                                 type="button"
                                                 className="text-primary hover:underline text-xs sm:text-sm"
-                                                onClick={() => {
-                                                    // Resend OTP logic
-                                                    console.log('Resend OTP')
-                                                }}>
+                                                onClick={handleResendOtp}
+                                                disabled={loginMutation.isPending}>
                                                 Didn't receive OTP? Resend
                                             </button>
                                         </div>

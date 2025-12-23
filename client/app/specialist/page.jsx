@@ -143,7 +143,12 @@ export default function SpecialistDashboard() {
 
     // Common Session Card Component
     const SessionCard = ({ session, showStartButton = false }) => {
-        const { date, time } = formatDateTime(session.scheduledStartTime)
+        const { date, time } = formatDateTime(session.scheduledStartTime);
+        const fullName = session.consultation?.fullName || session.user?.firstName ||'user';
+        const age = session.consultation?.age || 'N/A';
+        const email = session.user?.email || 'N/A';
+        const mobileNumber = session.user?.phoneNumber || 'N/A';
+
         return (
             <div
                 key={session._id}
@@ -152,16 +157,16 @@ export default function SpecialistDashboard() {
                 <div className="flex items-center gap-4">
                     <Avatar className="w-12 h-12">
                         <AvatarFallback className="bg-blue-100 dark:bg-blue-800/30 text-blue-700 dark:text-blue-300">
-                            {session.user?.firstName?.charAt(0)?.toUpperCase() || 'U'}
+                            {fullName?.charAt(0)?.toUpperCase() || 'U'}
                         </AvatarFallback>
                     </Avatar>
                     <div>
                         <p className="font-medium text-gray-900 dark:text-gray-100">
-                            {session.user?.firstName || 'User'} {session.user?.lastName || ''}
+                            {fullName} (Age: {age}) 
                         </p>
-                        <div className="flex items-center gap-2 mt-1">
-                            <Video className="w-4 h-4 text-gray-500" />
-                            <span className="text-sm text-gray-600 dark:text-gray-400">Video Session</span>
+                        <div className="flex flex-col mt-1 text-sm text-gray-600 dark:text-gray-400">
+                           <span>Email: {email}</span>
+                           <span>Mobile: {mobileNumber}</span>
                         </div>
                     </div>
                 </div>
@@ -380,7 +385,7 @@ export default function SpecialistDashboard() {
                                 {pendingConsultations.map((consultation) => (
                                     <div
                                         key={consultation._id}
-                                        className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-lg"
+                                        className="flex max-md:flex-col max-md:gap-2 md:items-center justify-between p-4 bg-white border border-gray-200 rounded-lg"
                                     >
                                         <div className="flex items-center gap-4">
                                             <Avatar className="w-12 h-12">
@@ -390,7 +395,7 @@ export default function SpecialistDashboard() {
                                             </Avatar>
                                             <div>
                                                 <p className="font-medium text-gray-900">
-                                                    {consultation.fullName} {consultation.lastName}
+                                                    {consultation.fullName} 
                                                 </p>
                                                 <div className="flex items-center gap-3 mt-1 text-sm text-gray-600">
                                                     <span className="flex items-center gap-1">
@@ -404,7 +409,7 @@ export default function SpecialistDashboard() {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="flex gap-2">
+                                        <div className="flex justify-end gap-2">
                                             <Button
                                                 variant="outline"
                                                 size="sm"
