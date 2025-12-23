@@ -161,7 +161,8 @@ Cookie: accessToken={{token}}
 ### ADMIN - CONSULTATION MANAGEMENT
 ### ============================================
 
-### Get All Consultations
+### Get All Consultations (includes Skin Profiles with AI data)
+# Response includes skinProfile for each consultation with AI analysis and recommendations
 GET {{baseUrl}}/admin/consultations?page=1&limit=10&status=completed&search=john
 Cookie: accessToken={{token}}
 

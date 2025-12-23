@@ -241,10 +241,26 @@ export default {
                 .populate('user', 'firstName lastName email phoneNumber')
                 .populate('assignedSpecialist', 'name profilePhoto')
 
+            const consultationIds = consultations.map(c => c._id)
+            const skinProfiles = await skinProfileModel
+                .find({ consultation: { $in: consultationIds } })
+                .populate('aiRecommendations.product', 'name slug images basePrice category')
+                .lean()
+
+            const skinProfileMap = {}
+            skinProfiles.forEach(profile => {
+                skinProfileMap[profile.consultation.toString()] = profile
+            })
+
+            const consultationsWithProfiles = consultations.map(consultation => ({
+                ...consultation.toObject(),
+                skinProfile: skinProfileMap[consultation._id.toString()] || null
+            }))
+
             const total = await consultationModel.countDocuments(filter)
 
             httpResponse(req, res, 200, responseMessage.SUCCESS, {
-                consultations,
+                consultations: consultationsWithProfiles,
                 pagination: {
                     page: parseInt(page),
                     limit: parseInt(limit),
