@@ -47,7 +47,7 @@ const Poster = ({ images }) => {
           {images?.map((image, index) => (
             <CarouselItem key={index}>
               <Card className="border-0 rounded-none">
-                <CardContent className="flex p-0 items-center justify-center aspect-21/9 bg-yellow-300 sm:aspect-21/6 relative">
+                <CardContent className="flex p-0 items-center justify-center aspect-21/9  sm:aspect-21/6 relative">
                   {/* Mobile Image */}
                   <Image src={image.mobileSrc} alt={image.alt} fill className="object-cover sm:hidden" />
                   {/* Desktop Image */}

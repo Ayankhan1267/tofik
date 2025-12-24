@@ -31,16 +31,25 @@ const generateSkinProfilePDF = async (data, type, logoUrl, fileName) => {
     const specialistUpdatedData = skinProfile.specialistUpdatedData;
     const specialistSkinRoutine = skinProfile.skinRoutine;
 
-    const filteredSpecialistSkinData = {};
-    if (specialistUpdatedData) {
-        for (const key in specialistUpdatedData) {
-            if (Object.prototype.hasOwnProperty.call(specialistUpdatedData, key)) {
-                if (['updatedAt', 'updatedBy', '_id', '__v'].includes(key)) continue;
-                if (key === 'skinConcerns' && Array.isArray(specialistUpdatedData[key]) && specialistUpdatedData[key].length === 0) continue;
-                filteredSpecialistSkinData[key] = specialistUpdatedData[key];
-            }
+    const getSpecialistSkinDetails = (data) => {
+        if (!data) return [];
+        let items = [];
+        if (data.customFields && Array.isArray(data.customFields)) {
+            items = data.customFields;
+        } else if (typeof data === 'object' && !Array.isArray(data)) {
+            items = Object.entries(data).map(([key, value]) => ({ key, value }));
         }
-    }
+        return items
+            .filter(item => {
+                if (['_id', 'updatedAt', 'updatedBy', '__v', 'customFields'].includes(item.key)) return false;
+                if (Array.isArray(item.value) && item.value.length === 0) return false;
+                if (item.value === null || item.value === undefined || item.value === '') return false;
+                return true;
+            })
+            .map(item => [item.key, item.value]);
+    };
+
+    const filteredSpecialistSkinData = getSpecialistSkinDetails(specialistUpdatedData);
     
     // --- Helper Functions ---
     const checkNewPage = (heightNeeded) => {
@@ -86,7 +95,7 @@ const generateSkinProfilePDF = async (data, type, logoUrl, fileName) => {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(24);
     doc.setTextColor('#0f766e'); // teal-700
-    doc.text('Skin Profile Report', margin + 70, margin + 30);
+    doc.text('Skin Profile Report', pageWidth / 2, margin + 30, { align: 'center' });
     y = margin + 70;
 
     // --- Patient & Consultation Details ---
@@ -102,9 +111,9 @@ const generateSkinProfilePDF = async (data, type, logoUrl, fileName) => {
     addKeyValuePair('Specialist Email', assignedSpecialistEmail);
 
     // --- NEW ORDER: Specialist's Details First ---
-    if (Object.keys(filteredSpecialistSkinData).length > 0) {
+    if (filteredSpecialistSkinData.length > 0) {
         addSectionTitle('Skin Details by specialist\'s', '#2563eb'); // blue-600
-        Object.entries(filteredSpecialistSkinData).forEach(([key, value]) => {
+        filteredSpecialistSkinData.forEach(([key, value]) => {
             addKeyValuePair(formatLabel(key), Array.isArray(value) ? value.join(', ') : value);
         });
     }
@@ -147,7 +156,7 @@ const generateSkinProfilePDF = async (data, type, logoUrl, fileName) => {
                         const productTextHeight = doc.getTextDimensions(productText).h;
 
                         doc.text(productText, productTextX, productTextY);
-                        doc.link(productTextX, productTextY - productTextHeight + 2, productTextWidth, productTextHeight + 2, { url: `javascript:window.open('${productUrl}', '_blank')` });
+                                    doc.link(productTextX, productTextY - productTextHeight + 2, productTextWidth, productTextHeight + 2, { url: productUrl });
                         doc.setTextColor('#4b5563'); // Reset color
                         y += 12;
                     }
@@ -182,7 +191,7 @@ const generateSkinProfilePDF = async (data, type, logoUrl, fileName) => {
             const productTextHeight = doc.getTextDimensions(productText).h;
 
             doc.text(productText, productTextX, productTextY);
-            doc.link(productTextX, productTextY - productTextHeight + 2, productTextWidth, productTextHeight + 2, { url: `javascript:window.open('${productUrl}', '_blank')` });
+                        doc.link(productTextX, productTextY - productTextHeight + 2, productTextWidth, productTextHeight + 2, { url: productUrl });
             doc.setTextColor('#4b5563'); // Reset color
             y += 12;
 

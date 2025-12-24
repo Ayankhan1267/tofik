@@ -19,20 +19,16 @@ const ProductPoster = () => {
 
   const images = [
         {
-            desktopSrc: '/posters/1.jpg',
-            mobileSrc: '/posters/1mobile.jpg',
+            desktopSrc: '/posters/skinbanner.png',
+            mobileSrc: '/posters/skinmobile.png',
             alt: 'Description for image 1'
         },
         {
-            desktopSrc: '/posters/2.jpg',
-            mobileSrc: '/posters/2mobile.jpg',
-            alt: 'Description for image 2'
-        },
-        {
-            desktopSrc: '/posters/3.jpg',
-            mobileSrc: '/posters/3mobile.jpg',
+            desktopSrc: '/posters/skinbanner.png',
+            mobileSrc: '/posters/skinmobile.png',
             alt: 'Description for image 2'
         }
+        
     ];
 
   useEffect(() => {
@@ -65,7 +61,7 @@ const ProductPoster = () => {
           {images?.map((image, index) => (
             <CarouselItem key={index}>
               <Card className="border-0 rounded-none">
-                <CardContent className="flex p-0 items-center justify-center aspect-[21/6] sm:aspect-[21/6] relative">
+                <CardContent className="flex p-0 items-center justify-center aspect-21/9 sm:aspect-21/6 relative">
                   {/* Mobile Image */}
                   <Image src={image.mobileSrc} alt={image.alt} fill className="object-cover sm:hidden" />
                   {/* Desktop Image */}

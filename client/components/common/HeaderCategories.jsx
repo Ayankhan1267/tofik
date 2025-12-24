@@ -6,11 +6,11 @@ import Image from 'next/image'
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel'
 
 const headerCategoriesItems = [
-    { name: 'Cleanser', id: 'cleanser', image: '/images/clenser-cat.jpg' },
-    { name: 'Serum', id: 'serum', image: '/images/serum-cat.jpg' },
-    { name: 'Moisturiser', id: 'moisturiser', image: '/images/moist-cat.png' },
-    { name: 'Sunscreen', id: 'sunscreen', image: '/images/sunscreen-cat.jpg' },
-    { name: 'Under Eye Cream', id: 'under-eye-cream', image: '/images/under-eye-cat.jpg' }
+    { name: 'Cleanser', id: 'cleanser', image: '/posters/masoorcleansericon.png' },
+    { name: 'Serum', id: 'serum', image: '/posters/serumicon.png' },
+    { name: 'Moisturiser', id: 'moisturiser', image: '/posters/moist-cat.png' },
+    { name: 'Sunscreen', id: 'sunscreen', image: '/posters/oatssunscreenicon.png' },
+    { name: 'Toner', id: 'toner', image: '/posters/moongtonericon.png' }
 ]
 
 const HeaderCategories = () => {

@@ -107,11 +107,17 @@ const useCartStore = create(
             },
 
             // Coupon methods
-            applyCoupon: (couponData) => {
+            applyCoupon: (couponData, displayDiscount) => {
+                // Add the displayDiscount to the coupon object before storing
+                const couponWithDisplay = {
+                    ...couponData.coupon,
+                    ...(displayDiscount && { displayDiscount }),
+                }
+
                 set({
-                    appliedCoupon: couponData.coupon,
+                    appliedCoupon: couponWithDisplay,
                     couponDiscount: couponData.discountAmount || couponData.savings || 0,
-                    couponCode: couponData.coupon.code
+                    couponCode: couponData.coupon.code,
                 })
             },
 

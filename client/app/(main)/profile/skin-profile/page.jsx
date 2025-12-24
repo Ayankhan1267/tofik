@@ -25,14 +25,41 @@ const SkinProfilePage = () => {
         )
     }
 
-    const skinDetails = skinProfile?.specialistUpdatedData
-        ? Object.entries(skinProfile.specialistUpdatedData)
-              .filter(([key]) => !['_id', 'updatedAt', 'updatedBy', '__v'].includes(key))
-              .map(([key, value]) => ({
-                  label: formatLabel(key),
-                  value: Array.isArray(value) ? value.join(', ') : value
-              }))
-        : []
+    const getSkinDetails = (data) => {
+        if (!data) {
+            return [];
+        }
+
+        let items = [];
+
+        // New format: data is { customFields: [ {key, value}, ... ] }
+        if (data.customFields && Array.isArray(data.customFields)) {
+            items = data.customFields;
+        }
+        // Old format: data is { key: value, ... }
+        else if (typeof data === 'object' && !Array.isArray(data)) {
+            items = Object.entries(data).map(([key, value]) => ({ key, value }));
+        }
+
+        return items
+            .filter(item => {
+                // Ignore internal fields
+                if (['_id', 'updatedAt', 'updatedBy', '__v', 'customFields'].includes(item.key)) {
+                    return false;
+                }
+                // Ignore items where value is an empty array
+                if (Array.isArray(item.value) && item.value.length === 0) {
+                    return false;
+                }
+                return true;
+            })
+            .map(item => ({
+                label: formatLabel(item.key),
+                value: Array.isArray(item.value) ? item.value.join(', ') : item.value
+            }));
+    };
+
+    const skinDetails = getSkinDetails(skinProfile?.specialistUpdatedData);
 
     return (
         <div className="p-4 lg:p-6">

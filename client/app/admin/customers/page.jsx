@@ -2,12 +2,54 @@
 
 import { useMemo, useState } from 'react'
 import { useCustomers, useCustomerDetails, useCustomerOrders, useCustomerReviews } from '@/hooks/useAdminCustomers'
+import { adminCustomerService } from '@/services/adminCustomerService'
+import { toast } from 'sonner'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Download, Loader2 } from 'lucide-react'
+
+// Helper function to handle CSV escaping and downloading
+const exportToCsv = (filename, rows) => {
+    const processRow = (row) => {
+        let finalVal = '';
+        for (let j = 0; j < row.length; j++) {
+            let innerValue = row[j] === null || row[j] === undefined ? '' : String(row[j]);
+            if (row[j] instanceof Date) {
+                innerValue = row[j].toLocaleString();
+            }
+            let result = innerValue.replace(/"/g, '""');
+            if (result.search(/("|,|\n)/g) >= 0) {
+                result = '"' + result + '"';
+            }
+            if (j > 0) {
+                finalVal += ',';
+            }
+            finalVal += result;
+        }
+        return finalVal + '\n';
+    };
+
+    let csvFile = '\uFEFF'; // UTF-8 BOM
+    for (let i = 0; i < rows.length; i++) {
+        csvFile += processRow(rows[i]);
+    }
+
+    const blob = new Blob([csvFile], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    if (link.download !== undefined) {
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute("download", filename);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+};
 
 export default function AdminCustomersPage() {
     const [page, setPage] = useState(1)
@@ -17,6 +59,7 @@ export default function AdminCustomersPage() {
     const [sortBy, setSortBy] = useState('createdAt')
     const [sortOrder, setSortOrder] = useState('desc')
     const [selectedUserId, setSelectedUserId] = useState(null)
+    const [isExporting, setIsExporting] = useState(false);
 
     const listParams = { page, limit, search, status, sortBy, sortOrder }
     const { data: listData, isLoading: listLoading } = useCustomers(listParams)
@@ -43,6 +86,51 @@ export default function AdminCustomersPage() {
         setPage(1)
     }
 
+    const handleExport = async () => {
+        setIsExporting(true);
+        try {
+            const filters = { search, status, sortBy, sortOrder };
+            const allCustomers = await adminCustomerService.getAllCustomersForExport(filters);
+
+            if (allCustomers.length === 0) {
+                toast.info("No customers to export for the current filters.");
+                return;
+            }
+
+            const headers = ['_id', 'firstName', 'lastName', 'fullName', 'phoneNumber', 'email', 'addresses', 'role', 'totalOrders', 'totalSpent', 'lastOrderDate', 'isActive', 'isDeleted', 'isPhoneVerified', 'createdAt'];
+            
+            const rows = [headers];
+            allCustomers.forEach(customer => {
+                rows.push([
+                    customer._id,
+                    customer.firstName || '',
+                    customer.lastName || '',
+                    `${customer.firstName || ''} ${customer.lastName || ''}`.trim(),
+                    `="${customer.phoneNumber}"`, // Format phone number as a string for Excel
+                    customer.email || '',
+                    customer.addresses?.map(a => `${a.street}, ${a.city}, ${a.state} ${a.pincode}`).join(' | ') || '',
+                    customer.role,
+                    customer.orderStats?.totalOrders || 0,
+                    customer.orderStats?.totalSpent || 0,
+                    customer.orderStats?.lastOrderDate ? new Date(customer.orderStats.lastOrderDate).toISOString() : '',
+                    customer.isActive,
+                    customer.isDeleted,
+                    customer.isPhoneVerified,
+                    customer.createdAt ? new Date(customer.createdAt).toISOString() : ''
+                ]);
+            });
+
+            exportToCsv(`customers_${new Date().toISOString().split('T')[0]}.csv`, rows);
+            toast.success(`${allCustomers.length} customers exported successfully.`);
+
+        } catch (error) {
+            console.error("Failed to export customers:", error);
+            toast.error("Failed to export customers. Please try again.");
+        } finally {
+            setIsExporting(false);
+        }
+    };
+
     return (
         <div className="space-y-6">
             <div className="flex items-center justify-between flex-wrap gap-3">
@@ -50,58 +138,73 @@ export default function AdminCustomersPage() {
                     <h1 className="text-2xl font-bold text-gray-900">Customers</h1>
                     <p className="text-gray-600">Manage your customers, orders and reviews</p>
                 </div>
-                <form
-                    onSubmit={handleSearch}
-                    className="flex items-center gap-2">
-                    <Input
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search name, email, phone"
-                        className="w-64"
-                    />
-                    <Select
-                        value={status}
-                        onValueChange={(v) => {
-                            setStatus(v === 'all' ? '' : v)
-                            setPage(1)
-                        }}>
-                        <SelectTrigger className="w-36">
-                            <SelectValue placeholder="Status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">All Status</SelectItem>
-                            <SelectItem value="active">Active</SelectItem>
-                            <SelectItem value="inactive">Inactive</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <Select
-                        value={sortBy}
-                        onValueChange={setSortBy}>
-                        <SelectTrigger className="w-40">
-                            <SelectValue placeholder="Sort By" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="createdAt">Created</SelectItem>
-                            <SelectItem value="firstName">First Name</SelectItem>
-                            <SelectItem value="lastName">Last Name</SelectItem>
-                            <SelectItem value="email">Email</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <Select
-                        value={sortOrder}
-                        onValueChange={setSortOrder}>
-                        <SelectTrigger className="w-28">
-                            <SelectValue placeholder="Order" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="desc">Desc</SelectItem>
-                            <SelectItem value="asc">Asc</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <Button type="submit">Apply</Button>
-                </form>
+                <div className="flex items-center gap-2">
+                    <Button
+                        onClick={handleExport}
+                        disabled={isExporting}
+                        variant="outline"
+                    >
+                        {isExporting ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                            <Download className="mr-2 h-4 w-4" />
+                        )}
+                        Export to CSV
+                    </Button>
+                </div>
             </div>
+            <form
+                onSubmit={handleSearch}
+                className="flex items-center gap-2 flex-wrap">
+                <Input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search name, email, phone"
+                    className="w-64"
+                />
+                <Select
+                    value={status}
+                    onValueChange={(v) => {
+                        setStatus(v === 'all' ? '' : v)
+                        setPage(1)
+                    }}>
+                    <SelectTrigger className="w-36">
+                        <SelectValue placeholder="Status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">All Status</SelectItem>
+                        <SelectItem value="active">Active</SelectItem>
+                        <SelectItem value="inactive">Inactive</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select
+                    value={sortBy}
+                    onValueChange={setSortBy}>
+                    <SelectTrigger className="w-40">
+                        <SelectValue placeholder="Sort By" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="createdAt">Created</SelectItem>
+                        <SelectItem value="firstName">First Name</SelectItem>
+                        <SelectItem value="lastName">Last Name</SelectItem>
+                        <SelectItem value="email">Email</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select
+                    value={sortOrder}
+                    onValueChange={setSortOrder}>
+                    <SelectTrigger className="w-28">
+                        <SelectValue placeholder="Order" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="desc">Desc</SelectItem>
+                        <SelectItem value="asc">Asc</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Button type="submit">Apply Filters</Button>
+            </form>
 
+            {/* The rest of the component remains the same */}
             <Card>
                 <CardHeader>
                     <CardTitle>Customer List</CardTitle>
@@ -470,9 +573,9 @@ export default function AdminCustomersPage() {
                                                 <TableBody>
                                                     {reviewsData?.reviews?.map((r) => (
                                                         <TableRow key={r._id}>
-                                                            <TableCell className="max-w-[300px] truncate">{r.productId?.name || '—'}</TableCell>
+                                                            <TableCell className="max-w-75 truncate">{r.productId?.name || '—'}</TableCell>
                                                             <TableCell>{r.rating}</TableCell>
-                                                            <TableCell className="max-w-[500px] truncate">{r.comment || '—'}</TableCell>
+                                                            <TableCell className="max-w-125 truncate">{r.comment || '—'}</TableCell>
                                                             <TableCell>{r.createdAt ? new Date(r.createdAt).toLocaleString() : '—'}</TableCell>
                                                         </TableRow>
                                                     ))}

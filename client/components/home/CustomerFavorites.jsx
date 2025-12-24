@@ -27,7 +27,7 @@ const CustomerFavorites = () => {
     const ProductSkeleton = () => (
         <div className="basis-[55%] sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 pl-4 max-sm:pl-2">
             <div className="bg-white rounded-2xl shadow-sm border border-gray-100/80 overflow-hidden h-[580px] flex flex-col">
-                <Skeleton className="h-[240px] w-full flex-shrink-0" />
+                <Skeleton className="h-60 w-full shrink-0" />
                 <div className="p-4 flex flex-col flex-1 space-y-4">
                     <Skeleton className="h-12 w-3/4" />
                     <Skeleton className="h-4 w-1/2" />

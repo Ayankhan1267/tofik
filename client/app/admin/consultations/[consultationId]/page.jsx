@@ -118,10 +118,42 @@ export default function AdminConsultationDetailsPage() {
         )
     }
 
-    const specialistUpdatedData = skinProfile?.specialistUpdatedData || {};
-    const specialistSkinDetailsToDisplay = Object.entries(specialistUpdatedData).filter(([key]) => ![
-        'updatedAt', 'updatedBy', '_id', '__v'
-    ].includes(key) && !(key === 'skinConcerns' && Array.isArray(specialistUpdatedData[key]) && specialistUpdatedData[key].length === 0));
+    const getSpecialistSkinDetails = (data) => {
+        if (!data) {
+            return [];
+        }
+
+        let items = [];
+
+        // New format: data is { customFields: [ {key, value}, ... ] }
+        if (data.customFields && Array.isArray(data.customFields)) {
+            items = data.customFields;
+        }
+        // Old format: data is { key: value, ... }
+        else if (typeof data === 'object' && !Array.isArray(data)) {
+            items = Object.entries(data).map(([key, value]) => ({ key, value }));
+        }
+
+        return items
+            .filter(item => {
+                // Ignore internal fields
+                if (['_id', 'updatedAt', 'updatedBy', '__v', 'customFields'].includes(item.key)) {
+                    return false;
+                }
+                // Ignore items where value is an empty array
+                if (Array.isArray(item.value) && item.value.length === 0) {
+                    return false;
+                }
+                 // Ignore items with empty/nullish value for cleaner display
+                if (item.value === null || item.value === undefined || item.value === '') {
+                    return false;
+                }
+                return true;
+            })
+            // The map function needs [key, value] tuples
+            .map(item => [item.key, item.value]);
+    };
+    const specialistSkinDetailsToDisplay = getSpecialistSkinDetails(skinProfile?.specialistUpdatedData);
 
     const specialistSkinRoutine = skinProfile?.skinRoutine;
 

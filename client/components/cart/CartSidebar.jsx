@@ -1,21 +1,23 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Separator } from '@/components/ui/separator'
-import { ArrowLeft, Minus, Plus, Trash2, ArrowRight, ShieldX, LogIn, Loader2, X, CheckCircle, AlertCircle } from 'lucide-react'
-import useCartStore from '@/store/cartStore'
-import useUserStore from '@/store/userStore'
-import { useApplyCoupon } from '@/hooks/useCoupons'
+import { useAvailableCoupons, useApplyCoupon } from '@/hooks/useCoupons'
 import Image from 'next/image'
 import AddressSelection from './AddressSelection'
 import UserInfoForm from './UserInfoForm'
 import { LoginModal } from '@/components/auth'
 import usePayment from '@/hooks/usePayment'
 import { toast } from 'sonner'
+import AvailableCouponsDialog from './AvailableCouponsDialog'
+import { Badge } from '../ui/badge'
+import { useRouter } from 'next/navigation'
+import useUserStore from '@/store/userStore'
+import useCartStore from '@/store/cartStore'
+import { useEffect, useState } from 'react'
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '../ui/sheet'
+import { AlertCircle, ArrowRight, CheckCircle, Loader2, Minus, Plus, Trash2, X } from 'lucide-react'
+import { Input } from '../ui/input'
+import { Button } from '../ui/button'
+import { Separator } from '../ui/separator'
 
 const CartSidebar = ({ isOpen, onClose }) => {
     const router = useRouter()
@@ -34,6 +36,10 @@ const CartSidebar = ({ isOpen, onClose }) => {
         getFinalTotal
     } = useCartStore()
 
+    const { data: availableCoupons } = useAvailableCoupons(user?._id, {
+        enabled: isOpen, // Only fetch when cart is open to be efficient
+    });
+
     const { isAuthenticated, isLoading } = useUserStore()
     const { processPayment, isProcessing, isCreatingOrder } = usePayment()
     const applyCouponMutation = useApplyCoupon()
@@ -42,6 +48,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
     const [couponInput, setCouponInput] = useState('')
     const [couponError, setCouponError] = useState('')
     const [showLoginModal, setShowLoginModal] = useState(false)
+    const [showCouponsDialog, setShowCouponsDialog] = useState(false)
     const [selectedAddress, setSelectedAddress] = useState(null)
 
     // Get final totals including shipping and COD charges
@@ -160,8 +167,9 @@ const CartSidebar = ({ isOpen, onClose }) => {
         }
     }, [isAuthenticated, currentStep, user])
 
-    const handleApplyCoupon = async () => {
-        if (!couponInput.trim()) {
+    const handleApplyCoupon = async (codeToApply) => {
+        const code = (codeToApply || couponInput.trim()).toUpperCase();
+        if (!code) {
             setCouponError('Please enter a coupon code')
             toast.error('Enter coupon code')
             return
@@ -181,14 +189,18 @@ const CartSidebar = ({ isOpen, onClose }) => {
             const orderAmount = totalPrice
 
             const result = await applyCouponMutation.mutateAsync({
-                code: couponInput.trim(),
+                code: code,
                 orderAmount,
                 userId: user?._id,
                 productIds
             })
 
             if (result.success) {
-                applyCoupon(result.data)
+                // Find the full coupon details from the available coupons list to get displayDiscount
+                const fullCoupon = availableCoupons?.find(c => c.code === code);
+                const displayDiscount = fullCoupon?.displayDiscount;
+
+                applyCoupon(result.data, displayDiscount);
                 setCouponInput('')
                 toast.success('Coupon applied')
             }
@@ -199,6 +211,12 @@ const CartSidebar = ({ isOpen, onClose }) => {
             // Error is already handled by the mutation (shows in sonner)
             console.error('Coupon application failed:', error)
         }
+    }
+    
+    const handleApplyFromDialog = (code) => {
+        setCouponInput(code)
+        // Use a timeout to allow state to update before triggering apply
+        setTimeout(() => handleApplyCoupon(code), 0)
     }
 
     const handleRemoveCoupon = () => {
@@ -276,7 +294,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                                 key={`${item.id}-${item.selectedSize}-${item.variantId}`}
                                                 className="bg-white rounded-lg border border-gray-100 p-4">
                                                 <div className="flex gap-4">
-                                                    <div className="w-20 h-20 bg-gradient-to-br from-orange-200 to-red-200 rounded-lg overflow-hidden flex-shrink-0">
+                                                    <div className="w-20 h-20 bg-linear-to-br from-orange-200 to-red-200 rounded-lg overflow-hidden shrink-0">
                                                         {item.image ? (
                                                             <Image
                                                                 src={item.image}
@@ -314,7 +332,7 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                                                     disabled={item.quantity <= 1}>
                                                                     <Minus className="w-3 h-3" />
                                                                 </button>
-                                                                <span className="px-3 py-1 text-sm font-medium min-w-[40px] text-center">
+                                                                <span className="px-3 py-1 text-sm font-medium min-w-10 text-center">
                                                                     {item.quantity.toString().padStart(2, '0')}
                                                                 </span>
                                                                 <button
@@ -346,7 +364,10 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                                             <CheckCircle className="h-4 w-4 text-green-600" />
                                                             <div>
                                                                 <p className="text-sm font-medium text-green-800">
-                                                                    {appliedCoupon.name} ({appliedCoupon.code})
+                                                                    {appliedCoupon.name}
+                                                                    {appliedCoupon.displayDiscount && (
+                                                                        <Badge variant="outline" className="ml-2 text-green-600 border-green-600/50">{appliedCoupon.displayDiscount}</Badge>
+                                                                    )}
                                                                 </p>
                                                                 <p className="text-xs text-green-600">You saved ₹{couponDiscount}</p>
                                                             </div>
@@ -372,16 +393,25 @@ const CartSidebar = ({ isOpen, onClose }) => {
                                                             disabled={applyCouponMutation.isPending}
                                                         />
                                                         <Button
-                                                            onClick={handleApplyCoupon}
+                                                            onClick={() => handleApplyCoupon()}
                                                             disabled={applyCouponMutation.isPending || !couponInput.trim()}
                                                             className="bg-primary hover:bg-primary/90 text-white px-6 rounded-lg">
                                                             {applyCouponMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Apply'}
                                                         </Button>
                                                     </div>
+                                                    <div className="text-right">
+                                                        <Button
+                                                            variant="link"
+                                                            className="text-primary h-auto p-0 text-sm"
+                                                            onClick={() => setShowCouponsDialog(true)}
+                                                        >
+                                                            View Available Coupons
+                                                        </Button>
+                                                    </div>
                                                     {/* Coupon Error Display */}
                                                     {couponError && (
                                                         <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
-                                                            <AlertCircle className="h-4 w-4 text-red-600 flex-shrink-0" />
+                                                            <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
                                                             <p className="text-sm text-red-700">{couponError}</p>
                                                         </div>
                                                     )}
@@ -484,6 +514,13 @@ const CartSidebar = ({ isOpen, onClose }) => {
                 isOpen={showLoginModal}
                 onClose={() => setShowLoginModal(false)}
                 onLogin={handleLoginSuccess}
+            />
+
+            {/* Available Coupons Dialog */}
+            <AvailableCouponsDialog
+                open={showCouponsDialog}
+                onClose={() => setShowCouponsDialog(false)}
+                onApplyCoupon={handleApplyFromDialog}
             />
         </>
     )
