@@ -17,7 +17,11 @@ export const updateSkinDataSchema = z.object({
     waterIntake: z.string().trim().optional(),
     stressLevel: z.enum(['low', 'moderate', 'high']).optional(),
     junkIntake: z.enum(['low', 'moderate', 'high', 'very_high']).optional(),
-    sugarIntake: z.enum(['low', 'moderate', 'high', 'very_high']).optional()
+    sugarIntake: z.enum(['low', 'moderate', 'high', 'very_high']).optional(),
+    customFields: z.array(z.object({
+        key: z.string().trim().min(1),
+        value: z.string().trim()
+    })).optional()
 })
 
 export const updateSkinRoutineSchema = z.object({
