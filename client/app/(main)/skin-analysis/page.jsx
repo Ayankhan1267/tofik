@@ -40,7 +40,7 @@ const SkinAnalysisPage = () => {
     const renderStep = () => {
         switch (currentStep) {
             case 1:
-                return <IntroductionStep onNext={handleNext} />
+                return <IntroductionStep  onNext={handleNext} />
             case 2:
                 return (
                     <BasicDetailsStep
