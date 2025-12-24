@@ -16,7 +16,63 @@ GET {{baseUrl}}/coupons/health
 Content-Type: {{contentType}}
 
 ###
-# 2. Apply Coupon
+# 2. Get All Available Coupons (IMPROVED - Smart filtering based on user!)
+# Shows only active, non-expired coupons that haven't reached usage limit
+# Returns coupons sorted by discount (highest first)
+#
+# Query Parameters:
+#   - userId (optional): If provided, filters coupons based on user eligibility
+#                        Hides user-specific coupons if user not authorized
+#                        Hides "new users only" coupons if user has orders
+#
+# Response Structure:
+# {
+#   "_id": "coupon-id",
+#   "name": "20% Off Summer Sale",
+#   "code": "SUMMER20",
+#   "description": "Summer sale coupon with 20% discount",
+#   "discount": 20,
+#   "discountType": "percentage",
+#   "displayDiscount": "20% OFF",              // Ready to display
+#   "minimumAmount": 500,
+#   "maximumDiscount": 200,
+#   "expiryDate": "2025-10-31T23:59:59.000Z",
+#   "expiresIn": 45,                           // Days remaining
+#   "expiresInText": "Valid for 45 days",      // Human readable text
+#   "remainingUses": "Unlimited" or 150,       // How many times can be used
+#   "applicableProducts": [                    // Products it applies to (populated with full data)
+#     {
+#       "_id": "product-id",
+#       "name": "Product Name",
+#       "slug": "product-slug",
+#       "images": [...],
+#       "basePrice": 500,
+#       "category": "Face Care"
+#     }
+#   ],
+#   "excludedProducts": [...],                 // Products excluded
+#   "isForAllProducts": true,                  // true if no product restrictions
+#   "isNewUsersOnly": false,                   // true if only for new users
+#   "isExclusive": false,                      // true if for specific users only
+#   "tags": [                                  // Auto-generated tags for UI
+#     "BIG_DISCOUNT",                          // If discount >= 50%
+#     "EXPIRING_SOON",                         // If expires in <= 3 days
+#     "NEW_USERS_ONLY",                        // If restricted to new users
+#     "EXCLUSIVE"                              // If restricted to specific users
+#   ]
+# }
+
+# Get all coupons (without user filtering)
+GET {{baseUrl}}/coupons/available
+Content-Type: {{contentType}}
+
+###
+# Get coupons for a specific user (smart filtering)
+GET {{baseUrl}}/coupons/available?userId={{userId}}
+Content-Type: {{contentType}}
+
+###
+# 3. Apply Coupon
 POST {{baseUrl}}/coupons/apply
 Content-Type: {{contentType}}
 

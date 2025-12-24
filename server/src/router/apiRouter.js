@@ -198,6 +198,7 @@ router.patch(
 )
 
 router.get('/coupons/health', couponController.self)
+router.get('/coupons/available', couponController.getAvailableCoupons)
 router.post('/coupons/apply', validateRequest(applyCouponSchema), couponController.applyCoupon)
 router.post('/coupons/validate', validateRequest(validateCouponSchema), couponController.validateCoupon)
 
