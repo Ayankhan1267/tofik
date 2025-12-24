@@ -7,6 +7,7 @@ import { Plus, MapPin, Loader2, Edit2, Trash2 } from 'lucide-react'
 import useUserStore from '../../../../store/userStore'
 import { useGetProfile, useAddAddress, useUpdateAddress, useDeleteAddress } from '../../../../hooks/useAuth'
 import { toast } from 'sonner'
+import { apiClient } from '@/lib/api'
 
 const MyAddressesPage = () => {
     const { user } = useUserStore()
@@ -18,6 +19,7 @@ const MyAddressesPage = () => {
     const [addresses, setAddresses] = useState([])
     const [showAddForm, setShowAddForm] = useState(false)
     const [editingAddress, setEditingAddress] = useState(null)
+    const [isFetchingPincode, setIsFetchingPincode] = useState(false)
     const [newAddress, setNewAddress] = useState({
         pincode: '',
         city: '',
@@ -28,6 +30,35 @@ const MyAddressesPage = () => {
         country: 'India',
         isDefault: false
     })
+
+    // Effect to fetch city/state from pincode
+    useEffect(() => {
+        const fetchPincodeData = async () => {
+            if (newAddress.pincode.length === 6) {
+                setIsFetchingPincode(true);
+                try {
+                    const result = await apiClient.get(`/pincode/${newAddress.pincode}`);
+                    if (result.success) {
+                        const postOffice = result.data[0].PostOffice[0];
+                        setNewAddress(prev => ({
+                            ...prev,
+                            city: postOffice.District,
+                            state: postOffice.State
+                        }));
+                        toast.success('City and State auto-filled.');
+                    } else {
+                        toast.error(result.message || 'Invalid Pincode. City and State not found.');
+                    }
+                } catch (error) {
+                    console.error('Failed to fetch pincode data:', error);
+                    toast.error(error.message || 'Could not fetch city and state for the pincode.');
+                } finally {
+                    setIsFetchingPincode(false);
+                }
+            }
+        };
+        fetchPincodeData();
+    }, [newAddress.pincode]);
 
     console.log(newAddress)
 
@@ -224,15 +255,18 @@ const MyAddressesPage = () => {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-2">Pincode*</label>
-                                    <Input
-                                        type="text"
-                                        name="pincode"
-                                        value={newAddress.pincode}
-                                        onChange={handleInputChange}
-                                        placeholder="6-digit pincode"
-                                        maxLength={6}
-                                        className="w-full"
-                                    />
+                                    <div className="relative">
+                                        <Input
+                                            type="text"
+                                            name="pincode"
+                                            value={newAddress.pincode}
+                                            onChange={handleInputChange}
+                                            placeholder="6-digit pincode"
+                                            maxLength={6}
+                                            className="w-full"
+                                        />
+                                        {isFetchingPincode && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 animate-spin text-gray-400" />}
+                                    </div>
                                 </div>
                             </div>
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

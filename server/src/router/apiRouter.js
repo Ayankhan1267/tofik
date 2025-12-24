@@ -1,5 +1,7 @@
 import { Router } from 'express'
 import healthController from '../controller/Health/health.controller.js'
+import utilController from '../controller/Util/util.controller.js';
+import { getPincodeSchema } from '../schema/pincode.schema.js';
 import validateRequest from '../middleware/validateRequest.js'
 import authController from '../controller/Auth/auth.controller.js'
 import { loginSchema, verifyOtpSchema, updateProfileSchema, addAddressSchema } from '../schema/auth.schema.js'
@@ -111,6 +113,7 @@ const router = Router()
 
 router.route('/self').get(healthController.self)
 router.route('/health').get(healthController.health)
+router.get('/pincode/:pincode', validateRequest(getPincodeSchema, 'params'), utilController.getPincodeDetails);
 router.route('/upload-file').post(uploadFiles, uploadController.uploadFile)
 
 
@@ -195,6 +198,7 @@ router.patch(
 )
 
 router.get('/coupons/health', couponController.self)
+router.get('/coupons/available', couponController.getAvailableCoupons)
 router.post('/coupons/apply', validateRequest(applyCouponSchema), couponController.applyCoupon)
 router.post('/coupons/validate', validateRequest(validateCouponSchema), couponController.validateCoupon)
 
@@ -694,6 +698,13 @@ router.get(
     authorize({ permissions: [EPermission.CONSULTATIONS_READ] }),
     validateRequest(getConsultationsQuerySchema, 'query'),
     consultationController.getAllConsultations
+)
+router.get(
+    '/admin/consultations/:id',
+    authentication,
+    authorize({ permissions: [EPermission.CONSULTATIONS_READ] }),
+    validateRequest(consultationIdSchema, 'params'),
+    consultationController.getAdminConsultationById
 )
 
 router.get('/sessions/health', sessionController.self)

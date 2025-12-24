@@ -161,7 +161,8 @@ Cookie: accessToken={{token}}
 ### ADMIN - CONSULTATION MANAGEMENT
 ### ============================================
 
-### Get All Consultations
+### Get All Consultations (includes Skin Profiles with AI data)
+# Response includes skinProfile for each consultation with AI analysis and recommendations
 GET {{baseUrl}}/admin/consultations?page=1&limit=10&status=completed&search=john
 Cookie: accessToken={{token}}
 
@@ -201,13 +202,16 @@ GET {{baseUrl}}/specialist/skin-profiles/{{skinProfileId}}
 Cookie: accessToken={{token}}
 
 ### Update Skin Data (Specialist)
+# Specialist can update AI-extracted data and add custom fields
+# Standard Fields: skinType, skinConcerns, currentSkincare, allergies, skinGoals, diet, waterIntake, stressLevel, junkIntake, sugarIntake
+# Custom Fields: Array of {key, value} objects - frontend can add ANY custom fields dynamically!
 PATCH {{baseUrl}}/specialist/skin-profiles/{{skinProfileId}}/skin-data
 Content-Type: application/json
 Cookie: accessToken={{token}}
 
 {
   "skinType": "oily",
-  "skinConcerns": ["acne", "oiliness"],
+  "skinConcerns": ["acne", "pores"],
   "currentSkincare": "Using basic cleanser and moisturizer",
   "allergies": "None known",
   "skinGoals": "Clear skin, reduce acne",
@@ -215,7 +219,31 @@ Cookie: accessToken={{token}}
   "waterIntake": "2-3 liters daily",
   "stressLevel": "high",
   "junkIntake": "low",
-  "sugarIntake": "moderate"
+  "sugarIntake": "moderate",
+  "customFields": [
+    { "key": "Exercise Routine", "value": "30 min daily yoga" },
+    { "key": "Sleep Hours", "value": "6-7 hours" },
+    { "key": "Smoking", "value": "No" },
+    { "key": "Sun Exposure", "value": "Moderate - works outdoors" },
+    { "key": "Previous Treatments", "value": "Used tretinoin 6 months ago" },
+    { "key": "Skin Sensitivity Notes", "value": "Reacts to fragranced products" }
+  ]
+}
+
+###
+# Update with only custom fields (Frontend can add any dynamic fields!)
+PATCH {{baseUrl}}/specialist/skin-profiles/{{skinProfileId}}/skin-data
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "customFields": [
+    { "key": "Medication", "value": "Taking vitamin D supplements" },
+    { "key": "Hormonal Issues", "value": "PCOS diagnosed" },
+    { "key": "Last Facial", "value": "2 weeks ago" },
+    { "key": "Family History", "value": "Mother had acne" },
+    { "key": "Birth Control", "value": "Yes, started 3 months ago" }
+  ]
 }
 
 ### Update Skin Routine (Specialist)

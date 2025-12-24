@@ -311,12 +311,20 @@ function ProductsSection() {
     return (
         <div className="min-h-screen bg-gray-50">
             {/* Hero Banner */}
-            <div className="relative h-64 lg:h-80 overflow-hidden">
+            <div className="relative aspect-21/9 sm:aspect-21/6 overflow-hidden">
                 <Image
-                    src="/images/products-banner.png"
+                    src="/posters/skinbanner.png"
                     alt="Products Banner"
                     fill
-                    className="object-cover"
+                    className="object-cover hidden sm:block"
+                    quality={100}
+                    priority
+                />
+                <Image
+                    src="/posters/skinmobile.png"
+                    alt="Products Banner"
+                    fill
+                    className="object-cover sm:hidden"
                     quality={100}
                     priority
                 />
@@ -377,7 +385,7 @@ function ProductsSection() {
                                 <DropdownMenuTrigger asChild>
                                     <Button
                                         variant="outline"
-                                        className="gap-2 min-w-[200px] justify-between">
+                                        className="gap-2 min-w-50 justify-between">
                                         Sort: {sortOptions.find((opt) => opt.sortBy === sortBy && opt.sortOrder === sortOrder)?.label || 'Default'}
                                         <ChevronDown className="w-4 h-4" />
                                     </Button>

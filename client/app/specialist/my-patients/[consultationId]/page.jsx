@@ -44,7 +44,7 @@ export default function UpdateSkinProfilePage() {
                 </Avatar>
                 <div>
                     <h1 className="text-3xl font-bold text-gray-900">
-                        {patient?.firstName} {patient?.lastName}
+                        {data?.consultation.fullName}
                     </h1>
                     <p className="text-gray-500">
                         Consultation ID: {consultationNumber}

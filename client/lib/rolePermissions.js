@@ -71,6 +71,8 @@ export const PERMISSIONS = {
     SPECIALISTS_UPDATE: 'specialists:update',
     SPECIALISTS_DELETE: 'specialists:delete',
 
+    CONSULTATIONS_READ: 'consultations:read',
+
     SETTINGS_READ: 'settings:read',
     SETTINGS_UPDATE: 'settings:update'
 }
@@ -111,7 +113,8 @@ export const ROLE_PERMISSIONS = {
         PERMISSIONS.SPECIALISTS_CREATE,
         PERMISSIONS.SPECIALISTS_READ,
         PERMISSIONS.SPECIALISTS_UPDATE,
-        PERMISSIONS.SPECIALISTS_DELETE
+        PERMISSIONS.SPECIALISTS_DELETE,
+        PERMISSIONS.CONSULTATIONS_READ
     ],
     
     [USER_ROLES.CATALOG_MANAGER]: [

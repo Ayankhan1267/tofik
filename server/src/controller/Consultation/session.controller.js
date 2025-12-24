@@ -73,7 +73,7 @@ export default {
                 .skip((parseInt(page) - 1) * parseInt(limit))
                 .sort({ scheduledStartTime: -1 })
                 .populate('user', 'firstName lastName email phoneNumber')
-                .populate('consultation', 'consultationNumber')
+                .populate('consultation', 'consultationNumber fullName lastName age scheduledDate scheduledTime')
 
             const total = await sessionModel.countDocuments(filter)
 

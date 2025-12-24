@@ -64,12 +64,12 @@ const ProfileLayout = ({ children }) => {
             href: '/profile/reminders',
             path: 'reminders'
         },
-        {
-            icon: Package,
-            label: 'My Subscription',
-            href: '/profile/subscription',
-            path: 'subscription'
-        }
+        // {
+        //     icon: Package,
+        //     label: 'My Subscription',
+        //     href: '/profile/subscription',
+        //     path: 'subscription'
+        // }
     ]
 
     const isActive = (path) => {
@@ -150,13 +150,13 @@ const ProfileLayout = ({ children }) => {
                         <div className="lg:hidden mb-6">
                             <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
                                 <div className="flex overflow-x-auto scrollbar-hide">
-                                    {navigationItems.slice(0, 4).map((item, index) => {
+                                    {navigationItems.map((item, index) => {
                                         const Icon = item.icon
                                         return (
                                             <Link
                                                 key={index}
                                                 href={item.href}
-                                                className={`flex-shrink-0 flex flex-col items-center justify-center px-4 py-3 min-w-[80px] text-xs font-medium transition-colors duration-200 ${
+                                                className={`shrink-0 flex flex-col items-center justify-center px-4 py-3 min-w-20 text-xs font-medium transition-colors duration-200 ${
                                                     isActive(item.path)
                                                         ? 'bg-primary/10 text-primary border-b-2 border-primary'
                                                         : 'text-gray-600 hover:bg-gray-50 hover:text-primary'

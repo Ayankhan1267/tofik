@@ -1,3 +1,5 @@
+'use client'
+
 import { apiClient } from '../lib/api'
 
 const buildQueryString = (params = {}) => {
@@ -14,6 +16,34 @@ const buildQueryString = (params = {}) => {
 export const adminCustomerService = {
     getCustomers: async (params = {}) => {
         return apiClient.get(`/admin/customers${buildQueryString(params)}`)
+    },
+
+    getAllCustomersForExport: async (filterParams = {}) => {
+        let allCustomers = [];
+        let currentPage = 1;
+        let totalPages = 1;
+
+        do {
+            const params = {
+                ...filterParams,
+                page: currentPage,
+                limit: 50, // Fetch in chunks of 50 as suggested
+            };
+            
+            const response = await adminCustomerService.getCustomers(params);
+            
+            if (response?.data?.customers && response.data.customers.length > 0) {
+                allCustomers = allCustomers.concat(response.data.customers);
+                totalPages = response.data.pagination.total || 1;
+            } else {
+                // No more customers found, break the loop
+                break;
+            }
+            
+            currentPage++;
+        } while (currentPage <= totalPages);
+
+        return allCustomers;
     },
 
     getCustomerDetails: async (userId) => {

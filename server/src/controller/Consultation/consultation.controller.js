@@ -241,10 +241,26 @@ export default {
                 .populate('user', 'firstName lastName email phoneNumber')
                 .populate('assignedSpecialist', 'name profilePhoto')
 
+            const consultationIds = consultations.map(c => c._id)
+            const skinProfiles = await skinProfileModel
+                .find({ consultation: { $in: consultationIds } })
+                .populate('aiRecommendations.product', 'name slug images basePrice category')
+                .lean()
+
+            const skinProfileMap = {}
+            skinProfiles.forEach(profile => {
+                skinProfileMap[profile.consultation.toString()] = profile
+            })
+
+            const consultationsWithProfiles = consultations.map(consultation => ({
+                ...consultation.toObject(),
+                skinProfile: skinProfileMap[consultation._id.toString()] || null
+            }))
+
             const total = await consultationModel.countDocuments(filter)
 
             httpResponse(req, res, 200, responseMessage.SUCCESS, {
-                consultations,
+                consultations: consultationsWithProfiles,
                 pagination: {
                     page: parseInt(page),
                     limit: parseInt(limit),
@@ -254,6 +270,40 @@ export default {
             })
         } catch (err) {
             httpError(next, err, req, 500)
+        }
+    },
+
+    getAdminConsultationById: async (req, res, next) => {
+        try {
+            const { id } = req.params;
+
+            const consultation = await consultationModel
+                .findById(id)
+                .populate('user', 'firstName lastName email phoneNumber profilePhoto')
+                .populate('assignedSpecialist', 'name profilePhoto email phoneNumber');
+
+            if (!consultation) {
+                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Consultation')), req, 404);
+            }
+
+            const skinProfile = await skinProfileModel.findOne({ consultation: id })
+                .populate('aiRecommendations.product', 'name slug images basePrice category')
+                .populate({
+                    path: 'skinRoutine.morning.recommendedProduct',
+                    select: 'name slug images basePrice category'
+                })
+                .populate({
+                    path: 'skinRoutine.evening.recommendedProduct',
+                    select: 'name slug images basePrice category'
+                })
+                .populate({
+                    path: 'skinRoutine.night.recommendedProduct',
+                    select: 'name slug images basePrice category'
+                });
+
+            httpResponse(req, res, 200, responseMessage.SUCCESS, { consultation, skinProfile });
+        } catch (err) {
+            httpError(next, err, req, 500);
         }
     }
 }

@@ -15,18 +15,18 @@ export default function Home() {
 
     const posterImages = [
         {
-            desktopSrc: '/posters/1.jpg',
-            mobileSrc: '/posters/1mobile.jpg',
+            desktopSrc: '/posters/MOISNEW.png',
+            mobileSrc: '/posters/MOISMOBILE.png',
             alt: 'Description for image 1'
         },
         {
-            desktopSrc: '/posters/2.jpg',
-            mobileSrc: '/posters/2mobile.jpg',
+            desktopSrc: '/posters/masoor.png',
+            mobileSrc: '/posters/masoormobile.png',
             alt: 'Description for image 2'
         },
         {
-            desktopSrc: '/posters/3.jpg',
-            mobileSrc: '/posters/3mobile.jpg',
+            desktopSrc: '/posters/skinbanner.png',
+            mobileSrc: '/posters/skinmobile.png',
             alt: 'Description for image 2'
         }
     ];

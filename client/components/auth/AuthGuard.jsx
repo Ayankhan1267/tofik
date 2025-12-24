@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useIsAuthenticated } from '@/hooks/useAuth'
 import { Card, CardContent } from '@/components/ui/card'
@@ -12,9 +12,15 @@ const AuthGuard = ({ children }) => {
     const router = useRouter()
     const { isAuthenticated, isLoading } = useIsAuthenticated()
     const [showLoginModal, setShowLoginModal] = useState(false)
+    const [isMounted, setIsMounted] = useState(false)
 
-    // Show a loader while the auth state is being determined.
-    if (isLoading) {
+    useEffect(() => {
+        setIsMounted(true)
+    }, [])
+
+    // Show a loader while the auth state is being determined or before the component has mounted.
+    // This ensures the server and initial client render are the same.
+    if (!isMounted || isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50">
                 <div className="flex items-center gap-3">

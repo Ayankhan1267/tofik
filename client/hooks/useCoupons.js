@@ -1,7 +1,23 @@
-import { useMutation } from '@tanstack/react-query'
+'use client'
+
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { apiClient } from '@/lib/api'
+import { getAvailableCoupons } from '@/services/couponService'
 import { handleApiError } from '@/lib/api'
 import { toast } from 'sonner'
+
+// Fetch available coupons query
+export const useAvailableCoupons = (userId, options = {}) => {
+    return useQuery({
+        queryKey: ['available-coupons', userId],
+        queryFn: async () => {
+            const result = await getAvailableCoupons(userId);
+            // Ensure we return an array, extracting it from a potential data property
+            return (result && result.data && Array.isArray(result.data)) ? result.data : [];
+        },
+        ...options,
+    })
+}
 
 // Apply coupon mutation
 export const useApplyCoupon = () => {

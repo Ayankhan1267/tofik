@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { X, PlusCircle, Trash2, Loader2, Pencil } from 'lucide-react'
 import AddRoutineStepDialog from './AddRoutineStepDialog'
+import AIAnalysisDisplay from './AIAnalysisDisplay'
 import { useUpdateSkinProfileData, useUpdateSkinProfileRoutine } from '@/hooks/useConsultations'
 import { toast } from 'sonner'
 
@@ -77,9 +78,92 @@ function RoutineStep({ step, onRemove, onEdit }) {
 }
 
 export default function UpdateSkinProfile({ skinProfile }) {
-    const [skinData, setSkinData] = useState({})
-    const [customFields, setCustomFields] = useState([])
-    const [routines, setRoutines] = useState({ morning: [], evening: [], night: [] })
+    const predefinedKeys = [
+        'skinType',
+        'skinConcerns',
+        'currentSkincare',
+        'allergies',
+        'skinGoals',
+        'diet',
+        'waterIntake',
+        'stressLevel',
+        'junkIntake',
+        'sugarIntake',
+    ]
+
+    const getInitialStates = () => {
+        const specialistData = skinProfile?.specialistUpdatedData || {}
+        const initialSkinData = {}
+        const initialCustomFields = []
+
+        // New format is { customFields: [...] }. Old format is { key: value, customFields: [...] }.
+        if (specialistData.customFields && Array.isArray(specialistData.customFields) && Object.keys(specialistData).length === 1) {
+            // New format processing: Only a customFields key exists
+            specialistData.customFields.forEach(field => {
+                if (predefinedKeys.includes(field.key)) {
+                    initialSkinData[field.key] = field.value
+                } else {
+                    initialCustomFields.push({
+                        id: field._id || field.id || Date.now() + Math.random(),
+                        key: field.key,
+                        value: field.value,
+                    })
+                }
+            })
+        } else {
+            // Backward compatibility for old format
+            for (const key in specialistData) {
+                if (Object.prototype.hasOwnProperty.call(specialistData, key)) {
+                    if (['updatedAt', 'updatedBy', '_id', '__v'].includes(key)) continue
+
+                    if (key === 'customFields' && Array.isArray(specialistData[key])) {
+                        initialCustomFields.push(
+                            ...specialistData[key].map(f => ({
+                                ...f,
+                                id: f._id || f.id || Date.now() + Math.random(),
+                            }))
+                        )
+                    } else if (predefinedKeys.includes(key)) {
+                        initialSkinData[key] = specialistData[key]
+                    } else if (key !== 'customFields') {
+                        initialCustomFields.push({
+                            id: Date.now() + Math.random(),
+                            key: key,
+                            value: specialistData[key],
+                        })
+                    }
+                }
+            }
+        }
+
+        if (
+            initialSkinData.skinConcerns &&
+            Array.isArray(initialSkinData.skinConcerns) &&
+            initialSkinData.skinConcerns.length === 0
+        ) {
+            delete initialSkinData.skinConcerns
+        }
+
+        return { initialSkinData, initialCustomFields }
+    }
+
+    const getInitialRoutines = () => {
+        if (skinProfile?.skinRoutine) {
+            return {
+                morning: skinProfile.skinRoutine.morning || [],
+                evening: skinProfile.skinRoutine.evening || [],
+                night: skinProfile.skinRoutine.night || [],
+            }
+        }
+        return { morning: [], evening: [], night: [] }
+    }
+
+    const { initialSkinData, initialCustomFields } = getInitialStates()
+    const [skinData, setSkinData] = useState(initialSkinData)
+    const [customFields, setCustomFields] = useState(initialCustomFields)
+    const [routines, setRoutines] = useState(getInitialRoutines())
+    // --- END: FIX FOR HYDRATION ERROR ---
+
     const [isDialogOpen, setIsDialogOpen] = useState(false)
     const [selectedRoutine, setSelectedRoutine] = useState('morning')
     const [editingStep, setEditingStep] = useState(null) // State to hold the step being edited
@@ -87,26 +171,11 @@ export default function UpdateSkinProfile({ skinProfile }) {
     const updateDataMutation = useUpdateSkinProfileData()
     const updateRoutineMutation = useUpdateSkinProfileRoutine()
 
-    useEffect(() => {
-        // Prioritize specialist-updated data, fall back to AI data
-        const initialSkinData = skinProfile?.specialistUpdatedData || skinProfile?.aiExtractedData || {}
-        setSkinData(initialSkinData)
-        
-        // Use specialist-updated routine if it exists
-        if (skinProfile?.skinRoutine) {
-            setRoutines({
-                morning: skinProfile.skinRoutine.morning || [],
-                evening: skinProfile.skinRoutine.evening || [],
-                night: skinProfile.skinRoutine.night || [],
-            })
-        }
-    }, [skinProfile])
-
     const handleSkinDataUpdate = (key, newValue) => {
         setSkinData(prevData => ({ ...prevData, [key]: newValue }))
     }
 
-    const handleRemoveDetail = (keyToRemove) => {
+    const handleRemoveDetail = keyToRemove => {
         setSkinData(prevData => {
             const newData = { ...prevData }
             delete newData[keyToRemove]
@@ -117,21 +186,23 @@ export default function UpdateSkinProfile({ skinProfile }) {
     const handleAddDetail = () => {
         setCustomFields(prev => [...prev, { id: Date.now(), key: '', value: '' }])
     }
-    
+
     const handleCustomFieldUpdate = (id, newKey, newValue) => {
-        setCustomFields(prev => prev.map(field => {
-            if (field.id === id) {
-                return { ...field, key: newKey, value: newValue };
-            }
-            return field;
-        }));
+        setCustomFields(prev =>
+            prev.map(field => {
+                if (field.id === id) {
+                    return { ...field, key: newKey, value: newValue }
+                }
+                return field
+            })
+        )
     }
 
-    const handleRemoveCustomField = (id) => {
+    const handleRemoveCustomField = id => {
         setCustomFields(prev => prev.filter(field => field.id !== id))
     }
 
-    const handleOpenAddDialog = (routineType) => {
+    const handleOpenAddDialog = routineType => {
         setEditingStep(null)
         setSelectedRoutine(routineType)
         setIsDialogOpen(true)
@@ -148,61 +219,75 @@ export default function UpdateSkinProfile({ skinProfile }) {
             const routine = [...prevRoutines[routineType]]
             if (editingStep) {
                 // Update existing step
-                const index = routine.findIndex(s => s.step === editingStep.step);
+                const index = routine.findIndex(s => s.step === editingStep.step)
                 if (index !== -1) {
-                    routine[index] = { ...editingStep, ...stepData };
+                    routine[index] = { ...editingStep, ...stepData }
                 }
             } else {
                 // Add new step
-                routine.push({ ...stepData, step: Date.now() }); // Use temporary ID
+                routine.push({ ...stepData, step: Date.now() }) // Use temporary ID
             }
-            return { ...prevRoutines, [routineType]: routine };
-        });
-        setEditingStep(null);
+            return { ...prevRoutines, [routineType]: routine }
+        })
+        setEditingStep(null)
     }
 
     const handleRemoveStep = (routineType, stepId) => {
         setRoutines(prevRoutines => ({
             ...prevRoutines,
-            [routineType]: prevRoutines[routineType].filter(step => step.step !== stepId)
+            [routineType]: prevRoutines[routineType].filter(step => step.step !== stepId),
         }))
     }
 
     const handleSaveChanges = async () => {
-        const skinProfileId = skinProfile?._id;
+        const skinProfileId = skinProfile?._id
         if (!skinProfileId) {
-            toast.error("Skin profile ID not found.");
-            return;
+            toast.error('Skin profile ID not found.')
+            return
         }
 
-        const finalSkinData = { ...skinData };
+        const combinedFields = []
+
+        // From skinData
+        for (const key in skinData) {
+            if (Object.prototype.hasOwnProperty.call(skinData, key)) {
+                combinedFields.push({ key, value: skinData[key] })
+            }
+        }
+
+        // From customFields
         customFields.forEach(field => {
             if (field.key) {
-                finalSkinData[field.key] = field.value;
+                // Only add if key is not empty
+                combinedFields.push({ key: field.key, value: field.value })
             }
-        });
+        })
 
-        const sanitize = (routine) => routine.map((step, index) => ({
-            step: index + 1,
-            productType: step.productType,
-            description: step.description,
-            recommendedProduct: step.recommendedProduct?._id || step.recommendedProduct || null,
-        }));
+        const skinDataPayload = { customFields: combinedFields }
+
+        const sanitize = routine =>
+            routine.map((step, index) => ({
+                step: index + 1,
+                productType: step.productType,
+                description: step.description,
+                recommendedProduct: step.recommendedProduct?._id || step.recommendedProduct || null,
+            }))
 
         const sanitizedRoutines = {
             morning: sanitize(routines.morning),
             evening: sanitize(routines.evening),
             night: sanitize(routines.night),
-        };
+        }
 
         try {
             await Promise.all([
-                updateDataMutation.mutateAsync({ skinProfileId, data: finalSkinData }),
-                updateRoutineMutation.mutateAsync({ skinProfileId, routineData: sanitizedRoutines })
-            ]);
-            toast.success("Profile updated successfully!");
+                updateDataMutation.mutateAsync({ skinProfileId, data: skinDataPayload }),
+                updateRoutineMutation.mutateAsync({ skinProfileId, routineData: sanitizedRoutines }),
+            ])
+            toast.success('Profile updated successfully!')
         } catch (error) {
-            console.error("Failed to update profile:", error);
+            console.error('Failed to update profile:', error)
+            toast.error(error.message || 'Failed to update profile.')
         }
     }
 
@@ -234,6 +319,12 @@ export default function UpdateSkinProfile({ skinProfile }) {
     
     return (
         <div className="space-y-8 mt-8">
+            {/* Display for AI Generated data - Read Only */}
+            <AIAnalysisDisplay
+                aiData={skinProfile?.aiExtractedData}
+                aiRecommendations={skinProfile?.aiRecommendations}
+            />
+
             <Card>
                 <CardHeader>
                     <CardTitle>Scheduled Routine</CardTitle>
@@ -257,9 +348,9 @@ export default function UpdateSkinProfile({ skinProfile }) {
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Skin Details</CardTitle>
+                    <CardTitle>Update Skin Details</CardTitle>
                     <CardDescription>
-                        AI-generated skin analysis. You can edit these details.
+                        Update and manage the patient's skin profile details.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">

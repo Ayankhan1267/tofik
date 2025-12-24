@@ -48,7 +48,7 @@ const BottomNavigationBar = () => {
                             <Link
                                 href="/skin-analysis"
                                 className="flex flex-col items-center justify-center -mt-12 group">
-                                <div className="w-16 h-16 bg-primary rounded-full shadow-lg border-4 border-white flex items-center justify-center hover:bg-blue-400 transition-all">
+                                <div className="w-16 h-16 bg-primary rounded-full shadow-lg border-4 border-white flex items-center justify-center hover:bg-primary/90 transition-all">
                                     <Droplet className="w-8 h-8 text-white" />
                                 </div>
                                 <span className="text-[10px] text-gray-600 mt-1 text-center ">Know Your Skin</span>

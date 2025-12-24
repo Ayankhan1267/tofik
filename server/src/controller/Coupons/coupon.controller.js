@@ -173,6 +173,101 @@ export default {
         }
     },
 
+    getAvailableCoupons: async (req, res, next) => {
+        try {
+            const { userId } = req.query
+            const currentDate = new Date()
+
+            const filter = {
+                isActive: true,
+                startDate: { $lte: currentDate },
+                expiryDate: { $gt: currentDate },
+                $or: [
+                    { usageLimit: null },
+                    { $expr: { $lt: ['$usedCount', '$usageLimit'] } }
+                ]
+            }
+
+            const coupons = await couponModel
+                .find(filter)
+                .select('name code discount discountType minimumAmount maximumDiscount description expiryDate usageLimit usedCount applicableProducts excludedProducts userRestrictions')
+                .populate('applicableProducts', 'name slug images basePrice category')
+                .populate('excludedProducts', 'name slug')
+                .sort({ discount: -1, createdAt: -1 })
+                .lean()
+
+            let userOrderCount = 0
+            if (userId) {
+                userOrderCount = await orderModel.countDocuments({ user: userId, status: { $in: ['delivered', 'completed'] } })
+            }
+
+            const availableCoupons = coupons
+                .filter(coupon => {
+                    if (coupon.userRestrictions?.specificUsers?.length > 0) {
+                        if (!userId) return false
+                        const isUserAllowed = coupon.userRestrictions.specificUsers.some(
+                            user => user.toString() === userId
+                        )
+                        if (!isUserAllowed) return false
+                    }
+
+                    if (coupon.userRestrictions?.newUsersOnly && userId && userOrderCount > 0) {
+                        return false
+                    }
+
+                    return true
+                })
+                .map(coupon => {
+                    const expiresInDays = Math.ceil((new Date(coupon.expiryDate) - currentDate) / (1000 * 60 * 60 * 24))
+                    const remainingUses = coupon.usageLimit ? Math.max(0, coupon.usageLimit - coupon.usedCount) : null
+
+                    const tags = []
+                    if (coupon.userRestrictions?.newUsersOnly) {
+                        tags.push('NEW_USERS_ONLY')
+                    }
+                    if (coupon.userRestrictions?.specificUsers?.length > 0) {
+                        tags.push('EXCLUSIVE')
+                    }
+                    if (expiresInDays <= 3) {
+                        tags.push('EXPIRING_SOON')
+                    }
+                    if (coupon.discount >= 50) {
+                        tags.push('BIG_DISCOUNT')
+                    }
+
+                    return {
+                        _id: coupon._id,
+                        name: coupon.name,
+                        code: coupon.code,
+                        description: coupon.description,
+                        discount: coupon.discount,
+                        discountType: coupon.discountType,
+                        displayDiscount: coupon.discountType === 'percentage'
+                            ? `${coupon.discount}% OFF`
+                            : `₹${coupon.discount} OFF`,
+                        minimumAmount: coupon.minimumAmount,
+                        maximumDiscount: coupon.maximumDiscount,
+                        expiryDate: coupon.expiryDate,
+                        expiresIn: expiresInDays,
+                        expiresInText: expiresInDays === 1 ? 'Expires tomorrow' :
+                                      expiresInDays <= 3 ? `Expires in ${expiresInDays} days` :
+                                      `Valid for ${expiresInDays} days`,
+                        remainingUses: remainingUses === null ? 'Unlimited' : remainingUses,
+                        applicableProducts: coupon.applicableProducts || [],
+                        excludedProducts: coupon.excludedProducts || [],
+                        isForAllProducts: (!coupon.applicableProducts || coupon.applicableProducts.length === 0),
+                        isNewUsersOnly: coupon.userRestrictions?.newUsersOnly || false,
+                        isExclusive: coupon.userRestrictions?.specificUsers?.length > 0 || false,
+                        tags
+                    }
+                })
+
+            httpResponse(req, res, 200, responseMessage.SUCCESS, availableCoupons)
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
+
     applyCoupon: async (req, res, next) => {
         try {
             const { code, orderAmount, userId, productIds } = req.body

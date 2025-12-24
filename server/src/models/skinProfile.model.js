@@ -125,6 +125,18 @@ const skinProfileSchema = new mongoose.Schema({
             type: String,
             enum: Object.values(EIntakeLevel)
         },
+        customFields: [{
+            key: {
+                type: String,
+                required: true,
+                trim: true
+            },
+            value: {
+                type: String,
+                required: true,
+                trim: true
+            }
+        }],
         updatedAt: {
             type: Date
         },

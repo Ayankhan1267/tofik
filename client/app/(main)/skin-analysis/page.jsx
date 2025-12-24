@@ -40,7 +40,7 @@ const SkinAnalysisPage = () => {
     const renderStep = () => {
         switch (currentStep) {
             case 1:
-                return <IntroductionStep onNext={handleNext} />
+                return <IntroductionStep  onNext={handleNext} />
             case 2:
                 return (
                     <BasicDetailsStep
@@ -72,13 +72,17 @@ const SkinAnalysisPage = () => {
         }
     }
 
-    return (
-        <AuthGuard>
-            <div className="min-h-screen bg-white">
-                <div className="flex-1 mt-12">{renderStep()}</div>
-            </div>
-        </AuthGuard>
+    const pageContent = (
+        <div className="min-h-screen bg-white">
+            <div className="flex-1 mt-12">{renderStep()}</div>
+        </div>
     )
+
+    if (currentStep > 1) {
+        return <AuthGuard>{pageContent}</AuthGuard>
+    }
+
+    return pageContent
 }
 
 export default SkinAnalysisPage

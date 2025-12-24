@@ -20,7 +20,7 @@ export default function RootLayout({ children }) {
         <div className="flex flex-col min-h-screen">
             <Header />
             <Separator className="hidden md:block" />
-            <main className="flex-grow pb-5 md:pb-0">{children}</main>
+            <main className="grow pb-5 md:pb-0">{children}</main>
             <Footer />
             {!isProductDetailPage && <BottomNavigationBar />}
         </div>
