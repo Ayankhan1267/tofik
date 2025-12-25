@@ -33,7 +33,7 @@ export default {
             }
 
             const response = await axios.post(`${config.shiprocket.apiUrl}/orders/create/adhoc`, orderData, {
-                headers: { Authorization: `Bearer ${token}}` }
+                headers: { Authorization: `Bearer ${token}` }
             })
             return response.data
         } catch (err) {
@@ -108,7 +108,7 @@ export default {
     async getDetailsOfSpecificShipment(shipmentId, token) {
         try {
             const response = await axios.get(`${config.shiprocket.apiUrl}/shipments/${shipmentId}`, {
-                headers: { Authorization: `Bearer ${token}}` }
+                headers: { Authorization: `Bearer ${token}` }
             })
 
             return response.data
