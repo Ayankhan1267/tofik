@@ -86,7 +86,7 @@ const generateSkinProfilePDF = async (data, type, logoUrl, fileName) => {
     
     const formatLabel = (key) => {
         if (!key) return ''
-        const result = key.replace(/([A-Z])/g, ' ')
+        const result = key.replace(/([A-Z])/g, ' $1')
         return result.charAt(0).toUpperCase() + result.slice(1)
     }
 

@@ -1,17 +1,21 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Loader2 } from 'lucide-react'
+import { toast } from 'sonner'
+import { apiClient } from '@/lib/api'
 
 const AddressForm = ({ onBack, onSubmit }) => {
     const [formData, setFormData] = useState({
         pincode: '',
         houseNumber: '',
         roadName: '',
+        city: '',
+        state: '',
         isDefault: true,
         name: '',
         phone: '',
@@ -19,6 +23,36 @@ const AddressForm = ({ onBack, onSubmit }) => {
     })
 
     const [errors, setErrors] = useState({})
+    const [isFetchingPincode, setIsFetchingPincode] = useState(false)
+
+    // Effect to fetch city/state from pincode
+    useEffect(() => {
+        const fetchPincodeData = async () => {
+            if (formData.pincode.length === 6) {
+                setIsFetchingPincode(true);
+                try {
+                    const result = await apiClient.get(`/pincode/${formData.pincode}`);
+                    if (result.success) {
+                        const postOffice = result.data[0].PostOffice[0];
+                        setFormData(prev => ({
+                            ...prev,
+                            city: postOffice.District,
+                            state: postOffice.State
+                        }));
+                    } else {
+                        toast.error(result.message || 'Invalid Pincode. City and State not found.');
+                    }
+                } catch (error) {
+                    console.error('Failed to fetch pincode data:', error);
+                    toast.error(error.message || 'Could not fetch city and state for the pincode.');
+                } finally {
+                    setIsFetchingPincode(false);
+                }
+            }
+        };
+        fetchPincodeData();
+    }, [formData.pincode]);
+
 
     const handleInputChange = (field, value) => {
         setFormData((prev) => ({
@@ -41,6 +75,14 @@ const AddressForm = ({ onBack, onSubmit }) => {
             newErrors.pincode = 'Pincode is required'
         } else if (!/^\d{6}$/.test(formData.pincode.trim())) {
             newErrors.pincode = 'Please enter a valid 6-digit pincode'
+        }
+        
+        if (!formData.city.trim()) {
+            newErrors.city = 'City is required'
+        }
+        
+        if (!formData.state.trim()) {
+            newErrors.state = 'State is required'
         }
 
         if (!formData.houseNumber.trim()) {
@@ -93,7 +135,7 @@ const AddressForm = ({ onBack, onSubmit }) => {
                     <div>
                         <h3 className="text-lg font-semibold text-gray-900 mb-4">Address</h3>
                         <div className="space-y-4">
-                            <div>
+                            <div className="relative">
                                 <Input
                                     placeholder="Pincode"
                                     value={formData.pincode}
@@ -102,7 +144,33 @@ const AddressForm = ({ onBack, onSubmit }) => {
                                         errors.pincode ? 'border-red-500' : 'border-gray-200'
                                     }`}
                                 />
+                                {isFetchingPincode && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 animate-spin text-gray-400" />}
                                 {errors.pincode && <p className="text-red-500 text-xs mt-1">{errors.pincode}</p>}
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <Input
+                                        placeholder="City"
+                                        value={formData.city}
+                                        onChange={(e) => handleInputChange('city', e.target.value)}
+                                        className={`w-full px-4 py-3 border rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent ${
+                                            errors.city ? 'border-red-500' : 'border-gray-200'
+                                        }`}
+                                    />
+                                    {errors.city && <p className="text-red-500 text-xs mt-1">{errors.city}</p>}
+                                </div>
+                                <div>
+                                     <Input
+                                        placeholder="State"
+                                        value={formData.state}
+                                        onChange={(e) => handleInputChange('state', e.target.value)}
+                                        className={`w-full px-4 py-3 border rounded-lg text-gray-700 placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-transparent ${
+                                            errors.state ? 'border-red-500' : 'border-gray-200'
+                                        }`}
+                                    />
+                                    {errors.state && <p className="text-red-500 text-xs mt-1">{errors.state}</p>}
+                                </div>
                             </div>
 
                             <div>

@@ -15,7 +15,7 @@ import { useState } from 'react'
 // Helper to format keys like 'skinType' to 'Skin Type'
 const formatLabel = (key) => {
     if (!key) return ''
-    const result = key.replace(/([A-Z])/g, ' ')
+    const result = key.replace(/([A-Z])/g, ' $1')
     return result.charAt(0).toUpperCase() + result.slice(1)
 }
 
@@ -180,7 +180,7 @@ export default function AdminConsultationDetailsPage() {
                         </div>
                     </div>
                     {assignedSpecialist && (
-                        <div className="flex flex-col items-start md:items-end text-left md:text-right">
+                        <div className="flex flex-col items-start md:items-end max-md:gap-2 text-left md:text-right">
                             <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
                                 <Stethoscope className="w-5 h-5 text-teal-600" />
                                 {assignedSpecialist.name}

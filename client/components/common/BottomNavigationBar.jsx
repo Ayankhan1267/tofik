@@ -16,7 +16,7 @@ const BottomNavigationBar = () => {
     const pathname = usePathname()
 
     return (
-        <div className="md:hidden fixed bottom-0 left-0 right-0 z-50 px-4 pb-4">
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 px-4 pb-4">
             <div className="relative">
                 {/* Glass Background Navbar */}
                 <div className="w-full h-20 bg-white/30 backdrop-blur-md rounded-full shadow-lg border border-white/20">

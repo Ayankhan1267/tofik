@@ -59,7 +59,7 @@ const RoutineStep = ({ step }) => {
         <div className="p-4 border-b border-gray-100 last:border-b-0">
             <div className="flex items-start space-x-4">
                 {hasProduct && (
-                    <div className="relative w-16 h-16 lg:w-20 lg:h-20 rounded-lg overflow-hidden bg-gray-50 border border-gray-100 flex-shrink-0">
+                    <div className="relative w-16 h-16 lg:w-20 lg:h-20 rounded-lg overflow-hidden bg-gray-50 border border-gray-100 shrink-0">
                         <Image
                             src={getPrimaryImage(product.images)}
                             alt={product.name}
@@ -73,9 +73,9 @@ const RoutineStep = ({ step }) => {
                         <span className="text-sm font-medium text-gray-500">Step {step.step}:</span>
                         <span className="text-sm font-semibold text-gray-900">{step.productType}</span>
                     </div>
-                    <p className="text-sm text-gray-700 leading-relaxed mb-3">{step.description}</p>
+                    <p className=" text-sm text-gray-700 leading-relaxed mb-3">{step.description}</p>
                     {hasProduct && (
-                        <div className="flex flex-col space-y-2 mt-2">
+                        <div className="hidden md:flex flex-col space-y-2 mt-2">
                             <span className="text-sm font-medium text-gray-700">Product: {product.name}</span>
                             <div className="flex items-center space-x-2">
                                 <Link href={`/products/${product.slug}/${product._id}`} passHref target='_blank'>
@@ -100,6 +100,30 @@ const RoutineStep = ({ step }) => {
                     )}
                 </div>
             </div>
+            {hasProduct && (
+                <div className="flex md:hidden flex-col space-y-2 mt-2">
+                    <span className="text-sm font-medium text-gray-700">Product: {product.name}</span>
+                    <div className="flex items-center space-x-2">
+                        <Link href={`/products/${product.slug}/${product._id}`} passHref target='_blank'>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="text-primary border-primary hover:bg-primary hover:text-white">
+                                See Product <ChevronRight className="h-4 w-4 ml-1" />
+                            </Button>
+                        </Link>
+                        <Button
+                            variant="default"
+                            size="sm"
+                            onClick={handleAddToCart}
+                            disabled={isLoading}
+                            className="bg-primary text-white hover:bg-primary/90"
+                        >
+                            {isLoading ? 'Adding...' : 'Add to Cart'}
+                        </Button>
+                    </div>
+                </div>
+            )}
         </div>
     )
 }
@@ -242,7 +266,7 @@ const SavedRoutinesPage = () => {
             <div className="flex justify-end mb-4">
                 <Button onClick={handleAddAllToCart} disabled={isAddingAll}>
                     <ShoppingBag className="h-4 w-4 mr-2" />
-                    {isAddingAll ? 'Adding products...' : 'Add all recommended products to cart'}
+                    {isAddingAll ? 'Adding products...' : 'Add all products to cart'}
                 </Button>
             </div>
             <div className="grid grid-cols-1 gap-6 lg:gap-8">
