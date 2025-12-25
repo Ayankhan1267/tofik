@@ -8,17 +8,18 @@ import config from '../../config/config.js';
 export default {
     handleShiprocketWebhook: async (req, res, next) => {
         try {
-            const webhookToken = req.headers['x-shiprocket-token'] || req.query.token || req.body.token;
+            const webhookToken = req.headers['x-api-key'] || req.headers['x-shiprocket-token'] || req.query.token || req.body.token;
 
+            // Validate webhook token
             if (config.shiprocket.webhookToken && webhookToken !== config.shiprocket.webhookToken) {
-                console.error('Invalid webhook token received');
+                console.error('❌ Invalid webhook token. Expected:', config.shiprocket.webhookToken?.substring(0, 10) + '...');
                 return httpResponse(req, res, 401, 'Unauthorized: Invalid webhook token');
             }
 
             const { awb, courier_name, current_status, current_status_id, shipment_status, shipment_id, sr_order_id, order_id } = req.body;
 
-            console.log('Webhook Payload:', req.body);
-            console.log('WEBHOOK CALL :   ', shipment_status, sr_order_id, order_id);
+            console.log('✅ Webhook received from ShipRocket');
+            console.log('Order ID:', order_id, '| SR Order ID:', sr_order_id, '| Status:', shipment_status);
 
             if (!sr_order_id && !order_id) {
                 console.error('Invalid webhook payload: At least one of sr_order_id or order_id is required', req.body);
