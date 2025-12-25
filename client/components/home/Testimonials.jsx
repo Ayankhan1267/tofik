@@ -10,28 +10,28 @@ const Testimonials = () => {
         {
             id: 1,
             name: 'Mukul Parmar',
-            image: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&h=150&fit=crop&crop=face',
+            image: '/testi1.jpg',
             rating: 5,
             review: "My hair used to feel dry and frizzy, but the repair mask brought it back to life. It's soft, shiny, and smells amazing! Highly recommend for anyone with damaged hair."
         },
         {
             id: 2,
             name: 'Komal Singh',
-            image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&h=150&fit=crop&crop=face',
+            image: 'testi2.jpg',
             rating: 5,
             review: "I've struggled with acne for years, but after using this serum for just three weeks, my skin looks smoother and clearer than ever. I finally feel confident going makeup-free!"
         },
         {
             id: 3,
             name: 'Somya Jain',
-            image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face',
+            image: 'testi3.jpg',
             rating: 5,
             review: "The foundation blends like a dream and lasts all day even through the humid weather! It's now a staple in my makeup bag. Perfect coverage without feeling heavy."
         }
     ]
 
     const TestimonialCard = ({ testimonial }) => (
-        <div className="relative pt-16 h-[320px]">
+        <div className="relative pt-16 min-h-[320px]">
             {/* Avatar that pops out from the card */}
             <div className="absolute top-6 left-1/2 transform -translate-x-1/2 w-20 h-20 z-50">
                 <div className="w-full h-full rounded-full border-4 border-white shadow-lg bg-white overflow-hidden">

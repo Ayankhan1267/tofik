@@ -57,8 +57,8 @@ const Poster = ({ images }) => {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="absolute left-4" />
-        <CarouselNext className="absolute right-4" />
+        {/* <CarouselPrevious className="absolute left-4" /> */}
+        {/* <CarouselNext className="absolute right-4" /> */}
       </Carousel>
     </div>
   )
