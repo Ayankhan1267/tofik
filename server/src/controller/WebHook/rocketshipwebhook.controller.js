@@ -1,11 +1,20 @@
 import orderModel from '../../models/order.model.js';
 import httpResponse from '../../util/httpResponse.js';
+import httpError from '../../util/httpError.js';
 import responseMessage from '../../constant/responseMessage.js';
 import { EOrderStatus } from '../../constant/application.js';
+import config from '../../config/config.js';
 
 export default {
     handleShiprocketWebhook: async (req, res, next) => {
         try {
+            const webhookToken = req.headers['x-shiprocket-token'] || req.query.token || req.body.token;
+
+            if (config.shiprocket.webhookToken && webhookToken !== config.shiprocket.webhookToken) {
+                console.error('Invalid webhook token received');
+                return httpResponse(req, res, 401, 'Unauthorized: Invalid webhook token');
+            }
+
             const { awb, courier_name, current_status, current_status_id, shipment_status, shipment_id, sr_order_id, order_id } = req.body;
 
             console.log('Webhook Payload:', req.body);

@@ -46,6 +46,7 @@ const config = {
         apiUrl: 'https://apiv2.shiprocket.in/v1/external',
         email: process.env.SHIPROCKET_EMAIL || 'your_shiprocket_email',
         password: process.env.SHIPROCKET_PASSWORD || 'your_shiprocket_password',
+        webhookToken: process.env.SHIPROCKET_WEBHOOK_TOKEN
     },
     twofactor: {
         TWOF_ACTOR_API_KEY: process.env.TWOF_ACTOR_API_KEY,
