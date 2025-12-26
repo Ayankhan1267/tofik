@@ -69,6 +69,22 @@ const sessionSchema = new mongoose.Schema({
         type: Number,
         default: 0
     },
+    paymentReceived: {
+        type: Boolean,
+        default: false
+    },
+    paymentReceivedAt: {
+        type: Date
+    },
+    paymentMethod: {
+        type: String,
+        enum: ['cash', 'upi', 'bank_transfer', 'razorpay', 'other'],
+        trim: true
+    },
+    paymentNotes: {
+        type: String,
+        trim: true
+    },
     notes: {
         type: String,
         trim: true

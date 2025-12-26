@@ -20,7 +20,7 @@ const ScheduleStep = ({ onNext, onBack, formData }) => {
 
         for (let i = 0; i < 7; i++) {
             const date = new Date(today)
-            date.setDate(today.getDate() + i)
+            date.setDate(today.getDate() + 1 + i) // Start from tomorrow
 
             days.push({
                 day: dayNames[date.getDay()],
@@ -35,13 +35,13 @@ const ScheduleStep = ({ onNext, onBack, formData }) => {
     const dates = generateNext7Days()
 
     useEffect(() => {
-        // Set initial date to tomorrow if not already set
-        if (!selectedDate && dates.length > 1) {
-            setSelectedDate(dates[1].fullDate)
+        // Set initial date to the first available date if not already set
+        if (!selectedDate && dates.length > 0) {
+            setSelectedDate(dates[0].fullDate);
         }
-    }, [])
+    }, [selectedDate, dates]);
 
-        const timeSlots = [
+    const timeSlots = [
             '10:00', '10:30', '11:00', '11:30', '12:00', '12:30',
             '13:00', '13:30', '15:00', '15:30', '16:00', '16:30',
             '17:00', '17:30', '18:00', '18:30', '19:00'
@@ -106,12 +106,12 @@ const ScheduleStep = ({ onNext, onBack, formData }) => {
                     Consultation
                 </h1>
 
-                <div className="space-y-8 bg-gray-50 p-8 rounded-lg border border-gray-200 ">
+                <div className="space-y-8 bg-gray-50 md:p-8 p-2 rounded-lg border border-gray-200 ">
                     {/* Date Selection */}
                     <div>
                         <h3 className="text-lg font-medium text-gray-900 mb-6 text-left">What date works best?</h3>
-                        <div className="bg-gray-50 p-4 rounded-xl border">
-                            <div className="grid grid-cols-7 gap-2">
+                        <div className="bg-gray-50 p-2 md:p-4 rounded-xl border">
+                            <div className="grid grid-cols-7 max-md:grid-cols-3 gap-2">
                                 {dates.map((date, index) => (
                                     <button
                                         key={index}

@@ -48,7 +48,8 @@ import {
     Star,
     UserCog,
     Stethoscope,
-    ClipboardList
+    ClipboardList,
+    Video
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -211,6 +212,13 @@ const sidebarItems = [
         href: '/admin/consultations',
         isActive: (path) => path.startsWith('/admin/consultations'),
         permissions: [PERMISSIONS.CONSULTATIONS_READ]
+    },
+    {
+        title: 'Sessions',
+        icon: Video,
+        href: '/admin/sessions',
+        isActive: (path) => path.startsWith('/admin/sessions'),
+        permissions: [PERMISSIONS.SESSIONS_READ]
     }
 ]
 

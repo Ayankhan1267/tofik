@@ -6,10 +6,24 @@ import Image from 'next/image'
 
 const IntroductionStep = ({ onNext }) => {
     return (
-        <div className="min-h-[calc(100vh-80px)] bg-white px-6 py-12">
+        <div className="min-h-[calc(100vh-80px)] bg-white px-6 md:py-12 py-4">
             <div className="max-w-6xl mx-auto">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-48 items-center min-h-[500px] ">
+               
+                <div className="grid grid-cols-1 lg:grid-cols-2 md:gap-48 gap-5 items-center min-h-[500px] ">
                     {/* Left Side - Content */}
+                     <div className="flex md:hidden  justify-between items-center mt-16 ">
+                    <Button
+                        variant="link"
+                        className="text-gray-900 font-medium">
+                        <ArrowLeft className="w-4 h-4 text-gray-900" />
+                        Back
+                    </Button>
+                    <Button
+                        onClick={() => onNext()}
+                        className="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-lg font-medium text-lg">
+                        Next
+                    </Button>
+                </div>
                     <div className="space-y-8">
                         <div>
                             <h1 className="text-4xl font-semibold text-gray-900 mb-6">
@@ -36,7 +50,7 @@ const IntroductionStep = ({ onNext }) => {
                 </div>
 
                 {/* Navigation */}
-                <div className="flex justify-between items-center mt-16 ">
+                <div className="md:flex hidden justify-between items-center mt-16">
                     <Button
                         variant="link"
                         className="text-gray-900 font-medium">

@@ -73,6 +73,9 @@ export const PERMISSIONS = {
 
     CONSULTATIONS_READ: 'consultations:read',
 
+    SESSIONS_READ: 'sessions:read',
+    SESSIONS_UPDATE: 'sessions:update',
+
     SETTINGS_READ: 'settings:read',
     SETTINGS_UPDATE: 'settings:update'
 }
@@ -114,7 +117,9 @@ export const ROLE_PERMISSIONS = {
         PERMISSIONS.SPECIALISTS_READ,
         PERMISSIONS.SPECIALISTS_UPDATE,
         PERMISSIONS.SPECIALISTS_DELETE,
-        PERMISSIONS.CONSULTATIONS_READ
+        PERMISSIONS.CONSULTATIONS_READ,
+        PERMISSIONS.SESSIONS_READ,
+        PERMISSIONS.SESSIONS_UPDATE
     ],
     
     [USER_ROLES.CATALOG_MANAGER]: [
@@ -258,5 +263,6 @@ export const ROUTE_PERMISSIONS = {
     '/admin/banners': [PERMISSIONS.BANNERS_READ],
     '/admin/team': [PERMISSIONS.TEAM_READ],
     '/admin/specialists': [PERMISSIONS.SPECIALISTS_READ],
-    '/admin/specialists/add': [PERMISSIONS.SPECIALISTS_CREATE]
+    '/admin/specialists/add': [PERMISSIONS.SPECIALISTS_CREATE],
+    '/admin/sessions': [PERMISSIONS.SESSIONS_READ]
 }
