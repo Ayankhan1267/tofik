@@ -169,7 +169,8 @@ export default {
             const sessionToken = randomBytes(32).toString('hex')
             const sessionUrl = `${config.client.url}/video-session/${consultation.user}/${sessionToken}`
 
-            await sessionModel.create({
+            // Prepare session data
+            const sessionData = {
                 consultation: consultation._id,
                 user: consultation.user,
                 specialist: specialist._id,
@@ -178,8 +179,25 @@ export default {
                 scheduledStartTime: new Date(consultation.scheduledDate).setHours(
                     parseInt(consultation.scheduledTime.split(':')[0]),
                     parseInt(consultation.scheduledTime.split(':')[1])
-                )
-            })
+                ),
+                sessionAmount: consultation.payment?.amount || 0
+            }
+
+            // If consultation payment is already done (online payment), mark session as paid
+            if (consultation.payment?.status === 'success' && consultation.payment?.amount > 0) {
+                sessionData.paymentReceived = true
+                sessionData.paymentReceivedAt = consultation.payment.paidAt || new Date()
+                sessionData.paymentMethod = consultation.payment.method === 'razorpay' ? 'razorpay' : 'other'
+                sessionData.paymentNotes = 'Online payment received via Razorpay'
+            }
+
+            const session = await sessionModel.create(sessionData)
+
+            // Calculate specialist earnings if payment was received
+            if (session.paymentReceived && specialist.commissionPercentage) {
+                session.calculateEarnings(specialist.commissionPercentage)
+                await session.save()
+            }
 
             httpResponse(req, res, 200, responseMessage.SUCCESS, consultation)
         } catch (err) {

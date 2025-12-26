@@ -394,6 +394,52 @@ Cookie: accessToken={{token}}
 }
 
 ### ============================================
+### ADMIN - SESSION PAYMENT MANAGEMENT
+### ============================================
+
+### Get All Sessions (Admin)
+GET {{baseUrl}}/admin/sessions?page=1&limit=10&status=completed&paymentReceived=false
+Cookie: accessToken={{token}}
+
+### Get Session By ID (Admin)
+GET {{baseUrl}}/admin/sessions/{{sessionId}}
+Cookie: accessToken={{token}}
+
+### Mark Session Payment as Received
+# Use this when user pays for consultation session
+PATCH {{baseUrl}}/admin/sessions/{{sessionId}}/mark-payment
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "sessionAmount": 300,
+  "paymentMethod": "cash",
+  "paymentNotes": "Received cash payment from user"
+}
+
+### Mark Payment with UPI
+PATCH {{baseUrl}}/admin/sessions/{{sessionId}}/mark-payment
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "sessionAmount": 300,
+  "paymentMethod": "upi",
+  "paymentNotes": "UPI payment to 9876543210@paytm"
+}
+
+### Update Payment Details (if already marked)
+PATCH {{baseUrl}}/admin/sessions/{{sessionId}}/payment
+Content-Type: application/json
+Cookie: accessToken={{token}}
+
+{
+  "sessionAmount": 350,
+  "paymentMethod": "bank_transfer",
+  "paymentNotes": "Updated amount after consultation"
+}
+
+### ============================================
 ### CONSULTATION SETTINGS
 ### ============================================
 

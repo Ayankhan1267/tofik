@@ -70,6 +70,7 @@ import specialistController from '../controller/Consultation/specialist.controll
 import consultationController from '../controller/Consultation/consultation.controller.js'
 import specialistConsultationController from '../controller/Consultation/specialistConsultation.controller.js'
 import sessionController from '../controller/Consultation/session.controller.js'
+import adminSessionController from '../controller/Admin/adminSession.controller.js'
 import skinProfileController from '../controller/Consultation/skinProfile.controller.js'
 import payoutController from '../controller/Consultation/payout.controller.js'
 import consultationSettingsController from '../controller/Consultation/consultationSettings.controller.js'
@@ -98,6 +99,11 @@ import {
     sessionIdSchema,
     getSessionsQuerySchema
 } from '../schema/session.schema.js'
+import {
+    markPaymentReceivedSchema,
+    updatePaymentDetailsSchema,
+    getSessionsQuerySchema as getAdminSessionsQuerySchema
+} from '../schema/adminSession.schema.js'
 import {
     createPayoutRequestSchema,
     approvePayoutSchema,
@@ -812,6 +818,38 @@ router.patch(
     validateRequest(payoutIdSchema, 'params'),
     validateRequest(rejectPayoutSchema),
     payoutController.rejectPayout
+)
+
+router.get('/admin/sessions/health', adminSessionController.self)
+router.get(
+    '/admin/sessions',
+    authentication,
+    authorize({ permissions: [EPermission.CONSULTATIONS_READ] }),
+    validateRequest(getAdminSessionsQuerySchema, 'query'),
+    adminSessionController.getAllSessions
+)
+router.get(
+    '/admin/sessions/:id',
+    authentication,
+    authorize({ permissions: [EPermission.CONSULTATIONS_READ] }),
+    validateRequest(sessionIdSchema, 'params'),
+    adminSessionController.getSessionById
+)
+router.patch(
+    '/admin/sessions/:id/mark-payment',
+    authentication,
+    authorize({ permissions: [EPermission.CONSULTATIONS_UPDATE] }),
+    validateRequest(sessionIdSchema, 'params'),
+    validateRequest(markPaymentReceivedSchema),
+    adminSessionController.markPaymentReceived
+)
+router.patch(
+    '/admin/sessions/:id/payment',
+    authentication,
+    authorize({ permissions: [EPermission.CONSULTATIONS_UPDATE] }),
+    validateRequest(sessionIdSchema, 'params'),
+    validateRequest(updatePaymentDetailsSchema),
+    adminSessionController.updatePaymentDetails
 )
 
 router.get('/consultation-settings/health', consultationSettingsController.self)
