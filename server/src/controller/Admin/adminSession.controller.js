@@ -1,4 +1,5 @@
 import sessionModel from '../../models/session.model.js'
+import specialistModel from '../../models/specialist.model.js'
 import responseMessage from '../../constant/responseMessage.js'
 import httpError from '../../util/httpError.js'
 import httpResponse from '../../util/httpResponse.js'
@@ -73,7 +74,7 @@ export default {
             const { id } = req.params
             const { sessionAmount, paymentMethod, paymentNotes } = req.body
 
-            const session = await sessionModel.findById(id).populate('specialist', 'commissionPercentage')
+            const session = await sessionModel.findById(id).populate('specialist')
 
             if (!session) {
                 return httpError(next, new Error('Session not found'), req, 404)
@@ -96,6 +97,15 @@ export default {
 
             await session.save()
 
+            // Update specialist's total earnings
+            if (session.specialistEarning > 0 && session.specialist) {
+                const specialist = await specialistModel.findById(session.specialist._id)
+                if (specialist) {
+                    specialist.addEarnings(session.specialistEarning)
+                    await specialist.save()
+                }
+            }
+
             httpResponse(req, res, 200, responseMessage.UPDATED, {
                 sessionId: session._id,
                 sessionAmount: session.sessionAmount,
@@ -114,11 +124,14 @@ export default {
             const { id } = req.params
             const { sessionAmount, paymentMethod, paymentNotes } = req.body
 
-            const session = await sessionModel.findById(id).populate('specialist', 'commissionPercentage')
+            const session = await sessionModel.findById(id).populate('specialist')
 
             if (!session) {
                 return httpError(next, new Error('Session not found'), req, 404)
             }
+
+            // Store old earning to calculate difference
+            const oldEarning = session.specialistEarning || 0
 
             if (sessionAmount !== undefined) {
                 session.sessionAmount = sessionAmount
@@ -133,6 +146,19 @@ export default {
             if (paymentNotes !== undefined) session.paymentNotes = paymentNotes
 
             await session.save()
+
+            // Update specialist's total earnings if amount changed and payment already received
+            if (session.paymentReceived && sessionAmount !== undefined && session.specialist) {
+                const earningDifference = session.specialistEarning - oldEarning
+
+                if (earningDifference !== 0) {
+                    const specialist = await specialistModel.findById(session.specialist._id)
+                    if (specialist) {
+                        specialist.addEarnings(earningDifference)
+                        await specialist.save()
+                    }
+                }
+            }
 
             httpResponse(req, res, 200, responseMessage.UPDATED, {
                 sessionId: session._id,
