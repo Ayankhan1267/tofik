@@ -22,6 +22,7 @@ const PayoutsTable = ({ status, page, setPage }) => {
     const StatusBadge = ({ status }) => {
         const variant = {
             pending: 'default',
+            approved: 'info',
             paid: 'success',
             rejected: 'destructive',
         }[status];
@@ -86,16 +87,21 @@ const PayoutHistory = () => {
     const [pendingPage, setPendingPage] = useState(1);
     const [paidPage, setPaidPage] = useState(1);
     const [rejectedPage, setRejectedPage] = useState(1);
+    const [approvedPage, setApprovedPage] = useState(1);
 
     return (
         <Tabs defaultValue="pending">
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
                 <TabsTrigger value="pending">Pending</TabsTrigger>
+                <TabsTrigger value="approved">Approved</TabsTrigger>
                 <TabsTrigger value="paid">Paid</TabsTrigger>
                 <TabsTrigger value="rejected">Rejected</TabsTrigger>
             </TabsList>
             <TabsContent value="pending">
                 <PayoutsTable status="pending" page={pendingPage} setPage={setPendingPage} />
+            </TabsContent>
+            <TabsContent value="approved">
+                <PayoutsTable status="approved" page={approvedPage} setPage={setApprovedPage} />
             </TabsContent>
             <TabsContent value="paid">
                 <PayoutsTable status="paid" page={paidPage} setPage={setPaidPage} />

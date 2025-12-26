@@ -20,7 +20,7 @@ const ScheduleStep = ({ onNext, onBack, formData }) => {
 
         for (let i = 0; i < 7; i++) {
             const date = new Date(today)
-            date.setDate(today.getDate() + i)
+            date.setDate(today.getDate() + 1 + i) // Start from tomorrow
 
             days.push({
                 day: dayNames[date.getDay()],
@@ -35,13 +35,13 @@ const ScheduleStep = ({ onNext, onBack, formData }) => {
     const dates = generateNext7Days()
 
     useEffect(() => {
-        // Set initial date to tomorrow if not already set
-        if (!selectedDate && dates.length > 1) {
-            setSelectedDate(dates[1].fullDate)
+        // Set initial date to the first available date if not already set
+        if (!selectedDate && dates.length > 0) {
+            setSelectedDate(dates[0].fullDate);
         }
-    }, [])
+    }, [selectedDate, dates]);
 
-        const timeSlots = [
+    const timeSlots = [
             '10:00', '10:30', '11:00', '11:30', '12:00', '12:30',
             '13:00', '13:30', '15:00', '15:30', '16:00', '16:30',
             '17:00', '17:30', '18:00', '18:30', '19:00'
