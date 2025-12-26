@@ -106,12 +106,12 @@ const ScheduleStep = ({ onNext, onBack, formData }) => {
                     Consultation
                 </h1>
 
-                <div className="space-y-8 bg-gray-50 p-8 rounded-lg border border-gray-200 ">
+                <div className="space-y-8 bg-gray-50 md:p-8 p-2 rounded-lg border border-gray-200 ">
                     {/* Date Selection */}
                     <div>
                         <h3 className="text-lg font-medium text-gray-900 mb-6 text-left">What date works best?</h3>
-                        <div className="bg-gray-50 p-4 rounded-xl border">
-                            <div className="grid grid-cols-7 gap-2">
+                        <div className="bg-gray-50 p-2 md:p-4 rounded-xl border">
+                            <div className="grid grid-cols-7 max-md:grid-cols-3 gap-2">
                                 {dates.map((date, index) => (
                                     <button
                                         key={index}
