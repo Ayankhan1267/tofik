@@ -609,7 +609,7 @@ const AddressSelection = ({ onBack, onSubmit }) => {
                         className="w-full bg-primary hover:bg-primary/90 text-white py-4 rounded-lg font-medium text-md">
                         {paymentMethod === 'cod' ? (
                             <>
-                                <DollarSign className="h-4 w-4 mr-2" />
+                                <IndianRupeeIcon className="h-4 w-4 mr-2" />
                                 PLACE ORDER
                             </>
                         ) : (
