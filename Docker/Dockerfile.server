@@ -22,7 +22,7 @@ CMD ["npm", "run", "dev"]
 FROM server-base AS server-qa
 
 # Install only production dependencies
-RUN npm ci --only=production
+RUN npm ci --omit=dev
 
 # Now copy server source code
 COPY server .
@@ -43,7 +43,7 @@ CMD ["node", "src/server.js"]
 FROM server-base AS server-production
 
 # Install only production dependencies
-RUN npm ci --only=production
+RUN npm ci --omit=dev
 
 # Now copy server source code
 COPY server .
