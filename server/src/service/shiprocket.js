@@ -4,13 +4,26 @@ import config from '../config/config.js'
 export default {
     async getToken() {
         try {
+            console.log('=== SHIPROCKET AUTH DEBUG ===')
+            console.log('API URL:', config.shiprocket.apiUrl)
+            console.log('Email:', config.shiprocket.email)
+            console.log('Email type:', typeof config.shiprocket.email)
+            console.log('Email length:', config.shiprocket.email?.length)
+            console.log('Password:', config.shiprocket.password?.substring(0, 10) + '...')
+            console.log('Password type:', typeof config.shiprocket.password)
+            console.log('Password length:', config.shiprocket.password?.length)
+            console.log('Has quotes?', config.shiprocket.email?.startsWith('"') || config.shiprocket.password?.startsWith('"'))
+
             const response = await axios.post(`${config.shiprocket.apiUrl}/auth/login`, {
                 email: config.shiprocket.email,
                 password: config.shiprocket.password
             })
 
+            console.log('✅ ShipRocket authentication successful')
             return response.data.token
         } catch (err) {
+            console.error('❌ ShipRocket authentication failed')
+            console.error('Error:', err.response?.data || err.message)
             throw new Error(`Failed to authenticate with error: ${err.response?.data?.message || err.message}`)
         }
     },
