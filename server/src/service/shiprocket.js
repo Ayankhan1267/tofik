@@ -17,21 +17,6 @@ export default {
 
     async createOrder(orderData, token) {
         try {
-
-            if (config.env !== 'production') {
-                return {
-                    order_id: Math.floor(Math.random() * 1000000),
-                    channel_order_id: `dummy_${orderData.order_id}`,
-                    shipment_id: Math.floor(Math.random() * 1000000),
-                    status: "NEW",
-                    status_code: 1,
-                    onboarding_completed_now: 0,
-                    awb_code: `DUMMY${Math.floor(Math.random() * 100000000)}`,
-                    courier_company_id: 1,
-                    courier_name: "Dummy Courier"
-                }
-            }
-
             const response = await axios.post(`${config.shiprocket.apiUrl}/orders/create/adhoc`, orderData, {
                 headers: { Authorization: `Bearer ${token}` }
             })
