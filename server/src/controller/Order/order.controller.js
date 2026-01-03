@@ -252,10 +252,6 @@ export default {
                     } = shiprocketResponse
 
                     order.status = EOrderStatus.PROCESSING
-                    order.payment = {
-                        method: "cod",
-                        status: "success"
-                    }
                     order.trackingDetails = {
                         order_id,
                         channel_order_id,
@@ -266,9 +262,26 @@ export default {
                         awb_code,
                         courier_company_id,
                         courier_name,
-                        shippedAt: new Date(),
-
+                        shippedAt: new Date()
                     }
+
+                    // Deduct stock for COD orders after successful shiprocket order creation
+                    for (const item of order.items) {
+                        const product = await productModel.findById(item.product)
+                        if (product) {
+                            const variant = product.variants.id(item.variant.variantId)
+                            if (variant) {
+                                variant.stock -= item.quantity
+                                await product.save()
+                            }
+                        }
+                    }
+
+                    // Update coupon usage count
+                    if (order.couponUsed) {
+                        await couponModel.findByIdAndUpdate(order.couponUsed.coupon, { $inc: { usedCount: 1 } })
+                    }
+
                     await order.save()
                 } catch (shiprocketError) {
                     console.error('Shiprocket order creation failed for COD:', shiprocketError)
