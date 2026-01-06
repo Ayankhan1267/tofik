@@ -165,7 +165,7 @@ const BasicDetailsStep = ({ onNext, onBack, formData }) => {
                     </div>
 
                     {/* Address */}
-                    <div>
+                    {/* <div>
                         <label className="block text-lg font-medium text-gray-900 mb-3">
                             Address <span className="text-red-500">*</span>
                         </label>
@@ -214,7 +214,7 @@ const BasicDetailsStep = ({ onNext, onBack, formData }) => {
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div> */}
 
                     {/* Description */}
                     <div>
