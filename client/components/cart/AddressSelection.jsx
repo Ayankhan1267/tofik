@@ -10,6 +10,7 @@ import { useGetProfile, useAddAddress, useUpdateAddress } from '@/hooks/useAuth'
 import useUserStore from '@/store/userStore'
 import useCartStore from '@/store/cartStore'
 import { toast } from 'sonner'
+import { apiClient } from '@/lib/api' // Import apiClient
 
 const AddressSelection = ({ onBack, onSubmit }) => {
     const { user } = useUserStore()
@@ -35,6 +36,7 @@ const AddressSelection = ({ onBack, onSubmit }) => {
         email: ''
     })
     const [errors, setErrors] = useState({})
+    const [isFetchingPincode, setIsFetchingPincode] = useState(false)
 
     // Initialize addresses and user data
     useEffect(() => {
@@ -64,32 +66,48 @@ const AddressSelection = ({ onBack, onSubmit }) => {
 
     // Fetch city and state from pincode
     useEffect(() => {
-        const fetchCityAndState = async () => {
+        const fetchPincodeData = async () => {
             if (formData.pincode.length === 6) {
+                setIsFetchingPincode(true)
                 try {
-                    const response = await fetch(`https://api.postalpincode.in/pincode/${formData.pincode}`)
-                    const data = await response.json()
-
-                    if (data && data[0].Status === 'Success') {
-                        const postOffice = data[0].PostOffice[0]
-                        handleInputChange('city', postOffice.District)
-                        handleInputChange('state', postOffice.State)
-                        console.log('✅ Fetched state:', postOffice.State)
-                        console.log('✅ Fetched district:', postOffice.District)
+                    const result = await apiClient.get(`/pincode/${formData.pincode}`)
+                    if (result.success) {
+                        const postOffice = result.data[0].PostOffice[0]
+                        setFormData((prev) => ({
+                            ...prev,
+                            city: postOffice.District,
+                            state: postOffice.State
+                        }))
                     } else {
-                        toast.error('Invalid Pincode. City and State not found.')
-                        handleInputChange('city', '')
-                        handleInputChange('state', '')
+                        toast.error(result.message || 'Invalid Pincode. City and State not found.')
+                        setFormData((prev) => ({
+                            ...prev,
+                            city: '',
+                            state: ''
+                        }))
                     }
                 } catch (error) {
                     console.error('Failed to fetch pincode data:', error)
-                    toast.error('Could not fetch city and state for the pincode.')
+                    toast.error(error.message || 'Could not fetch city and state for the pincode.')
+                    setFormData((prev) => ({
+                        ...prev,
+                        city: '',
+                        state: ''
+                    }))
+                } finally {
+                    setIsFetchingPincode(false)
                 }
+            } else if (formData.pincode.length < 6 && (formData.city || formData.state)) {
+                // Clear city and state if pincode is incomplete
+                setFormData((prev) => ({
+                    ...prev,
+                    city: '',
+                    state: ''
+                }))
             }
         }
 
-        fetchCityAndState()
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        fetchPincodeData()
     }, [formData.pincode])
 
     const handleInputChange = (field, value) => {
@@ -492,7 +510,6 @@ const AddressSelection = ({ onBack, onSubmit }) => {
                                         }`}>
                                     <option value="">Select State*</option>
                                     {[
-                                    // --- 28 STATES ---
                                     'Andhra Pradesh',
                                     'Arunachal Pradesh',
                                     'Assam',
@@ -521,16 +538,14 @@ const AddressSelection = ({ onBack, onSubmit }) => {
                                     'Uttar Pradesh',
                                     'Uttarakhand',
                                     'West Bengal',
-
-                                    // --- 8 UNION TERRITORIES ---
-                                    'Andaman & Nicobar',
+                                    'Andaman and Nicobar Islands',
                                     'Chandigarh',
-                                    'Dadra & Nagar Haveli',
+                                    'Dadra and Nagar Haveli and Daman and Diu',
                                     'Delhi',
-                                    'Jammu & Kashmir',
+                                    'Jammu and Kashmir',
                                     'Ladakh',
                                     'Lakshadweep',
-                                    'Puducherry'
+                                    'Puducherry',
                                     ].map((state) => (
                                         <option
                                             key={state}
