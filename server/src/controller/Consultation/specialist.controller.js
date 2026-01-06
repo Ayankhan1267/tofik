@@ -18,14 +18,24 @@ export default {
         try {
             const { name, email, phoneNumber, profilePhoto, commissionPercentage } = req.body
 
-            const existingUser = await userModel.findOne({ email })
-            if (existingUser) {
+            const existingUserByEmail = await userModel.findOne({ email })
+            if (existingUserByEmail) {
                 return httpError(next, new Error(responseMessage.AUTH.ALREADY_EXIST('User', email)), req, 400)
             }
 
-            const existingSpecialist = await specialistModel.findOne({ email })
-            if (existingSpecialist) {
+            const existingUserByPhone = await userModel.findOne({ phoneNumber })
+            if (existingUserByPhone) {
+                return httpError(next, new Error(responseMessage.customMessage('User with this phone number already exists')), req, 400)
+            }
+
+            const existingSpecialistByEmail = await specialistModel.findOne({ email })
+            if (existingSpecialistByEmail) {
                 return httpError(next, new Error(responseMessage.customMessage('Specialist with this email already exists')), req, 400)
+            }
+
+            const existingSpecialistByPhone = await specialistModel.findOne({ phoneNumber })
+            if (existingSpecialistByPhone) {
+                return httpError(next, new Error(responseMessage.customMessage('Specialist with this phone number already exists')), req, 400)
             }
 
             const user = await userModel.create({
@@ -113,11 +123,36 @@ export default {
             const { id } = req.params
             const updates = req.body
 
-            const specialist = await specialistModel.findByIdAndUpdate(id, updates, { new: true })
-
+            const specialist = await specialistModel.findById(id)
             if (!specialist) {
                 return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Specialist')), req, 404)
             }
+
+            if (updates.email && updates.email !== specialist.email) {
+                const existingUserByEmail = await userModel.findOne({ email: updates.email })
+                if (existingUserByEmail) {
+                    return httpError(next, new Error(responseMessage.customMessage('User with this email already exists')), req, 400)
+                }
+
+                const existingSpecialistByEmail = await specialistModel.findOne({ email: updates.email, _id: { $ne: id } })
+                if (existingSpecialistByEmail) {
+                    return httpError(next, new Error(responseMessage.customMessage('Specialist with this email already exists')), req, 400)
+                }
+            }
+
+            if (updates.phoneNumber && updates.phoneNumber !== specialist.phoneNumber) {
+                const existingUserByPhone = await userModel.findOne({ phoneNumber: updates.phoneNumber })
+                if (existingUserByPhone) {
+                    return httpError(next, new Error(responseMessage.customMessage('User with this phone number already exists')), req, 400)
+                }
+
+                const existingSpecialistByPhone = await specialistModel.findOne({ phoneNumber: updates.phoneNumber, _id: { $ne: id } })
+                if (existingSpecialistByPhone) {
+                    return httpError(next, new Error(responseMessage.customMessage('Specialist with this phone number already exists')), req, 400)
+                }
+            }
+
+            const updatedSpecialist = await specialistModel.findByIdAndUpdate(id, updates, { new: true })
 
             if (updates.email || updates.phoneNumber || updates.name) {
                 const userUpdates = {}
@@ -127,10 +162,10 @@ export default {
                     userUpdates.firstName = updates.name.split(' ')[0]
                     userUpdates.lastName = updates.name.split(' ').slice(1).join(' ') || ''
                 }
-                await userModel.findByIdAndUpdate(specialist.user, userUpdates)
+                await userModel.findByIdAndUpdate(updatedSpecialist.user, userUpdates)
             }
 
-            httpResponse(req, res, 200, responseMessage.UPDATED, specialist)
+            httpResponse(req, res, 200, responseMessage.UPDATED, updatedSpecialist)
         } catch (err) {
             httpError(next, err, req, 500)
         }

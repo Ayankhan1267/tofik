@@ -2,6 +2,7 @@ import responseMessage from '../../constant/responseMessage.js'
 import httpError from '../../util/httpError.js'
 import httpResponse from '../../util/httpResponse.js'
 import userModel from '../../models/user.model.js'
+import specialistModel from '../../models/specialist.model.js'
 import { ADMIN_ROLES, ROLE_PERMISSIONS } from '../../constant/rolePermissions.js'
 import mongoose from 'mongoose'
 
@@ -99,12 +100,10 @@ const teamController = {
         try {
             const { firstName, lastName, email, phoneNumber, role } = req.body
 
-
             if (!ADMIN_ROLES.includes(role)) {
                 return httpError(next, new Error('Invalid role specified'), req, 400)
             }
 
-            // Normalize phone number to match auth controller format
             const normalizedPhoneNumber = phoneNumber.replace(/\s+/g, '').replace(/[^\d+]/g, '')
 
             const existingUser = await userModel.findOne({
@@ -117,6 +116,18 @@ const teamController = {
 
             if (existingUser) {
                 return httpError(next, new Error('User with this email or phone already exists'), req, 400)
+            }
+
+            const existingSpecialist = await specialistModel.findOne({
+                $or: [
+                    { email: email },
+                    { phoneNumber: phoneNumber },
+                    { phoneNumber: normalizedPhoneNumber }
+                ]
+            })
+
+            if (existingSpecialist) {
+                return httpError(next, new Error('Specialist with this email or phone already exists'), req, 400)
             }
 
             const newTeamMember = new userModel({
@@ -168,10 +179,14 @@ const teamController = {
                 if (existingUser) {
                     return httpError(next, new Error('Email already in use'), req, 400)
                 }
+
+                const existingSpecialist = await specialistModel.findOne({ email })
+                if (existingSpecialist) {
+                    return httpError(next, new Error('Email already in use by specialist'), req, 400)
+                }
             }
 
             if (phoneNumber && phoneNumber !== teamMember.phoneNumber) {
-                // Normalize phone number for consistency
                 const normalizedPhoneNumber = phoneNumber.replace(/\s+/g, '').replace(/[^\d+]/g, '')
                 const existingUser = await userModel.findOne({
                     $or: [
@@ -181,6 +196,16 @@ const teamController = {
                 })
                 if (existingUser) {
                     return httpError(next, new Error('Phone number already in use'), req, 400)
+                }
+
+                const existingSpecialist = await specialistModel.findOne({
+                    $or: [
+                        { phoneNumber },
+                        { phoneNumber: normalizedPhoneNumber }
+                    ]
+                })
+                if (existingSpecialist) {
+                    return httpError(next, new Error('Phone number already in use by specialist'), req, 400)
                 }
             }
 
