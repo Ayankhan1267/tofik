@@ -29,25 +29,59 @@ const RoleRedirect = ({ children }) => {
 
         // Check if the current path is a public-facing path
         // and not part of the admin or specialist dashboards.
-        const isPublicPath = !pathname.startsWith('/admin') && !pathname.startsWith('/specialist');
+        const isAdminUser = adminRoles.includes(user.role);
+        const isSpecialistUser = user.role === 'skin-specialist';
 
-        if (isPublicPath) {
-            if (isAdmin) {
-                router.replace('/admin');
-            } else if (isSpecialist) {
-                router.replace('/specialist');
+        const isOnAdminPath = pathname.startsWith('/admin');
+        const isOnSpecialistPath = pathname.startsWith('/specialist');
+        const isOnPublicPath = !isOnAdminPath && !isOnSpecialistPath;
+
+        if (isAuthenticated && user) { // Only proceed if authentication state is resolved and user object is available
+            if (isAdminUser) {
+                if (isOnPublicPath || isOnSpecialistPath) {
+                    router.replace('/admin');
+                }
+            } else if (isSpecialistUser) {
+                if (isOnPublicPath || isOnAdminPath) {
+                    router.replace('/specialist');
+                }
+            } else { // Not isAdminUser and not isSpecialistUser
+                if (isOnAdminPath || isOnSpecialistPath) {
+                    router.replace('/'); // Redirect to home or a suitable public page
+                }
             }
         }
         
     }, [user, isAuthenticated, isLoading, pathname, router]);
 
-    // Render children only if the user is not a privileged user on a public path.
-    // This prevents a flash of public content before redirection.
-    const isPrivilegedUser = adminRoles.includes(user?.role) || user?.role === 'skin-specialist';
-    const isPublicPath = !pathname.startsWith('/admin') && !pathname.startsWith('/specialist');
+    // Determine if a redirection is imminent based on user role and current path.
+    const isAdminUser = adminRoles.includes(user?.role);
+    const isSpecialistUser = user?.role === 'skin-specialist';
 
-    if (!isLoading && isPrivilegedUser && isPublicPath) {
-        // Render a loading state or null while redirecting
+    const isOnAdminPath = pathname.startsWith('/admin');
+    const isOnSpecialistPath = pathname.startsWith('/specialist');
+    const isOnPublicPath = !isOnAdminPath && !isOnSpecialistPath;
+
+    let shouldRenderSpinner = false;
+
+    if (!isLoading && isAuthenticated && user) { // Only evaluate spinner if auth state is resolved
+        if (isAdminUser) {
+            if (isOnPublicPath || isOnSpecialistPath) {
+                shouldRenderSpinner = true;
+            }
+        } else if (isSpecialistUser) {
+            if (isOnPublicPath || isOnAdminPath) {
+                shouldRenderSpinner = true;
+            }
+        } else { // Not isAdminUser and not isSpecialistUser
+            if (isOnAdminPath || isOnSpecialistPath) {
+                shouldRenderSpinner = true;
+            }
+        }
+    }
+
+    if (!isLoading && shouldRenderSpinner) {
+        // Render a loading state to prevent flash of content before redirection
         return (
             <div className="flex h-screen w-full items-center justify-center">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900" />

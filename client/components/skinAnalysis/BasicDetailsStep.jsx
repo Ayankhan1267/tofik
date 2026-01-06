@@ -28,35 +28,35 @@ const BasicDetailsStep = ({ onNext, onBack, formData }) => {
     const [isFetchingPincode, setIsFetchingPincode] = useState(false)
 
     // Effect to fetch city/state from pincode
-    useEffect(() => {
-        const fetchPincodeData = async () => {
-            if (data.address.pincode.length === 6) {
-                setIsFetchingPincode(true);
-                try {
-                    const result = await apiClient.get(`/pincode/${data.address.pincode}`);
-                    if (result.success) {
-                        const postOffice = result.data[0].PostOffice[0];
-                        setData(prev => ({
-                            ...prev,
-                            address: {
-                                ...prev.address,
-                                city: postOffice.District,
-                                state: postOffice.State
-                            }
-                        }));
-                    } else {
-                        toast.error(result.message || 'Invalid Pincode. City and State not found.');
-                    }
-                } catch (error) {
-                    console.error('Failed to fetch pincode data:', error);
-                    toast.error(error.message || 'Could not fetch city and state for the pincode.');
-                } finally {
-                    setIsFetchingPincode(false);
-                }
-            }
-        };
-        fetchPincodeData();
-    }, [data.address.pincode]);
+    // useEffect(() => {
+    //     const fetchPincodeData = async () => {
+    //         if (data.address.pincode.length === 6) {
+    //             setIsFetchingPincode(true);
+    //             try {
+    //                 const result = await apiClient.get(`/pincode/${data.address.pincode}`);
+    //                 if (result.success) {
+    //                     const postOffice = result.data[0].PostOffice[0];
+    //                     setData(prev => ({
+    //                         ...prev,
+    //                         address: {
+    //                             ...prev.address,
+    //                             city: postOffice.District,
+    //                             state: postOffice.State
+    //                         }
+    //                     }));
+    //                 } else {
+    //                     toast.error(result.message || 'Invalid Pincode. City and State not found.');
+    //                 }
+    //             } catch (error) {
+    //                 console.error('Failed to fetch pincode data:', error);
+    //                 toast.error(error.message || 'Could not fetch city and state for the pincode.');
+    //             } finally {
+    //                 setIsFetchingPincode(false);
+    //             }
+    //         }
+    //     };
+    //     fetchPincodeData();
+    // }, [data.address.pincode]);
 
 
     const handleChange = (field, value) => {
@@ -90,18 +90,18 @@ const BasicDetailsStep = ({ onNext, onBack, formData }) => {
             newErrors.age = 'Please enter a valid age'
         }
 
-        if (!address.street.trim()) {
-            newErrors.street = 'Street is required'
-        } else if (address.street.trim().length < 16) {
-            newErrors.street = 'Street must be at least 16 characters long'
-        }
-        if (!address.city.trim()) newErrors.city = 'City is required'
-        if (!address.state.trim()) newErrors.state = 'State is required'
-        if (!address.pincode.trim()) {
-            newErrors.pincode = 'Pincode is required'
-        } else if (!/^\d{6}$/.test(address.pincode.trim())) {
-             newErrors.pincode = 'Please enter a valid 6-digit pincode'
-        }
+        // if (!address.street.trim()) {
+        //     newErrors.street = 'Street is required'
+        // } else if (address.street.trim().length < 16) {
+        //     newErrors.street = 'Street must be at least 16 characters long'
+        // }
+        // if (!address.city.trim()) newErrors.city = 'City is required'
+        // if (!address.state.trim()) newErrors.state = 'State is required'
+        // if (!address.pincode.trim()) {
+        //     newErrors.pincode = 'Pincode is required'
+        // } else if (!/^\d{6}$/.test(address.pincode.trim())) {
+        //      newErrors.pincode = 'Please enter a valid 6-digit pincode'
+        // }
 
         if (!description.trim()) newErrors.description = 'Description is required'
 
