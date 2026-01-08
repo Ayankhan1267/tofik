@@ -34,7 +34,12 @@ import {
 } from '@/components/ui/dropdown-menu'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { useSpecialists, useDeleteSpecialist, useToggleSpecialistStatus } from '@/hooks/useSpecialists'
+import {
+    useSpecialists,
+    useDeleteSpecialist,
+    useToggleSpecialistStatus,
+    useSpecialistStats
+} from '@/hooks/useSpecialists'
 
 export default function SpecialistManagement() {
     const [searchTerm, setSearchTerm] = useState('')
@@ -50,6 +55,7 @@ export default function SpecialistManagement() {
     }), [page, limit, searchTerm, statusFilter])
 
     const { data, isLoading, error } = useSpecialists(queryParams)
+    const { data: stats, isLoading: statsLoading } = useSpecialistStats()
     const deleteSpecialist = useDeleteSpecialist()
     const toggleStatus = useToggleSpecialistStatus()
 
@@ -89,10 +95,13 @@ export default function SpecialistManagement() {
         )
     }
 
-    const activeSpecialists = specialists.filter(s => s.isActive).length
-    const totalEarnings = specialists.reduce((sum, s) => sum + (s.totalEarnings || 0), 0)
-    const totalSessions = specialists.reduce((sum, s) => sum + (s.completedSessions || 0), 0)
-    const totalPatients = specialists.reduce((sum, s) => sum + (s.totalPatients || 0), 0)
+    const statCards = [
+        { "title": "Total Specialists", "value": stats?.totalSpecialists, "icon": <Users /> },
+        { "title": "Active Specialists", "value": stats?.activeSpecialists, "icon": <UserCheck />, "color": "text-green-600" },
+        { "title": "Total Sessions", "value": stats?.totalSessions, "icon": <CheckCircle2 />, "color": "text-blue-600" },
+        { "title": "Total Patients", "value": stats?.totalPatients, "icon": <Users />, "color": "text-purple-600" },
+        { "title": "Total Earnings", "value": `₹${(stats?.totalEarnings || 0).toLocaleString()}`, "icon": <IndianRupee />, "color": "text-teal-600" }
+    ]
 
     return (
         <RoleGuard requiredRoles={[USER_ROLES.ADMIN, USER_ROLES.SITE_ADMIN]}>
@@ -113,48 +122,20 @@ export default function SpecialistManagement() {
 
                 {/* Stats Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-gray-600">Total Specialists</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-gray-900">{specialists.length}</div>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-gray-600">Active Specialists</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-green-600">{activeSpecialists}</div>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-gray-600">Total Sessions</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-blue-600">{totalSessions}</div>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-gray-600">Total Patients</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-purple-600">{totalPatients}</div>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardTitle className="text-sm font-medium text-gray-600">Total Earnings</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-teal-600">
-                                ₹{totalEarnings.toLocaleString()}
-                            </div>
-                        </CardContent>
-                    </Card>
+                    {statCards.map((card, index) => (
+                        <Card key={index}>
+                            <CardHeader className="pb-2">
+                                <CardTitle className="text-sm font-medium text-gray-600">{card.title}</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                {statsLoading ? (
+                                    <div className="h-8 w-full bg-gray-200 rounded animate-pulse" />
+                                ) : (
+                                    <div className={`text-2xl font-bold ${card.color || 'text-gray-900'}`}>{card.value ?? 0}</div>
+                                )}
+                            </CardContent>
+                        </Card>
+                    ))}
                 </div>
 
                 {/* Filters */}

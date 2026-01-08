@@ -1,5 +1,6 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import useUserStore from '@/store/userStore'
 import { useGetProfile } from '@/hooks/useAuth'
@@ -10,12 +11,32 @@ import { USER_ROLES } from '@/lib/rolePermissions'
 
 export default function SpecialistGuard({ children }) {
     const router = useRouter()
-    const { user } = useUserStore()
+    const { user: userFromStore } = useUserStore()
+    const [isClient, setIsClient] = useState(false)
 
-    // useGetProfile will only run if a token exists and provides the validation status
-    const { isLoading, isSuccess } = useGetProfile()
+    useEffect(() => {
+        setIsClient(true)
+    }, [])
 
-    // While the token is being validated, show a loading indicator
+    // useGetProfile provides the live data from the API
+    const { isLoading, isSuccess, data: profileData } = useGetProfile()
+
+    // Prioritize live data from the query, fallback to the store
+    const user = profileData?.data || userFromStore
+
+    // On the server or before the client has mounted, render a consistent loading state
+    if (!isClient) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-50">
+                <div className="flex items-center gap-3">
+                    <Loader2 className="h-6 w-6 animate-spin text-teal-600" />
+                    <span className="text-gray-600">Loading...</span>
+                </div>
+            </div>
+        )
+    }
+
+    // While the token is being validated on the client, show a loading indicator
     if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -28,13 +49,13 @@ export default function SpecialistGuard({ children }) {
     }
 
     // After validation, check if user has specialist role
-    if (isSuccess) {
-        if (user && user.role === USER_ROLES.SKIN_SPECIALIST) {
+    if (isSuccess && user) {
+        if (user.role === USER_ROLES.SKIN_SPECIALIST) {
             return children
         }
 
         // If user is authenticated but not a specialist, show access denied
-        if (user && user.role !== USER_ROLES.SKIN_SPECIALIST) {
+        if (user.role !== USER_ROLES.SKIN_SPECIALIST) {
             return (
                 <div className="min-h-screen flex items-center justify-center bg-gray-50">
                     <Card className="w-full max-w-md">

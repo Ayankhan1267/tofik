@@ -114,6 +114,22 @@ export const useDeleteSpecialist = () => {
     })
 }
 
+export const useSpecialistStats = () => {
+    return useQuery({
+        queryKey: [...specialistKeys.root, 'stats'],
+        queryFn: async () => {
+            try {
+                const res = await specialistService.getSpecialistStats()
+                return res?.data
+            } catch (err) {
+                handleApiError(err)
+                throw err
+            }
+        },
+        refetchOnWindowFocus: false
+    })
+}
+
 export const useToggleSpecialistStatus = () => {
     const updateMutation = useUpdateSpecialist()
 

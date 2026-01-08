@@ -1,13 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import SpecialistGuard from '@/components/specialist/SpecialistGuard'
 import useUserStore from '@/store/userStore'
-import { useLogout } from '@/hooks/useAuth'
+import { useLogout, useGetProfile } from '@/hooks/useAuth'
 import { USER_ROLES } from '@/lib/rolePermissions'
 import {
     LayoutDashboard,
@@ -54,9 +54,17 @@ const sidebarItems = [
 export default function SpecialistLayout({ children }) {
     const router = useRouter()
     const pathname = usePathname()
-    const { user } = useUserStore()
+    const { user: userFromStore } = useUserStore()
     const logoutMutation = useLogout()
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+    const [isClient, setIsClient] = useState(false)
+
+    const { data: profileData } = useGetProfile()
+    const user = profileData?.data || userFromStore
+
+    useEffect(() => {
+        setIsClient(true)
+    }, [])
 
     const handleLogout = async () => {
         try {
@@ -146,6 +154,34 @@ export default function SpecialistLayout({ children }) {
             </div>
         </div>
     )
+
+
+    if (isClient && user && (user.isActive === false || user.isDeleted === true)) {
+        return (
+            <div className="flex h-screen w-screen flex-col items-center justify-center bg-gray-50 p-4 text-center">
+                <Image
+                    src="/images/logo.png"
+                    alt="Logo"
+                    width={150}
+                    height={150}
+                    quality={100}
+                    className="mb-8"
+                />
+                <h1 className="mb-4 text-2xl font-bold text-gray-800">Account Deactivated or Deleted</h1>
+                <p className="mb-6 text-gray-600">
+                    Your account has been deactivated or deleted by the administrator. Please contact support for further assistance.
+                </p>
+                <Button
+                    variant="destructive"
+                    onClick={handleLogout}
+                    disabled={logoutMutation.isPending}
+                >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    {logoutMutation.isPending ? 'Logging out...' : 'Logout'}
+                </Button>
+            </div>
+        )
+    }
 
     return (
         <SpecialistGuard>

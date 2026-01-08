@@ -39,7 +39,8 @@ export const useGetProfile = () => {
         queryFn: authService.getProfile,
         enabled: !!tokenManager.getToken(),
         retry: false,
-        staleTime: 5 * 60 * 1000, // 5 minutes
+        staleTime: 0, // 5 minutes
+        refetchOnWindowFocus: true,
         onSuccess: (data) => {
             if (data?.data) {
                 const user = data.data;
