@@ -138,7 +138,7 @@ const Header = () => {
                     {/* Logo */}
                     <Link
                         href="/"
-                        className="flex-shrink-0 md:flex-none">
+                        className="shrink-0 md:flex-none">
                         <Image
                             src="/images/logo.png"
                             alt="Logo"

@@ -30,5 +30,9 @@ export const specialistService = {
 
     deleteSpecialist: async (specialistId) => {
         return apiClient.delete(`/admin/specialists/${specialistId}`)
+    },
+
+    getSpecialistStats: async () => {
+        return apiClient.get('/admin/specialists/stats')
     }
 }

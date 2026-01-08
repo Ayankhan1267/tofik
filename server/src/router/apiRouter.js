@@ -590,6 +590,12 @@ router.delete(
 )
 
 router.get('/admin/specialists/health', specialistController.self)
+router.get(
+    '/admin/specialists/stats',
+    authentication,
+    authorize({ permissions: [EPermission.SPECIALISTS_READ] }),
+    specialistController.getSpecialistStats
+)
 router.post(
     '/admin/specialists',
     authentication,

@@ -8,17 +8,17 @@ import { Star, Package } from 'lucide-react'
 const OrderHistoryPage = () => {
     // Sample order history data
     const orderHistory = [
-        {
-            id: 1,
-            productName: 'Pure Radiance Oil',
-            price: '₹408',
-            date: 'May 1, 2025',
-            status: 'Delivered',
-            image: '/images/product1.png',
-            rating: 4,
-            canReview: true,
-            variant: '100ml'
-        }
+        // {
+        //     id: 1,
+        //     productName: 'Pure Radiance Oil',
+        //     price: '₹408',
+        //     date: 'May 1, 2025',
+        //     status: 'Delivered',
+        //     image: '/images/product1.png',
+        //     rating: 4,
+        //     canReview: true,
+        //     variant: '100ml'
+        // }
         // Add more order history items
     ]
 

@@ -154,14 +154,20 @@ export default {
 
             const updatedSpecialist = await specialistModel.findByIdAndUpdate(id, updates, { new: true })
 
-            if (updates.email || updates.phoneNumber || updates.name) {
-                const userUpdates = {}
-                if (updates.email) userUpdates.email = updates.email
-                if (updates.phoneNumber) userUpdates.phoneNumber = updates.phoneNumber
-                if (updates.name) {
-                    userUpdates.firstName = updates.name.split(' ')[0]
-                    userUpdates.lastName = updates.name.split(' ').slice(1).join(' ') || ''
-                }
+            // If the user's core details are updated, sync them with the user model
+            const userUpdates = {}
+            if (updates.email) userUpdates.email = updates.email
+            if (updates.phoneNumber) userUpdates.phoneNumber = updates.phoneNumber
+            if (updates.name) {
+                userUpdates.firstName = updates.name.split(' ')[0]
+                userUpdates.lastName = updates.name.split(' ').slice(1).join(' ') || ''
+            }
+            // Also sync the isActive status
+            if (updates.isActive !== undefined) {
+                userUpdates.isActive = updates.isActive
+            }
+
+            if (Object.keys(userUpdates).length > 0) {
                 await userModel.findByIdAndUpdate(updatedSpecialist.user, userUpdates)
             }
 
@@ -188,6 +194,40 @@ export default {
             await userModel.findByIdAndUpdate(specialist.user, { isActive: false })
 
             httpResponse(req, res, 200, responseMessage.DELETED, specialist)
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
+
+    getSpecialistStats: async (req, res, next) => {
+        try {
+            const stats = await specialistModel.aggregate([
+                {
+                    $group: {
+                        _id: null,
+                        totalSpecialists: { $sum: 1 },
+                        activeSpecialists: { $sum: { $cond: ['$isActive', 1, 0] } },
+                        totalEarnings: { $sum: '$totalEarnings' },
+                        totalSessions: { $sum: '$completedSessions' },
+                        totalPatients: { $sum: '$totalPatients' }
+                    }
+                },
+                {
+                    $project: {
+                        _id: 0
+                    }
+                }
+            ])
+
+            const result = stats[0] || {
+                totalSpecialists: 0,
+                activeSpecialists: 0,
+                totalEarnings: 0,
+                totalSessions: 0,
+                totalPatients: 0
+            }
+
+            httpResponse(req, res, 200, responseMessage.SUCCESS, result)
         } catch (err) {
             httpError(next, err, req, 500)
         }
