@@ -107,22 +107,6 @@ export default function SpecialistDashboard() {
         return now.getTime() >= appointmentDateTime.getTime() - 5 * 60 * 1000
     }
 
-    const formatDateTime = (isoString) => {
-        if (!isoString) return { date: '', time: '' }
-        const dateObj = new Date(isoString)
-        const date = dateObj.toLocaleDateString('en-IN', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric'
-        })
-        const time = dateObj.toLocaleTimeString('en-IN', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true
-        })
-        return { date, time }
-    }
-
     const formatDate = (dateString) => {
         if (!dateString) return ''
         return new Date(dateString).toLocaleDateString('en-IN', {
@@ -143,11 +127,22 @@ export default function SpecialistDashboard() {
 
     // Common Session Card Component
     const SessionCard = ({ session, showStartButton = false }) => {
-        const { date, time } = formatDateTime(session.scheduledStartTime);
+        const date = formatDate(session.consultation?.scheduledDate)
+        const time = formatTime12Hour(session.consultation?.scheduledTime)
         const fullName = session.consultation?.fullName || session.user?.firstName ||'user';
         const age = session.consultation?.age || 'N/A';
         const email = session.user?.email || 'N/A';
         const mobileNumber = session.user?.phoneNumber || 'N/A';
+
+        // Construct the correct local datetime string for the 'Start' button logic
+        const getScheduledDateTimeString = () => {
+            const dateStr = session.consultation?.scheduledDate;
+            const timeStr = session.consultation?.scheduledTime;
+            if (!dateStr || !timeStr) return null;
+
+            const datePart = dateStr.substring(0, 10); // "YYYY-MM-DD"
+            return `${datePart}T${timeStr}:00`; // "YYYY-MM-DDTHH:mm:00"
+        }
 
         return (
             <div
@@ -177,7 +172,7 @@ export default function SpecialistDashboard() {
                         <Button
                             size="sm"
                             className="mt-2 bg-teal-600 hover:bg-teal-700"
-                            disabled={!isStartTimeReached(session.scheduledStartTime)}
+                            disabled={!isStartTimeReached(getScheduledDateTimeString())}
                             onClick={() => window.open(session.sessionUrl, '_blank')}
                         >
                             <PlayCircle className="w-4 h-4 mr-1.5" />

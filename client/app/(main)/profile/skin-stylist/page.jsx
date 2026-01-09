@@ -1,24 +1,34 @@
 'use client'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 import { Calendar, Clock, Video } from 'lucide-react'
 import { useUserConsultations, useUserSessions } from '@/hooks/useConsultations'
-import { format, isFuture } from 'date-fns'
+import { format } from 'date-fns'
 
-const formatDateTime = (dateString) => {
-    if (!dateString) return { date: 'N/A', time: 'N/A' }
+const formatDate = (dateString) => {
+    if (!dateString) return 'N/A';
     try {
-        const date = new Date(dateString)
-        return {
-            date: format(date, 'dd-MM-yyyy'),
-            time: format(date, 'p')
-        }
+        return format(new Date(dateString), 'dd-MM-yyyy');
     } catch (error) {
-        console.error('Invalid date string:', dateString, error)
-        return { date: 'Invalid Date', time: 'Invalid Time' }
+        console.error('Invalid date string:', dateString, error);
+        return 'Invalid Date';
     }
-}
+};
+
+const formatTime12Hour = (timeString) => {
+    if (!timeString) return 'N/A';
+    try {
+        const [hours, minutes] = timeString.split(':');
+        const h = parseInt(hours, 10);
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        const displayHour = h % 12 || 12;
+        return `${displayHour.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+    } catch (error) {
+        console.error('Invalid time string:', timeString, error);
+        return 'Invalid Time';
+    }
+};
 
 const TabButton = ({ isActive, onClick, children }) => (
     <button
@@ -43,7 +53,31 @@ const NoData = ({ title, message }) => (
 )
 
 const StartButton = ({ scheduledTime, sessionUrl }) => {
-    const canStart = !isFuture(new Date(scheduledTime))
+    const [canStart, setCanStart] = useState(false);
+
+    useEffect(() => {
+        const isStartTimeReached = () => {
+            if (!scheduledTime) return false;
+            try {
+                const appointmentDateTime = new Date(scheduledTime);
+                // Allow starting a few minutes early, e.g., 5 minutes
+                return new Date().getTime() >= appointmentDateTime.getTime() - 5 * 60 * 1000;
+            } catch {
+                return false;
+            }
+        };
+
+        // Set the initial state on the client after hydration
+        setCanStart(isStartTimeReached());
+
+        // Set up an interval to re-check the time every minute
+        const interval = setInterval(() => {
+            setCanStart(isStartTimeReached());
+        }, 60000);
+
+        // Clean up the interval on component unmount
+        return () => clearInterval(interval);
+    }, [scheduledTime]);
 
     return (
         <Button
@@ -51,7 +85,7 @@ const StartButton = ({ scheduledTime, sessionUrl }) => {
             disabled={!canStart}
             onClick={() => window.open(sessionUrl, '_blank')}
             className="bg-primary hover:bg-primary/90 text-white w-full lg:w-auto"
-            title={!canStart ? `Available at ${formatDateTime(scheduledTime).time}` : 'Start Session'}>
+            title={!canStart ? `Available at ${formatTime12Hour(scheduledTime?.split('T')[1])}` : 'Start Session'}>
             <Video className="h-4 w-4 mr-2" />
             Start now
         </Button>
@@ -59,7 +93,8 @@ const StartButton = ({ scheduledTime, sessionUrl }) => {
 }
 
 const ConsultationCard = ({ consultation }) => {
-    const { date, time } = formatDateTime(consultation.scheduledDate)
+    const date = formatDate(consultation.scheduledDate)
+    const time = formatTime12Hour(consultation.scheduledTime)
 
     return (
         <div className="bg-white border border-gray-200 rounded-lg p-4 lg:p-6 hover:shadow-sm transition-shadow duration-200">
@@ -87,7 +122,7 @@ const ConsultationCard = ({ consultation }) => {
                 <div className="flex flex-col lg:items-end gap-3">
                     <div className="text-left lg:text-right">
                         <p className="text-sm text-gray-600">Requested Date: {date}</p>
-                        <p className="text-sm text-gray-600">Requested Time: {consultation.scheduledTime}</p>
+                        <p className="text-sm text-gray-600">Requested Time: {time}</p>
                     </div>
                     <Button variant="outline" size="sm" className="cursor-not-allowed">
                         Awaiting Confirmation
@@ -99,7 +134,19 @@ const ConsultationCard = ({ consultation }) => {
 }
 
 const SessionCard = ({ session, isPending = false }) => {
-    const { date, time } = formatDateTime(session.scheduledStartTime)
+    // Use the reliable, nested consultation data
+    const date = formatDate(session.consultation?.scheduledDate)
+    const time = formatTime12Hour(session.consultation?.scheduledTime)
+
+    // Construct the correct local datetime string for the 'Start' button logic
+    const getScheduledDateTimeString = () => {
+        const dateStr = session.consultation?.scheduledDate;
+        const timeStr = session.consultation?.scheduledTime;
+        if (!dateStr || !timeStr) return null;
+
+        const datePart = dateStr.substring(0, 10); // "YYYY-MM-DD"
+        return `${datePart}T${timeStr}:00`; // "YYYY-MM-DDTHH:mm:00"
+    }
 
     return (
         <div className="bg-white border border-gray-200 rounded-lg p-4 lg:p-6 hover:shadow-sm transition-shadow duration-200">
@@ -115,6 +162,7 @@ const SessionCard = ({ session, isPending = false }) => {
                     </div>
                     <div>
                         <h3 className="font-semibold text-gray-900 text-lg">{session.specialist?.name}</h3>
+                        <h3 className="font-semibold text-gray-900 text-xs">{session.consultation?.consultationNumber}</h3>
                         <p className="text-sm text-gray-600">Skin Specialist</p>
                     </div>
                 </div>
@@ -127,7 +175,7 @@ const SessionCard = ({ session, isPending = false }) => {
 
                     <div className="flex flex-col lg:flex-row space-y-2 lg:space-y-0 lg:space-x-2">
                         {session.status === 'scheduled' || session.status === 'in_progress' ? (
-                            <StartButton scheduledTime={session.scheduledStartTime} sessionUrl={session.sessionUrl} />
+                            <StartButton scheduledTime={getScheduledDateTimeString()} sessionUrl={session.sessionUrl} />
                         ) 
                         // : session.status === 'completed' ? (
                         //     <Button size="sm" className="bg-primary hover:bg-primary/90 text-white w-full lg:w-auto">
