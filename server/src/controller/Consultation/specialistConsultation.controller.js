@@ -160,6 +160,23 @@ export default {
                 return httpError(next, new Error(responseMessage.customMessage('You have already rejected this consultation')), req, 400)
             }
 
+            // Check for existing accepted consultation at the same time
+            const existingConsultation = await consultationModel.findOne({
+                assignedSpecialist: specialist._id,
+                status: 'accepted',
+                scheduledDate: consultation.scheduledDate,
+                scheduledTime: consultation.scheduledTime,
+            });
+
+            if (existingConsultation) {
+                return httpError(
+                    next,
+                    new Error('You already have another appointment scheduled for this time.'),
+                    req,
+                    409 // Conflict
+                );
+            }
+
             consultation.acceptBySpecialist(specialist._id)
             await consultation.save()
 

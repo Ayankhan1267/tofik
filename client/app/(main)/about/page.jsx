@@ -10,6 +10,7 @@ const AboutUs = () => {
             {/* Header */}
             <div className="bg-white shadow-sm border-b">
                 <div className="max-w-4xl mx-auto px-4 py-6">
+                    
                     <h1 className="text-3xl font-bold text-gray-900">About Us</h1>
                     <p className="text-gray-600 mt-2">Rabt Naturals – Where Nature Bonds with Skin</p>
                 </div>

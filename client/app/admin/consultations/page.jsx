@@ -77,12 +77,13 @@ export default function AdminConsultationsPage() {
     }
 
     const formatTime = (timeString) => {
-        if (!timeString) return 'N/A'
+        if (!timeString) return 'N/A';
         // Assuming timeString is in "HH:mm" format (24-hour)
-        const [hours, minutes] = timeString.split(':');
-        const date = new Date();
-        date.setHours(parseInt(hours, 10), parseInt(minutes, 10), 0, 0);
-        return format(date, 'h:mm a');
+        const [hourStr, minutes] = timeString.split(':');
+        const hour = parseInt(hourStr, 10);
+        const ampm = hour >= 12 ? 'PM' : 'AM';
+        const formattedHour = hour % 12 || 12; // Convert 0 to 12 for 12 AM
+        return `${formattedHour.toString().padStart(2, '0')}:${minutes} ${ampm}`;
     }
 
     const getStatusBadgeVariant = (status) => {

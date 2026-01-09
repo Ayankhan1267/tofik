@@ -33,7 +33,7 @@ export default {
                 .skip((parseInt(page) - 1) * parseInt(limit))
                 .sort({ scheduledStartTime: -1 })
                 .populate('specialist', 'name profilePhoto')
-                .populate('consultation', 'consultationNumber')
+                .populate('consultation', 'consultationNumber scheduledDate scheduledTime')
 
             const total = await sessionModel.countDocuments(filter)
 

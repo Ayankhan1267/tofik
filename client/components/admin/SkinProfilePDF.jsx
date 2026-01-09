@@ -104,7 +104,8 @@ const generateSkinProfilePDF = async (data, mode = 'complete', logoUrl = null, f
             ['Specialist Name', assignedSpecialist.name || 'N/A'],
             ['Email', assignedSpecialist.email || 'N/A'],
             ['Phone', assignedSpecialist.phoneNumber || 'N/A'],
-            ['Assigned Date', consultation?.acceptedAt ? format(new Date(consultation.acceptedAt), 'MMM dd, yyyy h:mm a') : 'N/A']
+            ['Assigned Date', consultation?.acceptedAt ? format(new Date(consultation.acceptedAt), 'MMM dd, yyyy h:mm a') : 'N/A'],
+            ['Consultation Number', consultation?.consultationNumber || 'N/A']
         ];
 
         autoTable(doc, {
