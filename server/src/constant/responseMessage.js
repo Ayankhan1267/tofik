@@ -59,7 +59,7 @@ export default {
     ERROR: {
         SOMETHING_WENT_WRONG: 'Something went wrong!',
         INTERNAL_SERVER_ERROR: 'Internal server error',
-        NOT_FOUND: (entity) => `${entity} not found`,
+        NOT_FOUND: (entity) => `${entity} not found , Please Book Consultation `,
         ALREADY_EXISTS: (entity) => `${entity} already exists`,
         TOO_MANY_REQUESTS: 'Too many requests! Please try again after some time',
         BAD_REQUEST: 'Bad request',

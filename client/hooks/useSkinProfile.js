@@ -19,6 +19,7 @@ export const useSkinProfile = () => {
                 throw err
             }
         },
-        refetchOnWindowFocus: false
+        retry: false,
+        refetchOnWindowFocus: false,
     })
 }

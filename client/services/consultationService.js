@@ -74,6 +74,11 @@ export const consultationService = {
         return apiClient.post(`/specialist/sessions/${sessionId}/end`);
     },
 
+    // Cancel a session (specialist only)
+    cancelSession: async (sessionId, reason) => {
+        return apiClient.patch(`/specialist/sessions/${sessionId}/cancel`, { reason });
+    },
+
     // Get admin consultations
     getAdminConsultations: async (params = {}) => {
         return apiClient.get(`/admin/consultations${buildQueryString(params)}`);

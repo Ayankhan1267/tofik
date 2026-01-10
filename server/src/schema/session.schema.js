@@ -9,6 +9,10 @@ export const updateSessionStatusSchema = z.object({
     status: z.enum(['scheduled', 'in_progress', 'completed', 'cancelled', 'no_show'])
 })
 
+export const cancelSessionSchema = z.object({
+    reason: z.string().min(1, { message: 'Cancellation reason is required.' })
+})
+
 export const joinSessionSchema = z.object({
     sessionToken: z.string()
 })

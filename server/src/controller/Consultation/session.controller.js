@@ -197,5 +197,41 @@ export default {
         } catch (err) {
             httpError(next, err, req, 500)
         }
+    },
+
+    cancelSession: async (req, res, next) => {
+        try {
+            const { id } = req.params
+            const { reason } = req.body
+            const userId = req.authenticatedUser._id
+
+            const session = await sessionModel.findById(id)
+
+            if (!session) {
+                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Session')), req, 404)
+            }
+
+            const specialist = await specialistModel.findOne({ user: userId })
+
+            if (!specialist || session.specialist.toString() !== specialist._id.toString()) {
+                return httpError(next, new Error(responseMessage.AUTH.FORBIDDEN), req, 403)
+            }
+            if (session.status !== 'scheduled') {
+                return httpError(next, new Error('Session cannot be cancelled'), req, 400)
+            }
+
+            session.cancelSession(reason)
+            await session.save()
+
+            const consultation = await consultationModel.findById(session.consultation)
+            if (consultation) {
+                consultation.cancelConsultation(reason)
+                await consultation.save()
+            }
+
+            httpResponse(req, res, 200, responseMessage.SUCCESS, session)
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
     }
 }

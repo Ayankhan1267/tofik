@@ -16,7 +16,8 @@ import {
     X,
     Check,
     UserCheck,
-    PlayCircle
+    PlayCircle,
+    Ban
 } from 'lucide-react'
 import useUserStore from '@/store/userStore'
 import {
@@ -24,7 +25,8 @@ import {
     usePendingConsultations,
     useAcceptConsultation,
     useRejectConsultation,
-    useSpecialistSessions
+    useSpecialistSessions,
+    useCancelSession
 } from '@/hooks/useConsultations'
 import { toast } from 'sonner'
 
@@ -35,6 +37,7 @@ export default function SpecialistDashboard() {
     const [scheduledPage, setScheduledPage] = useState(1)
     const [inProgressPage, setInProgressPage] = useState(1)
     const [completedPage, setCompletedPage] = useState(1)
+    const [cancelledPage, setCancelledPage] = useState(1)
 
     const limit = 10
 
@@ -63,19 +66,27 @@ export default function SpecialistDashboard() {
         limit,
         status: 'completed'
     })
+    const { data: cancelledData, isLoading: cancelledLoading } = useSpecialistSessions({
+        page: cancelledPage,
+        limit,
+        status: 'cancelled'
+    })
 
     const acceptMutation = useAcceptConsultation()
     const rejectMutation = useRejectConsultation()
+    const cancelMutation = useCancelSession()
 
     const pendingConsultations = pendingData?.consultations || []
     const scheduledSessions = scheduledData?.sessions || []
     const inProgressSessions = inProgressData?.sessions || []
     const completedSessions = completedData?.sessions || []
+    const cancelledSessions = cancelledData?.sessions || []
 
     const pendingPagination = pendingData?.pagination || {}
     const scheduledPagination = scheduledData?.pagination || {}
     const inProgressPagination = inProgressData?.pagination || {}
     const completedPagination = completedData?.pagination || {}
+    const cancelledPagination = cancelledData?.pagination || {}
 
     const handleAccept = async (consultationId) => {
         try {
@@ -99,12 +110,36 @@ export default function SpecialistDashboard() {
         }
     }
 
+    const handleCancel = async (sessionId) => {
+        const reason = window.prompt('Please enter the reason for cancellation:')
+        if (!reason) {
+            toast.error('Reason is required to cancel a session.')
+            return
+        }
+
+        if (!window.confirm('Are you sure you want to cancel this session?')) {
+            return
+        }
+        try {
+            await cancelMutation.mutateAsync({ sessionId, reason })
+        } catch (error) {
+            // Error handled in hook
+        }
+    }
+
     const isStartTimeReached = (startTime) => {
         if (!startTime) return false
         const appointmentDateTime = new Date(startTime)
         const now = new Date()
         // Allow starting a few minutes early, e.g., 5 minutes
         return now.getTime() >= appointmentDateTime.getTime() - 5 * 60 * 1000
+    }
+
+    const canCancelSession = (startTime) => {
+        if (!startTime) return false
+        const appointmentDateTime = new Date(startTime)
+        const now = new Date()
+        return appointmentDateTime.getTime() - now.getTime() > 5 * 60 * 1000
     }
 
     const formatDate = (dateString) => {
@@ -126,7 +161,7 @@ export default function SpecialistDashboard() {
     }
 
     // Common Session Card Component
-    const SessionCard = ({ session, showStartButton = false }) => {
+    const SessionCard = ({ session, showStartButton = false, showCancelButton = false }) => {
         const date = formatDate(session.consultation?.scheduledDate)
         const time = formatTime12Hour(session.consultation?.scheduledTime)
         const fullName = session.consultation?.fullName || session.user?.firstName ||'user';
@@ -168,6 +203,9 @@ export default function SpecialistDashboard() {
                 <div className="text-right">
                     <p className="text-sm text-gray-600 dark:text-gray-400">Date: {date}</p>
                     <p className="text-sm text-gray-600 dark:text-gray-400">Time: {time}</p>
+                    {session.status === 'cancelled' && session.cancellationReason && (
+                        <p className="text-xs text-red-500 mt-1">Reason: {session.cancellationReason}</p>
+                    )}
                     {showStartButton && (
                         <Button
                             size="sm"
@@ -177,6 +215,18 @@ export default function SpecialistDashboard() {
                         >
                             <PlayCircle className="w-4 h-4 mr-1.5" />
                             Start
+                        </Button>
+                    )}
+                    {showCancelButton && (
+                        <Button
+                            size="sm"
+                            variant="destructive"
+                            className="mt-2 ml-2"
+                            disabled={!canCancelSession(getScheduledDateTimeString()) || cancelMutation.isPending}
+                            onClick={() => handleCancel(session._id)}
+                        >
+                            <X className="w-4 h-4 mr-1.5" />
+                            {cancelMutation.isPending ? 'Cancelling...' : 'Cancel'}
                         </Button>
                     )}
                 </div>
@@ -209,10 +259,11 @@ export default function SpecialistDashboard() {
                 </CardHeader>
                 <CardContent>
                     <Tabs defaultValue="scheduled" className="w-full">
-                        <TabsList className="grid w-full grid-cols-3 mb-6">
+                        <TabsList className="grid w-full grid-cols-4 mb-6">
                             <TabsTrigger value="scheduled">Scheduled</TabsTrigger>
                             <TabsTrigger value="in-progress">In-progress</TabsTrigger>
                             <TabsTrigger value="completed">Completed</TabsTrigger>
+                            <TabsTrigger value="cancelled">Cancelled</TabsTrigger>
                         </TabsList>
 
                         {/* Scheduled Sessions */}
@@ -229,7 +280,7 @@ export default function SpecialistDashboard() {
                             ) : (
                                 <>
                                     {scheduledSessions.map((session) => (
-                                        <SessionCard key={session._id} session={session} showStartButton />
+                                        <SessionCard key={session._id} session={session} showStartButton showCancelButton />
                                     ))}
                                     {/* Pagination */}
                                     {scheduledPagination.pages > 1 && (
@@ -348,6 +399,52 @@ export default function SpecialistDashboard() {
                                             </Button>
                                         </div>
                                     </div>
+                                    )}
+                                </>
+                            )}
+                        </TabsContent>
+
+                        {/* Cancelled Sessions */}
+                        <TabsContent value="cancelled" className="space-y-4">
+                            {cancelledLoading ? (
+                                <div className="flex justify-center py-8">
+                                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600" />
+                                </div>
+                            ) : cancelledSessions.length === 0 ? (
+                                <div className="text-center py-8">
+                                    <Ban className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                                    <p className="text-gray-500">No cancelled sessions</p>
+                                </div>
+                            ) : (
+                                <>
+                                    {cancelledSessions.map((session) => (
+                                        <SessionCard key={session._id} session={session} />
+                                    ))}
+                                    {/* Pagination */}
+                                    {cancelledPagination.pages > 1 && (
+                                        <div className="flex items-center justify-between mt-4">
+                                            <p className="text-sm text-gray-600">
+                                                Page {cancelledPage} of {cancelledPagination.pages}
+                                            </p>
+                                            <div className="flex gap-2">
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => setCancelledPage(cancelledPage - 1)}
+                                                    disabled={cancelledPage <= 1}
+                                                >
+                                                    Previous
+                                                </Button>
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() => setCancelledPage(cancelledPage + 1)}
+                                                    disabled={cancelledPage >= cancelledPagination.pages}
+                                                >
+                                                    Next
+                                                </Button>
+                                            </div>
+                                        </div>
                                     )}
                                 </>
                             )}

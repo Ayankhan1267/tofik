@@ -171,6 +171,9 @@ const SessionCard = ({ session, isPending = false }) => {
                     <div className="text-left lg:text-right">
                         <p className="text-sm text-gray-600">Date: {date}</p>
                         <p className="text-sm text-gray-600">Time: {time}</p>
+                        {session.status === 'cancelled' && session.cancellationReason && (
+                            <p className="text-xs text-red-500 mt-1">Reason: {session.cancellationReason}</p>
+                        )}
                     </div>
 
                     <div className="flex flex-col lg:flex-row space-y-2 lg:space-y-0 lg:space-x-2">
@@ -236,13 +239,23 @@ const SkinStylistPage = () => {
         enabled: activeTab === 'completed'
     })
 
+    const {
+        data: cancelledData,
+        isLoading: isCancelledLoading,
+        isFetching: isCancelledFetching
+    } = useUserSessions({
+        ...commonQueryParams,
+        status: 'cancelled',
+        enabled: activeTab === 'cancelled'
+    })
+
     const handleTabClick = (tab) => {
         setActiveTab(tab)
         setPage(1)
     }
 
     const isLoading =
-        isPendingLoading || isUpcomingLoading || isInProgressLoading || isCompletedLoading || isPendingFetching || isUpcomingFetching || isInProgressFetching || isCompletedFetching
+        isPendingLoading || isUpcomingLoading || isInProgressLoading || isCompletedLoading || isCancelledLoading || isPendingFetching || isUpcomingFetching || isInProgressFetching || isCompletedFetching || isCancelledFetching
 
     const renderContent = () => {
         if (isLoading && page === 1) {
@@ -282,6 +295,13 @@ const SkinStylistPage = () => {
                 ) : (
                     <NoData title="No Completed Appointments" message="Your past consultations will appear here." />
                 )
+            case 'cancelled':
+                const cancelledSessions = cancelledData?.sessions || []
+                return cancelledSessions.length > 0 ? (
+                    cancelledSessions.map((s) => <SessionCard key={s._id} session={s} />)
+                ) : (
+                    <NoData title="No Cancelled Appointments" message="Your cancelled consultations will appear here." />
+                )
             default:
                 return null
         }
@@ -291,7 +311,8 @@ const SkinStylistPage = () => {
         upcoming: upcomingData,
         'in-progress': inProgressData,
         pending: pendingData,
-        completed: completedData
+        completed: completedData,
+        cancelled: cancelledData
     }
 
     const hasMore = dataMap[activeTab]?.pagination?.pages > page
@@ -299,7 +320,7 @@ const SkinStylistPage = () => {
     return (
         <div className="p-4 lg:p-6">
             <div className="mb-6">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 bg-gray-50 p-1 rounded-lg border border-gray-200">
+                <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 bg-gray-50 p-1 rounded-lg border border-gray-200">
                     <TabButton isActive={activeTab === 'upcoming'} onClick={() => handleTabClick('upcoming')}>
                         Upcoming
                     </TabButton>
@@ -311,6 +332,9 @@ const SkinStylistPage = () => {
                     </TabButton>
                     <TabButton isActive={activeTab === 'completed'} onClick={() => handleTabClick('completed')}>
                         Completed
+                    </TabButton>
+                    <TabButton isActive={activeTab === 'cancelled'} onClick={() => handleTabClick('cancelled')}>
+                        Cancelled
                     </TabButton>
                 </div>
             </div>
