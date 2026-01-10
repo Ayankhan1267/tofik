@@ -108,13 +108,13 @@ export default function SessionsList() {
                                                         <TableHead>Patient</TableHead>
                                                         <TableHead>Payment Status</TableHead>
                                                         <TableHead>Actions</TableHead>
-                                                        {/* <TableHead>Specialist</TableHead> */}
                                                         <TableHead>Specialist</TableHead>
                                                         <TableHead>User</TableHead>
                                                         <TableHead>Session Amount</TableHead>
                                                         <TableHead>Specialist Earning</TableHead>
                                                         <TableHead>Platform Fee</TableHead>
                                                         <TableHead>Duration</TableHead>
+                                                        {activeTab === 'cancelled' && <TableHead>Cancellation Reason</TableHead>}
                                                     </TableRow>
                                                 </TableHeader>
                                                 <TableBody>
@@ -151,16 +151,7 @@ export default function SessionsList() {
                                                                 <TableCell>₹{session.specialistEarning}</TableCell>
                                                                 <TableCell>₹{session.platformFee}</TableCell>
                                                                 <TableCell>{formatDuration(session.duration)}</TableCell>
-                                                                {/* <TableCell className="text-right">
-                                                                    <Button
-                                                                        variant={session.sessionAmount > 0 ? "outline" : "default"}
-                                                                        size="sm"
-                                                                        onClick={() => handleMarkPayment(session)}
-                                                                        disabled={session.sessionAmount > 0}
-                                                                    >
-                                                                        {session.sessionAmount > 0 ? 'Paid' : 'Mark Payment'}
-                                                                    </Button>
-                                                                </TableCell> */}
+                                                                {activeTab === 'cancelled' && <TableCell>{session.cancellationReason || 'N/A'}</TableCell>}
                                                             </TableRow>
                                                         )}
                                                     )}

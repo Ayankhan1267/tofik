@@ -8,7 +8,7 @@ import { toast } from 'sonner'
 
 const ScheduleStep = ({ onNext, onBack, formData }) => {
     const [selectedDate, setSelectedDate] = useState(formData.selectedDate || null)
-    const [selectedTime, setSelectedTime] = useState(formData.selectedTime || '10:30') // Store in 24hr format internally for simplicity
+    const [selectedTime, setSelectedTime] = useState(formData.selectedTime ) // Store in 24hr format internally for simplicity
 
     const createConsultationMutation = useCreateConsultation();
 
@@ -20,7 +20,7 @@ const ScheduleStep = ({ onNext, onBack, formData }) => {
 
         for (let i = 0; i < 7; i++) {
             const date = new Date(today)
-            date.setDate(today.getDate() + 1 + i) // Start from tomorrow
+            date.setDate(today.getDate() + i) // Start from today
 
             days.push({
                 day: dayNames[date.getDay()],
@@ -52,6 +52,21 @@ const ScheduleStep = ({ onNext, onBack, formData }) => {
         const ampm = h >= 12 ? 'PM' : 'AM';
         const displayHour = h % 12 || 12;
         return `${displayHour}:${minutes} ${ampm}`;
+    }
+
+    const isTimeDisabled = (time) => {
+        if (!selectedDate) return false
+
+        const dateToCheck = new Date(selectedDate)
+        const now = new Date()
+
+        if (dateToCheck.toDateString() !== now.toDateString()) return false
+
+        const [hours, minutes] = time.split(':').map(Number)
+        const slotTime = new Date(now)
+        slotTime.setHours(hours, minutes, 0, 0)
+
+        return slotTime < now
     }
 
     const handleNext = async () => {
@@ -115,7 +130,10 @@ const ScheduleStep = ({ onNext, onBack, formData }) => {
                                 {dates.map((date, index) => (
                                     <button
                                         key={index}
-                                        onClick={() => setSelectedDate(date.fullDate)}
+                                        onClick={() => {
+                                            setSelectedDate(date.fullDate);
+                                            setSelectedTime(null);
+                                        }}
                                         className={`text-center p-3 rounded-lg transition-colors ${
                                             selectedDate?.getDate() === date.date && selectedDate?.getMonth() === date.fullDate.getMonth()
                                                 ? 'bg-primary text-white'
@@ -134,18 +152,33 @@ const ScheduleStep = ({ onNext, onBack, formData }) => {
                     <div>
                         <h3 className="text-lg font-medium text-gray-900 mb-6 text-left">What time works?</h3>
                         <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 ">
-                            {timeSlots.map((time, index) => (
-                                <button
-                                    key={index}
-                                    onClick={() => setSelectedTime(time)}
-                                    className={`py-3 px-4 rounded-lg text-sm font-medium transition-colors ${
-                                        selectedTime === time
-                                            ? 'bg-primary text-white'
-                                            : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
-                                    }`}>
-                                    {formatTimeForDisplay(time)}
-                                </button>
-                            ))}
+                            {timeSlots.map((time, index) => {
+                                const isDisabled = isTimeDisabled(time)
+                                return (
+                                    <button
+                                        key={index}
+                                        onClick={() => setSelectedTime(time)}
+                                        disabled={isDisabled}
+                                        className={`py-3 px-4 rounded-lg text-sm font-medium transition-colors ${
+                                            isDisabled
+                                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                                : selectedTime === time
+                                                ? 'bg-primary text-white'
+                                                : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
+                                        }`}>
+                                        {formatTimeForDisplay(time)}
+                                    </button>
+                                )
+                            })}
+                        </div>
+                    </div>
+
+                    <div className="mt-8">
+                        <h3 className="text-lg font-medium text-gray-900 mb-6 text-left">Selected Date & Time</h3>
+                        <div className="bg-white p-4 rounded-lg border border-gray-200">
+                            <p className="text-gray-700">
+                                {selectedDate ? selectedDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }): 'No date selected'} at {selectedTime || 'No time selected'}
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -161,7 +194,7 @@ const ScheduleStep = ({ onNext, onBack, formData }) => {
                     </Button>
                     <Button
                         onClick={handleNext}
-                        disabled={createConsultationMutation.isPending}
+                        disabled={createConsultationMutation.isPending || !selectedDate || !selectedTime}
                         className="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-lg font-medium text-lg">
                         {createConsultationMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         {createConsultationMutation.isPending ? 'Submitting...' : 'Submit & Book'}

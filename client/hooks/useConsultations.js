@@ -291,6 +291,31 @@ export const useEndSession = () => {
     })
 }
 
+// Cancel a session (specialist only)
+export const useCancelSession = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: async ({ sessionId, reason }) => {
+            try {
+                const res = await consultationService.cancelSession(sessionId, reason)
+                return res?.data
+            } catch (err) {
+                handleApiError(err)
+                throw err
+            }
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: consultationKeys.specialist.sessions() })
+            queryClient.invalidateQueries({ queryKey: consultationKeys.specialist.dashboard() })
+            toast.success('Session cancelled successfully!')
+        },
+        onError: (error) => {
+            toast.error(error.message || 'Failed to cancel the session.')
+        }
+    })
+}
+
 // Get admin consultations
 export const useAdminConsultations = (params) => {
     return useQuery({

@@ -97,7 +97,8 @@ import {
 import {
     joinSessionSchema,
     sessionIdSchema,
-    getSessionsQuerySchema
+    getSessionsQuerySchema,
+    cancelSessionSchema
 } from '../schema/session.schema.js'
 import {
     markPaymentReceivedSchema,
@@ -748,6 +749,14 @@ router.post(
     authorization([EUserRole.SKIN_SPECIALIST]),
     validateRequest(sessionIdSchema, 'params'),
     sessionController.endSession
+)
+router.patch(
+    '/specialist/sessions/:id/cancel',
+    authentication,
+    authorization([EUserRole.SKIN_SPECIALIST]),
+    validateRequest(sessionIdSchema, 'params'),
+    validateRequest(cancelSessionSchema),
+    sessionController.cancelSession
 )
 
 router.get('/skin-profile/health', skinProfileController.self)

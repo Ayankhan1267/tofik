@@ -88,6 +88,13 @@ const sessionSchema = new mongoose.Schema({
     notes: {
         type: String,
         trim: true
+    },
+    cancelledAt: {
+        type: Date
+    },
+    cancellationReason: {
+        type: String,
+        trim: true
     }
 }, {
     timestamps: true
@@ -122,8 +129,10 @@ sessionSchema.methods.endSession = function() {
     }
 }
 
-sessionSchema.methods.cancelSession = function() {
+sessionSchema.methods.cancelSession = function(reason) {
     this.status = ESessionStatus.CANCELLED
+    this.cancellationReason = reason
+    this.cancelledAt = new Date()
 }
 
 sessionSchema.methods.markNoShow = function() {

@@ -147,7 +147,7 @@ const RoutineSection = ({ title, icon: Icon, steps, iconColor, bgColor, borderCo
 )
 
 const SavedRoutinesPage = () => {
-    const { data: skinProfile, isLoading, isError } = useSkinProfile()
+    const { data: skinProfile, isLoading, isError ,error} = useSkinProfile()
     const addToCart = useCartStore(state => state.addToCart)
     const [isAddingAll, setIsAddingAll] = useState(false)
 
@@ -215,6 +215,15 @@ const SavedRoutinesPage = () => {
     }
 
     if (isError) {
+        if (error ) {
+            return (
+                <div className="p-4 lg:p-6 text-center text-gray-500">
+                    <p>{error.message }</p>
+                    
+                    {/* <p>You don&apos;t have a skin profile yet. Complete a skin analysis to get started!</p> */}
+                </div>
+            )
+        }
         return (
             <div className="p-4 lg:p-6 text-center text-red-500">
                 <p>Could not load your routines. Please try again later.</p>

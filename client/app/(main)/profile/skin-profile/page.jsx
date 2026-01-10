@@ -7,7 +7,7 @@ const formatLabel = (key) => {
 }
 
 const SkinProfilePage = () => {
-    const { data: skinProfile, isLoading, isError } = useSkinProfile()
+    const { data: skinProfile, isLoading, isError, error } = useSkinProfile()
 
     if (isLoading) {
         return (
@@ -20,7 +20,7 @@ const SkinProfilePage = () => {
     if (isError) {
         return (
             <div className="flex justify-center items-center h-64">
-                <p className="text-red-500">Failed to load skin profile.</p>
+                <p className="text-red-500">{error?.message || 'Failed to load skin profile.'}</p>
             </div>
         )
     }
