@@ -1,10 +1,32 @@
 'use client'
 
+import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 
 const SuccessStep = () => {
     const router = useRouter();
+
+    useEffect(() => {
+        const trackLead = () => {
+            if (typeof window !== 'undefined' && window.fbq) {
+                window.fbq('track', 'Lead')
+                console.log('FB Pixel Lead event fired')
+                return true
+            }
+            return false
+        }
+
+        if (!trackLead()) {
+            const interval = setInterval(() => {
+                if (trackLead()) {
+                    clearInterval(interval)
+                }
+            }, 500)
+
+            setTimeout(() => clearInterval(interval), 5000)
+        }
+    }, [])
 
     const handleContinue = () => {
         router.push('/profile');
