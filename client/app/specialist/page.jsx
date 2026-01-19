@@ -222,7 +222,8 @@ export default function SpecialistDashboard() {
                             size="sm"
                             variant="destructive"
                             className="mt-2 ml-2"
-                            disabled={!canCancelSession(getScheduledDateTimeString()) || cancelMutation.isPending}
+                            // disabled={!canCancelSession(getScheduledDateTimeString()) || cancelMutation.isPending}
+                            disabled={cancelMutation.isPending}
                             onClick={() => handleCancel(session._id)}
                         >
                             <X className="w-4 h-4 mr-1.5" />
