@@ -21,12 +21,19 @@ app.use(
                     'https://*.stream-io-video.com',
                     'wss://*.stream-io-video.com',
                     'https://stream-io-api.com',
-                    'https://*.stream-io-api.com'
+                    'https://*.stream-io-api.com',
+                    'https://api.razorpay.com',
+                    'https://checkout.razorpay.com',
+                    'https://lumberjack.razorpay.com',
+                    'https://www.google-analytics.com',
+                    'https://connect.facebook.net',
+                    'https://www.googletagmanager.com'
                 ],
-                imgSrc: ["'self'", 'data:', 'https:', 'http:'],
-                scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+                imgSrc: ["'self'", 'data:', 'https:', 'http:', 'https://www.facebook.com', 'https://www.google-analytics.com'],
+                scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", 'https://checkout.razorpay.com', 'https://www.googletagmanager.com', 'https://connect.facebook.net'],
                 styleSrc: ["'self'", "'unsafe-inline'"],
                 fontSrc: ["'self'", 'data:', 'https:'],
+                frameSrc: ["'self'", 'https://api.razorpay.com', 'https://checkout.razorpay.com'],
                 mediaSrc: ["'self'", 'https:', 'blob:']
             }
         }
