@@ -1,6 +1,7 @@
 import { Montserrat } from 'next/font/google'
 import './globals.css'
 import Script from 'next/script'
+import { Suspense } from 'react'
 
 import { Toaster } from 'sonner'
 import QueryProvider from '../providers/QueryProvider'
@@ -24,7 +25,9 @@ export default function RootLayout({ children }) {
         <html lang="en">
             <body className={`${montserrat.className} antialiased`}>
                 <QueryProvider>{children}</QueryProvider>
-                <FacebookPixel />
+                <Suspense fallback={null}>
+                    <FacebookPixel />
+                </Suspense>
 
                 <Toaster
                     position="top-left"
