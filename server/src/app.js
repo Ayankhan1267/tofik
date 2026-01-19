@@ -27,13 +27,14 @@ app.use(
                     'https://lumberjack.razorpay.com',
                     'https://www.google-analytics.com',
                     'https://connect.facebook.net',
-                    'https://www.googletagmanager.com'
+                    'https://www.googletagmanager.com',
+                    'https://www.facebook.com'
                 ],
                 imgSrc: ["'self'", 'data:', 'https:', 'http:', 'https://www.facebook.com', 'https://www.google-analytics.com'],
                 scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", 'https://checkout.razorpay.com', 'https://www.googletagmanager.com', 'https://connect.facebook.net'],
                 styleSrc: ["'self'", "'unsafe-inline'"],
                 fontSrc: ["'self'", 'data:', 'https:'],
-                frameSrc: ["'self'", 'https://api.razorpay.com', 'https://checkout.razorpay.com'],
+                frameSrc: ["'self'", 'https://api.razorpay.com', 'https://checkout.razorpay.com', 'https://www.facebook.com'],
                 mediaSrc: ["'self'", 'https:', 'blob:']
             }
         }

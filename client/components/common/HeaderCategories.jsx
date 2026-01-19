@@ -8,7 +8,7 @@ import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carouse
 const headerCategoriesItems = [
     { name: 'Cleanser', id: 'cleanser', image: '/posters/masoorcleansericon.png' },
     { name: 'Serum', id: 'serum', image: '/posters/serumicon.png' },
-    { name: 'Moisturiser', id: 'moisturiser', image: '/posters/oatsmoisicon.png' },
+    { name: 'Moisturizer', id: 'moisturizer', image: '/posters/oatsmoisicon.png' },
     { name: 'Sunscreen', id: 'sunscreen', image: '/posters/oatssunscreenicon.png' },
     { name: 'Toner', id: 'toner', image: '/posters/moongtonericon.png' }
 ]
