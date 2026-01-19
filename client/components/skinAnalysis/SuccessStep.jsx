@@ -1,13 +1,18 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 
 const SuccessStep = () => {
-    const router = useRouter();
+    const router = useRouter()
+
+    const leadTracked = useRef(false)
 
     useEffect(() => {
+        if (leadTracked.current) return
+        leadTracked.current = true
+
         const trackLead = () => {
             if (typeof window !== 'undefined' && window.fbq) {
                 window.fbq('track', 'Lead')
@@ -29,8 +34,8 @@ const SuccessStep = () => {
     }, [])
 
     const handleContinue = () => {
-        router.push('/profile');
-    };
+        router.push('/profile')
+    }
 
     return (
         <div className="min-h-full bg-white px-6 py-8">
