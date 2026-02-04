@@ -1,0 +1,83 @@
+naya pannel banega 
+
+logged in user jo hai wo know you skin button pe click karenge fir ek form open hoga 
+jisme basic details lenge full name last name 
+age 
+address 
+description 
+fir booking kab ki chahiye date and time 
+fir wo image upload karega 5 hum link lenge frontend wale upload karenge hamar upload api use karr k 
+fir kya hoga user ko pay karna hoga lekin abhi payment free hai wo hum manage karenge abhi se hi taki kal paymaent at toh wo integrate ho sakte 
+jaise pay karega fir kya hoga hum chatgpt use karr k uska skip details nikalenge like 
+Skin Type
+
+Skin Concerns
+
+Current Skincare
+
+Allergies
+
+Skin Goals
+
+Diet
+
+Water Intake
+
+Stress Level
+
+Junk Intake
+
+Sugar Intake
+aur db me insert karnege 
+and usk baad thanks you message pe booking ka details and skil ka show karenge 
+
+yeh ho gaye user ka 
+
+skin specialist ka batata hu 
+
+admin account create karega 
+name
+email 
+phone number
+profile photo
+
+
+ek baar bann jata hai hai na 
+fir wo login karr sakta hai 
+
+wo dekh sakta ha total patients todays appointment completed session total earning
+
+abhi yeh earning ka batata hu admin set karega kitna commision milega usko profile creation time me 
+
+abhi toh user pay nahi karrr rha lekin hume toh pay karna hoga na toh admin k paas iska ek setting bana denge jaha wo manage karega ki harr session k baad wo price add karega kyu ki abhi user pay nahi karr rha hai agar user pay karr rha hai toh fir wo commision specialist ko chala jayega
+
+pata nahi isko kaise manage karna hai yaa toh ek fix amount set karr denge ki harr session 250 ka hai wo admin set karega admin pannel se kal ko wo update bhi karr sakta hai 
+
+payout kaise hoga ?
+specialist payout request karega and when he is requesting he will give upi id or bank detaiils like indian bank details then admin fir pay karr dega and pay k baad wo update ho jayega ki paid bol k 
+
+total earning dikhega withdrwan bhi dikhega 
+
+
+session ka me batata hu 
+
+jab user book karega jitne bhi specialist hai unko show hoga accept reject ka jo accecpt karr liya uska ho gaye booking 
+
+ek link generate hoga frontend url/video-session-user-id-token thoda secure bana denge toh jab time hoga na session ka wo logo join karenge they willl have a video call for session ho jane k baad pay update hoga
+data bhi like dono side user side bhi and All
+kisk sath kitna time hua meeting anf All
+
+han wo skin type jo tha na usko specialist update karr sakta hai user ka 
+jaise session khata hota hai 
+
+specialist user ko yeh likh dega
+morning routines :  {[steps1,cleanser,description, recommanded product from our db],[steps2,serum,description, recommanded product from our db]}
+evening routines : same
+night routines : same
+
+and also user ko yeh sab show hoga 
+
+
+lekin aur ek bhi section hai user ka setting me jaha pe skin profile hai wo kya hai na ai ji skin details deita tha na wo rahega and agar specialist update karta hai wo bhi update ho jayega 
+
+plus ai recommandation bhi hoga wohi sab product jo ai recommandation dega hamar db se genAI use karenge
