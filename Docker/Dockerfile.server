@@ -18,6 +18,7 @@ EXPOSE 5000
 
 CMD ["npm", "run", "dev"]
 
+
 # QA server environment
 FROM server-base AS server-qa
 
