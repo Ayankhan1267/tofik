@@ -490,10 +490,12 @@ const getDashboardStats = async (req, res, next) => {
                 todayBreakdown.totalPendingRevenue += revenue
             }
 
-            if (paymentMethod === 'cod') {
-                todayBreakdown.totalCodOrders += count
-            } else {
-                todayBreakdown.totalPrepaidOrders += count
+            if (status !== EOrderStatus.CANCELLED && status !== EOrderStatus.REFUNDED && status !== EOrderStatus.RETURNED) {
+                if (paymentMethod === 'cod') {
+                    todayBreakdown.totalCodOrders += count
+                } else {
+                    todayBreakdown.totalPrepaidOrders += count
+                }
             }
 
             if (paymentStatus !== EPaymentStatus.SUCCESS) {

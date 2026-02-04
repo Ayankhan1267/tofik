@@ -327,7 +327,7 @@ export default function SpecialistDashboard() {
                             ) : (
                                 <>
                                     {inProgressSessions.map((session) => (
-                                        <SessionCard key={session._id} session={session} showStartButton />
+                                        <SessionCard key={session._id} session={session} showStartButton showCancelButton/>
                                     ))}
                                     {/* Pagination */}
                                     {inProgressPagination.pages > 1 && (

@@ -216,7 +216,7 @@ export default {
             if (!specialist || session.specialist.toString() !== specialist._id.toString()) {
                 return httpError(next, new Error(responseMessage.AUTH.FORBIDDEN), req, 403)
             }
-            if (session.status !== 'scheduled') {
+            if (session.status !== 'scheduled' && session.status !== 'in_progress') {
                 return httpError(next, new Error('Session cannot be cancelled'), req, 400)
             }
 
