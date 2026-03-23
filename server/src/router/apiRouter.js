@@ -87,7 +87,8 @@ import {
     cancelConsultationSchema,
     consultationIdSchema,
     getConsultationsQuerySchema,
-    getSpecialistConsultationsQuerySchema
+    getSpecialistConsultationsQuerySchema,
+    transferConsultationSchema
 } from '../schema/consultation.schema.js'
 import {
     updateSkinDataSchema,
@@ -718,6 +719,14 @@ router.get(
     authorize({ permissions: [EPermission.CONSULTATIONS_READ] }),
     validateRequest(consultationIdSchema, 'params'),
     consultationController.getAdminConsultationById
+)
+router.patch(
+    '/admin/consultations/:id/transfer',
+    authentication,
+    authorize({ permissions: [EPermission.CONSULTATIONS_UPDATE] }),
+    validateRequest(consultationIdSchema, 'params'),
+    validateRequest(transferConsultationSchema),
+    consultationController.transferConsultation
 )
 
 router.get('/sessions/health', sessionController.self)

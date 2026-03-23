@@ -351,3 +351,30 @@ export const useAdminConsultationDetails = (consultationId) => {
         refetchOnWindowFocus: false
     })
 }
+
+// Transfer consultation (admin only)
+export const useTransferConsultation = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: async ({ consultationId, specialistId }) => {
+            try {
+                const res = await consultationService.transferConsultation(consultationId, specialistId)
+                return res?.data
+            } catch (err) {
+                handleApiError(err)
+                throw err
+            }
+        },
+        onSuccess: (data, variables) => {
+            // Invalidate admin consultation list and specific detail
+            queryClient.invalidateQueries({ queryKey: consultationKeys.admin.root })
+            queryClient.invalidateQueries({ queryKey: consultationKeys.admin.detail(variables.consultationId) })
+            toast.success('Consultation transferred successfully!')
+        },
+        onError: (error) => {
+            toast.error(error.message || 'Failed to transfer consultation')
+        }
+    })
+}
+

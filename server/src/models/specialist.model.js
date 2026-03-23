@@ -68,6 +68,12 @@ specialistSchema.methods.incrementPatients = function() {
     this.totalPatients += 1
 }
 
+specialistSchema.methods.decrementPatients = function() {
+    if (this.totalPatients > 0) {
+        this.totalPatients -= 1
+    }
+}
+
 specialistSchema.methods.incrementCompletedSessions = function() {
     this.completedSessions += 1
 }

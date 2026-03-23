@@ -48,3 +48,8 @@ export const getSpecialistConsultationsQuerySchema = z.object({
     limit: z.string().regex(/^\d+$/).optional(),
     status: z.enum(['pending', 'accepted', 'rejected', 'completed', 'cancelled']).optional()
 })
+
+export const transferConsultationSchema = z.object({
+    specialistId: z.string().regex(/^[0-9a-fA-F]{24}$/)
+})
+

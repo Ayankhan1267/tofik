@@ -87,5 +87,9 @@ export const consultationService = {
     // Get admin consultation details by ID
     getAdminConsultationDetails: async (consultationId) => {
         return apiClient.get(`/admin/consultations/${consultationId}`);
+    },
+    // Transfer consultation to another specialist
+    transferConsultation: async (consultationId, specialistId) => {
+        return apiClient.patch(`/admin/consultations/${consultationId}/transfer`, { specialistId });
     }
 }

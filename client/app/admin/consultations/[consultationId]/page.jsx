@@ -9,8 +9,9 @@ import AIAnalysisDisplay from '@/components/specialist/AIAnalysisDisplay'
 import { format } from 'date-fns'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import generateSkinProfilePDF from '@/components/admin/SkinProfilePDF'
 import { useState } from 'react'
+import { TransferConsultationDialog } from '@/components/admin/TransferConsultationDialog'
+import { MoreHorizontal } from 'lucide-react'
 
 // Helper to format keys like 'skinType' to 'Skin Type'
 const formatLabel = (key) => {
@@ -52,6 +53,7 @@ export default function AdminConsultationDetailsPage() {
 
     const [isGeneratingCompletePDF, setIsGeneratingCompletePDF] = useState(false);
     const [isGeneratingSpecialistPDF, setIsGeneratingSpecialistPDF] = useState(false);
+    const [isTransferDialogOpen, setIsTransferDialogOpen] = useState(false);
 
     // Patient name fallback logic
     const patientFullName = consultation?.fullName || (patient?.firstName && patient?.lastName ? `${patient.firstName} ${patient.lastName}` : patient?.firstName || patient?.lastName || 'N/A');
@@ -176,7 +178,19 @@ export default function AdminConsultationDetailsPage() {
                             <p className="text-gray-500 text-sm">
                                 Consultation ID: {consultationNumber}
                             </p>
-                            <Badge variant="default" className="mt-1 capitalize">{consultation.status}</Badge>
+                            <div className="flex items-center gap-2 mt-1">
+                                <Badge variant="default" className="capitalize">{consultation.status}</Badge>
+                                {(consultation.status === 'pending' || consultation.status === 'accepted') && (
+                                    <Button 
+                                        variant="outline" 
+                                        size="sm" 
+                                        onClick={() => setIsTransferDialogOpen(true)}
+                                        className="h-7 text-xs border-teal-600 text-teal-600 hover:bg-teal-50"
+                                    >
+                                        Transfer
+                                    </Button>
+                                )}
+                            </div>
                         </div>
                     </div>
                     {assignedSpecialist && (
@@ -310,6 +324,13 @@ export default function AdminConsultationDetailsPage() {
                     </CardContent>
                 </Card>
             )}
+
+            <TransferConsultationDialog 
+                open={isTransferDialogOpen}
+                onOpenChange={setIsTransferDialogOpen}
+                consultationId={consultationId}
+                currentSpecialistId={assignedSpecialist?._id}
+            />
         </div>
     )
 }

@@ -20,6 +20,7 @@ import { useAdminConsultations } from '@/hooks/useConsultations'
 import { format } from 'date-fns'
 import Link from 'next/link'
 import { Badge } from '@/components/ui/badge'
+import { TransferConsultationDialog } from '@/components/admin/TransferConsultationDialog'
 
 const consultationStatuses = ['completed', 'pending', 'accepted', 'rejected', 'cancelled']
 
@@ -29,6 +30,7 @@ export default function AdminConsultationsPage() {
     const [page, setPage] = useState(1)
     const [searchTerm, setSearchTerm] = useState('')
     const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
+    const [transferringConsultation, setTransferringConsultation] = useState(null)
     const limit = 10
 
     // Debounce search term
@@ -197,15 +199,27 @@ export default function AdminConsultationsPage() {
                                                                 {consultation.status}
                                                             </Badge>
                                                         </TableCell>
-                                                        <TableCell className="text-right">
-                                                            <Button
-                                                                variant="outline"
-                                                                size="sm"
-                                                                onClick={() => handleViewSkinProfile(consultation._id)}
-                                                            >
-                                                                <Eye className="h-4 w-4 mr-2" />
-                                                                View Skin Profile
-                                                            </Button>
+                                                         <TableCell className="text-right">
+                                                            <div className="flex items-center justify-end gap-2">
+                                                                {(consultation.status === 'pending' || consultation.status === 'accepted') && (
+                                                                    <Button
+                                                                        variant="outline"
+                                                                        size="sm"
+                                                                        onClick={() => setTransferringConsultation(consultation)}
+                                                                        className="border-teal-600 text-teal-600 hover:bg-teal-50"
+                                                                    >
+                                                                        Transfer
+                                                                    </Button>
+                                                                )}
+                                                                <Button
+                                                                    variant="outline"
+                                                                    size="sm"
+                                                                    onClick={() => handleViewSkinProfile(consultation._id)}
+                                                                >
+                                                                    <Eye className="h-4 min-w-4 mr-2" />
+                                                                    View
+                                                                </Button>
+                                                            </div>
                                                         </TableCell>
                                                     </TableRow>
                                                 ))}
@@ -245,6 +259,15 @@ export default function AdminConsultationsPage() {
                     </Tabs>
                 </CardContent>
             </Card>
+
+            {transferringConsultation && (
+                <TransferConsultationDialog
+                    open={!!transferringConsultation}
+                    onOpenChange={(open) => !open && setTransferringConsultation(null)}
+                    consultationId={transferringConsultation._id}
+                    currentSpecialistId={transferringConsultation.assignedSpecialist?._id}
+                />
+            )}
         </div>
     )
 }

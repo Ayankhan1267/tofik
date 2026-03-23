@@ -6,6 +6,11 @@ import skinProfileModel from '../../models/skinProfile.model.js'
 import consultationSettingsModel from '../../models/consultationSettings.model.js'
 import productModel from '../../models/product.model.js'
 import { analyzeSkinFromImages, getProductRecommendations } from '../../service/openAi.js'
+import specialistModel from '../../models/specialist.model.js'
+import sessionModel from '../../models/session.model.js'
+import { randomBytes } from 'crypto'
+import config from '../../config/config.js'
+import { EConsultationStatus } from '../../constant/application.js'
 
 export default {
     self: (req, res, next) => {
@@ -304,6 +309,100 @@ export default {
             httpResponse(req, res, 200, responseMessage.SUCCESS, { consultation, skinProfile });
         } catch (err) {
             httpError(next, err, req, 500);
+        }
+    },
+
+    transferConsultation: async (req, res, next) => {
+        try {
+            const { id } = req.params
+            const { specialistId } = req.body
+
+            const consultation = await consultationModel.findById(id)
+            if (!consultation) {
+                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Consultation')), req, 404)
+            }
+
+            const newSpecialist = await specialistModel.findById(specialistId)
+            if (!newSpecialist || !newSpecialist.isActive) {
+                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Active Specialist')), req, 404)
+            }
+
+            const oldSpecialistId = consultation.assignedSpecialist
+
+            // If it's already assigned to the same specialist, do nothing
+            if (oldSpecialistId && oldSpecialistId.toString() === specialistId) {
+                return httpResponse(req, res, 200, responseMessage.SUCCESS, consultation)
+            }
+
+            if (consultation.status === EConsultationStatus.PENDING) {
+                // Scenario A: Consultation is PENDING (Initial Assignment)
+                consultation.acceptBySpecialist(newSpecialist._id)
+                await consultation.save()
+
+                newSpecialist.incrementPatients()
+                await newSpecialist.save()
+
+                const sessionToken = randomBytes(32).toString('hex')
+                const sessionUrl = `${config.client.url}/video-session/${consultation.user}/${sessionToken}`
+
+                const sessionData = {
+                    consultation: consultation._id,
+                    user: consultation.user,
+                    specialist: newSpecialist._id,
+                    sessionToken,
+                    sessionUrl,
+                    scheduledStartTime: new Date(consultation.scheduledDate).setHours(
+                        parseInt(consultation.scheduledTime.split(':')[0]),
+                        parseInt(consultation.scheduledTime.split(':')[1])
+                    ),
+                    sessionAmount: consultation.payment?.amount || 0
+                }
+
+                if (consultation.payment?.status === 'success' && consultation.payment?.amount > 0) {
+                    sessionData.paymentReceived = true
+                    sessionData.paymentReceivedAt = consultation.payment.paidAt || new Date()
+                    sessionData.paymentMethod = consultation.payment.method === 'razorpay' ? 'razorpay' : 'other'
+                    sessionData.paymentNotes = 'Online payment received via Razorpay'
+                }
+
+                const session = await sessionModel.create(sessionData)
+
+                if (session.paymentReceived && newSpecialist.commissionPercentage) {
+                    session.calculateEarnings(newSpecialist.commissionPercentage)
+                    await session.save()
+                }
+            } else if (consultation.status === EConsultationStatus.ACCEPTED) {
+                // Scenario B: Consultation is ACCEPTED (Reassignment)
+                consultation.assignedSpecialist = newSpecialist._id
+                await consultation.save()
+
+                // Update Session
+                const session = await sessionModel.findOne({ consultation: id })
+                if (session) {
+                    session.specialist = newSpecialist._id
+                    if (session.paymentReceived && newSpecialist.commissionPercentage) {
+                        session.calculateEarnings(newSpecialist.commissionPercentage)
+                    }
+                    await session.save()
+                }
+
+                // Update Stats
+                if (oldSpecialistId) {
+                    const oldSpecialist = await specialistModel.findById(oldSpecialistId)
+                    if (oldSpecialist) {
+                        oldSpecialist.decrementPatients()
+                        await oldSpecialist.save()
+                    }
+                }
+                newSpecialist.incrementPatients()
+                await newSpecialist.save()
+            } else {
+                return httpError(next, new Error(responseMessage.customMessage(`Cannot transfer consultation in current status: ${consultation.status}`)), req, 400)
+            }
+
+            httpResponse(req, res, 200, responseMessage.SUCCESS, consultation)
+        } catch (err) {
+            httpError(next, err, req, 500)
         }
     }
 }
