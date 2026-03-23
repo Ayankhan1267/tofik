@@ -2,9 +2,10 @@ import mongoose from 'mongoose'
 import orderModel from '../../models/order.model.js'
 import productModel from '../../models/product.model.js'
 import userModel from '../../models/user.model.js'
+import consultationModel from '../../models/consultation.model.js'
 import httpError from '../../util/httpError.js'
 import responseMessage from '../../constant/responseMessage.js'
-import { EOrderStatus, EPaymentStatus } from '../../constant/application.js'
+import { EOrderStatus, EPaymentStatus, EConsultationStatus } from '../../constant/application.js'
 
 const self = (req, res) => {
     res.status(200).json({
@@ -100,7 +101,9 @@ const getDashboardStats = async (req, res, next) => {
             revenueOverTime,
             topProducts,
             categoryDistribution,
-            recentOrders
+            recentOrders,
+            consultationStats,
+            todayConsultations
         ] = await Promise.all([
             // 1) Total Revenue - Payment Complete and Delivered
             orderModel.aggregate([
@@ -398,7 +401,53 @@ const getDashboardStats = async (req, res, next) => {
                 .populate('items.product', 'name slug images')
                 .sort({ createdAt: -1 })
                 .limit(10)
-                .lean()
+                .lean(),
+
+            // Consultancy Stats breakdown
+            consultationModel.aggregate([
+                {
+                    $match: matchCondition
+                },
+                {
+                    $group: {
+                        _id: '$status',
+                        count: { $sum: 1 }
+                    }
+                }
+            ]),
+
+            // Today's Consultancies Detailed Snapshot
+            consultationModel.aggregate([
+                {
+                    $addFields: {
+                        createdIndian: { $dateAdd: { startDate: '$createdAt', unit: 'minute', amount: 330 } },
+                        scheduledIndian: { $dateAdd: { startDate: '$scheduledDate', unit: 'minute', amount: 330 } },
+                        acceptedIndian: { $dateAdd: { startDate: '$acceptedAt', unit: 'minute', amount: 330 } },
+                        completedIndian: { $dateAdd: { startDate: '$completedAt', unit: 'minute', amount: 330 } },
+                        cancelledIndian: { $dateAdd: { startDate: '$cancelledAt', unit: 'minute', amount: 330 } }
+                    }
+                },
+                {
+                    $project: {
+                        todayStr: { $dateToString: { format: '%Y-%m-%d', date: { $dateAdd: { startDate: new Date(), unit: 'minute', amount: 330 } } } },
+                        createdDay: { $dateToString: { format: '%Y-%m-%d', date: '$createdIndian' } },
+                        scheduledDay: { $dateToString: { format: '%Y-%m-%d', date: '$scheduledIndian' } },
+                        acceptedDay: { $dateToString: { format: '%Y-%m-%d', date: '$acceptedIndian' } },
+                        completedDay: { $dateToString: { format: '%Y-%m-%d', date: '$completedIndian' } },
+                        cancelledDay: { $dateToString: { format: '%Y-%m-%d', date: '$cancelledIndian' } }
+                    }
+                },
+                {
+                    $group: {
+                        _id: null,
+                        createdToday: { $sum: { $cond: [{ $eq: ['$createdDay', '$todayStr'] }, 1, 0] } },
+                        scheduledToday: { $sum: { $cond: [{ $eq: ['$scheduledDay', '$todayStr'] }, 1, 0] } },
+                        acceptedToday: { $sum: { $cond: [{ $eq: ['$acceptedDay', '$todayStr'] }, 1, 0] } },
+                        completedToday: { $sum: { $cond: [{ $eq: ['$completedDay', '$todayStr'] }, 1, 0] } },
+                        cancelledToday: { $sum: { $cond: [{ $eq: ['$cancelledDay', '$todayStr'] }, 1, 0] } }
+                    }
+                }
+            ])
         ])
 
         // Calculate COD Revenue Metrics
@@ -646,6 +695,23 @@ const getDashboardStats = async (req, res, next) => {
                     revenue: cat.revenue,
                     percentage: 0 // Will be calculated on frontend
                 })),
+                consultationOverview: {
+                    today: {
+                        created: todayConsultations[0]?.createdToday || 0,
+                        scheduled: todayConsultations[0]?.scheduledToday || 0,
+                        accepted: todayConsultations[0]?.acceptedToday || 0,
+                        completed: todayConsultations[0]?.completedToday || 0,
+                        cancelled: todayConsultations[0]?.cancelledToday || 0
+                    },
+                    range: {
+                        total: consultationStats.reduce((acc, curr) => acc + curr.count, 0),
+                        pending: consultationStats.find(s => s._id === EConsultationStatus.PENDING)?.count || 0,
+                        accepted: consultationStats.find(s => s._id === EConsultationStatus.ACCEPTED)?.count || 0,
+                        completed: consultationStats.find(s => s._id === EConsultationStatus.COMPLETED)?.count || 0,
+                        cancelled: consultationStats.find(s => s._id === EConsultationStatus.CANCELLED)?.count || 0,
+                        rejected: consultationStats.find(s => s._id === EConsultationStatus.REJECTED)?.count || 0
+                    }
+                },
                 recentOrders: recentOrders.map(order => ({
                     id: order._id,
                     orderNumber: order.orderNumber,

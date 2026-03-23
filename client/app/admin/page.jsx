@@ -157,6 +157,21 @@ export default function AdminDashboard() {
         ]
     }, [data])
 
+    const consultancyStats = useMemo(() => {
+        const c = data?.consultationOverview || {}
+        const today = c.today || {}
+        const range = c.range || {}
+        
+        return [
+            { key: 'todayCreated', label: 'Today Created', value: today.created || 0 },
+            { key: 'accepted', label: 'In Progress', value: range.accepted || 0 },
+            { key: 'completed', label: 'Completed', value: range.completed || 0 },
+            { key: 'cancelled', label: 'Cancelled', value: range.cancelled || 0 },
+            { key: 'pending', label: 'Pending', value: range.pending || 0 },
+            { key: 'total', label: 'Total Consultancies', value: range.total || 0 }
+        ]
+    }, [data])
+
     const revenueBreakdown = useMemo(() => {
         const o = data?.overview || {}
         return {
@@ -407,6 +422,23 @@ export default function AdminDashboard() {
                         </div>
                     </CardContent>
                 </Card>
+            </div>
+
+            {/* Consultancy Overview */}
+            <h2 className="text-sm font-semibold text-gray-800">Consultancy Overview</h2>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                {consultancyStats.map((s) => (
+                    <Card key={s.key}>
+                        <CardHeader className="py-2">
+                            <CardTitle className="text-[11px] font-medium text-gray-500">{s.label}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="py-2">
+                            <div className="text-base font-semibold text-gray-900">
+                                {s.value?.toLocaleString?.() || s.value}
+                            </div>
+                        </CardContent>
+                    </Card>
+                ))}
             </div>
 
             {/* Revenue Over Time + Category Distribution */}
