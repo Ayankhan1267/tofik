@@ -2,7 +2,19 @@
 
 import { useSkinProfile } from '@/hooks/useSkinProfile'
 
+import Image from 'next/image'
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+
 const formatLabel = (key) => {
+    if (key === 'skinType') return 'Skin Type'
+    if (key === 'skinConcerns') return 'Skin Concerns'
+    if (key === 'currentSkincare') return 'Current Skincare'
+    if (key === 'skinGoals') return 'Skin Goals'
+    if (key === 'waterIntake') return 'Water Intake'
+    if (key === 'stressLevel') return 'Stress Level'
+    if (key === 'junkIntake') return 'Junk Food Intake'
+    if (key === 'sugarIntake') return 'Sugar Intake'
     return key.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase())
 }
 
@@ -44,7 +56,7 @@ const SkinProfilePage = () => {
         return items
             .filter(item => {
                 // Ignore internal fields
-                if (['_id', 'updatedAt', 'updatedBy', '__v', 'customFields'].includes(item.key)) {
+                if (['_id', 'updatedAt', 'updatedBy', '__v', 'customFields', 'extractedAt', 'generatedAt'].includes(item.key)) {
                     return false;
                 }
                 // Ignore items where value is an empty array
@@ -59,36 +71,109 @@ const SkinProfilePage = () => {
             }));
     };
 
-    const skinDetails = getSkinDetails(skinProfile?.specialistUpdatedData);
+    const specialistDetails = getSkinDetails(skinProfile?.specialistUpdatedData);
+    const aiDetails = getSkinDetails(skinProfile?.aiExtractedData);
+    const aiRecommendations = skinProfile?.aiRecommendations || [];
 
     return (
-        <div className="p-4 lg:p-6">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-                {/* Skin Details */}
-                <div className="lg:col-span-3">
-                    <div className="border border-teal-100 bg-[#D4F2F4] rounded-lg">
-                        <h2 className="text-lg font-medium text-gray-900 p-4 lg:p-6">Your Skin Profile</h2>
-                        <div className="space-y-3 bg-white py-4 lg:py-6 rounded-b-lg">
-                            {skinDetails.length > 0 ? (
-                                skinDetails.map((detail, index) => (
-                                    <div
-                                        key={index}
-                                        className="flex justify-between items-center py-1.5 border-b border-teal-100 last:border-b-0 px-4">
-                                        <span className="text-sm text-gray-700 font-medium">{detail.label} :</span>
-                                        <span className="text-sm font-semibold text-gray-900 text-right">
-                                            {detail.value || 'Not specified'}
-                                        </span>
-                                    </div>
-                                ))
-                            ) : (
-                                <p className="text-center text-gray-500 py-8">
-                                    Your skin profile has not been updated by a specialist yet.
-                                </p>
-                            )}
-                        </div>
+        <div className="p-4 lg:p-6 space-y-8">
+            {/* Specialist Profile */}
+            <div className="border border-teal-100 bg-[#D4F2F4] rounded-lg overflow-hidden">
+                <div className="p-4 lg:p-6 border-b border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 className="text-lg font-medium text-gray-900">Specialist Notes (Pending/Completed)</h2>
+                        <p className="text-sm text-gray-600 mt-1">Updates and custom notes from your skin stylist after your consultation.</p>
                     </div>
+                    <Link href="/profile/saved-routines" className="shrink-0">
+                        <Button className="bg-teal-600 hover:bg-teal-700 text-white shadow-sm w-full sm:w-auto">
+                            View Routine & Products
+                        </Button>
+                    </Link>
+                </div>
+                <div className="bg-white p-4 lg:p-6">
+                    {specialistDetails.length > 0 ? (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                            {specialistDetails.map((detail, index) => (
+                                <div key={index} className="flex flex-col py-2 border-b border-gray-100 last:border-0 md:last:border-b-0">
+                                    <span className="text-xs text-gray-500 font-medium uppercase tracking-wider mb-1">{detail.label}</span>
+                                    <span className="text-sm font-semibold text-gray-900">{detail.value || 'Not specified'}</span>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="text-center py-10 bg-gray-50 rounded-lg border border-dashed border-gray-200">
+                            <p className="text-gray-500">
+                                Your skin profile has not been updated by a specialist yet. 
+                                <br/>Please complete your consultation.
+                            </p>
+                        </div>
+                    )}
                 </div>
             </div>
+
+            {/* AI Generated Profile */}
+            {aiDetails.length > 0 && (
+                <div className="border border-indigo-100 bg-indigo-50/50 rounded-lg overflow-hidden">
+                    <div className="p-4 lg:p-6 bg-indigo-100/50 border-b border-indigo-100 flex items-center gap-2">
+                        <span className="text-xl">✨</span>
+                        <h2 className="text-lg font-semibold text-indigo-900">AI Generated Skin Profile</h2>
+                    </div>
+                    <div className="bg-white p-4 lg:p-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                        {aiDetails.map((detail, index) => (
+                            <div key={index} className="flex flex-col py-2 border-b border-gray-100 last:border-0 md:last:border-b-0">
+                                <span className="text-xs text-gray-500 font-medium uppercase tracking-wider mb-1">{detail.label}</span>
+                                <span className="text-sm font-semibold text-gray-900">{detail.value || 'Not specified'}</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {/* AI Recommendations */}
+            {aiRecommendations.length > 0 && (
+                <div className="border border-emerald-100 bg-emerald-50/50 rounded-lg overflow-hidden">
+                     <div className="p-4 lg:p-6 bg-emerald-100/50 border-b border-emerald-100 flex items-center gap-2">
+                        <span className="text-xl">🛍️</span>
+                        <h2 className="text-lg font-semibold text-emerald-900">Recommended Products for You</h2>
+                    </div>
+                    <div className="bg-white p-4 lg:p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                        {aiRecommendations.map((rec, index) => {
+                            const product = rec.product;
+                            if (!product) return null;
+                            const primaryImage = product.images?.find(img => img.isPrimary) || product.images?.[0];
+                            
+                            return (
+                                <div key={index} className="flex flex-col border border-gray-100 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                                    <div className="relative h-48 bg-gray-50 w-full shrink-0">
+                                        {primaryImage ? (
+                                            <Image 
+                                                src={primaryImage.url} 
+                                                alt={primaryImage.alt || product.name} 
+                                                fill 
+                                                className="object-contain p-4"
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center text-gray-300">No Image</div>
+                                        )}
+                                    </div>
+                                    <div className="p-4 flex flex-col grow">
+                                        <h3 className="font-semibold text-gray-900 mb-1">{product.name}</h3>
+                                        <p className="font-bold text-teal-600 mb-3">₹{product.currentPrice}</p>
+                                        <div className="bg-emerald-50/50 p-3 rounded-md text-sm text-gray-700 italic border border-emerald-100 mb-4 grow">
+                                            "{rec.reason}"
+                                        </div>
+                                        <Link href={`/products/${product.slug}/${product._id}`} className="mt-auto">
+                                            <Button className="w-full bg-teal-600 hover:bg-teal-700 text-white">
+                                                View Product
+                                            </Button>
+                                        </Link>
+                                    </div>
+                                </div>
+                            )
+                        })}
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

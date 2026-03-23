@@ -14,6 +14,7 @@ import Poster from '@/components/home/Poster'
 const CustomerFavorites = dynamic(() => import('@/components/home/CustomerFavorites'), { ssr: false })
 const ShopByConcern = dynamic(() => import('@/components/home/ShopByConcern'), { ssr: false })
 const Combos = dynamic(() => import('@/components/home/Combos'), { ssr: false })
+const DynamicActionBox = dynamic(() => import('@/components/home/DynamicActionBox'), { ssr: false })
 
 export default function Home() {
 
@@ -37,6 +38,7 @@ export default function Home() {
 
     return (
         <main className="min-h-screen">
+            <DynamicActionBox />
             <HeaderCategories />
             {/* <Carousel /> */}
             <Poster images={posterImages}/>

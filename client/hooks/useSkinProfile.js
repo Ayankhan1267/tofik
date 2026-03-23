@@ -7,7 +7,8 @@ export const skinProfileKeys = {
     me: () => [...skinProfileKeys.root, 'me']
 }
 
-export const useSkinProfile = () => {
+export const useSkinProfile = (options = {}) => {
+    const { showErrorToast = true } = options;
     return useQuery({
         queryKey: skinProfileKeys.me(),
         queryFn: async () => {
@@ -15,7 +16,13 @@ export const useSkinProfile = () => {
                 const res = await skinProfileService.getSkinProfile()
                 return res?.data
             } catch (err) {
-                handleApiError(err)
+                // Return null on 404 to avoid breaking queries silently if requested without toasts
+                if (err.response?.status === 404 && !showErrorToast) {
+                    return null;
+                }
+                if (showErrorToast) {
+                    handleApiError(err)
+                }
                 throw err
             }
         },
