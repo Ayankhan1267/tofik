@@ -1,10 +1,14 @@
 'use client'
 
 import { useSkinProfile } from '@/hooks/useSkinProfile'
+import { useGetProfile } from '@/hooks/useAuth'
 
 import Image from 'next/image'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
+import { Download, Loader2 } from 'lucide-react'
+import generateUserSkinProfilePDF from '@/components/profile/UserSkinProfilePDF'
+import { useState } from 'react'
 
 const formatLabel = (key) => {
     if (key === 'skinType') return 'Skin Type'
@@ -20,6 +24,47 @@ const formatLabel = (key) => {
 
 const SkinProfilePage = () => {
     const { data: skinProfile, isLoading, isError, error } = useSkinProfile()
+    const { data: userProfile } = useGetProfile()
+    const user = userProfile?.data
+
+    const [isGeneratingSpecialistPDF, setIsGeneratingSpecialistPDF] = useState(false)
+    const [isGeneratingAIPDF, setIsGeneratingAIPDF] = useState(false)
+
+    const patientFullName = user?.firstName && user?.lastName 
+        ? `${user.firstName} ${user.lastName}` 
+        : user?.firstName || user?.lastName || 'N/A'
+
+    const logoUrl = '/images/logo.png'
+
+    const handleDownloadSpecialistPDF = async () => {
+        setIsGeneratingSpecialistPDF(true)
+        try {
+            const mockData = {
+                consultation: { user: user },
+                skinProfile
+            }
+            await generateUserSkinProfilePDF(mockData, 'specialistOnly', logoUrl, `${patientFullName.replace(/\s/g, '_')}_SkinProfile_Specialist.pdf`)
+        } catch (err) {
+            console.error("Error generating specialist PDF:", err)
+        } finally {
+            setIsGeneratingSpecialistPDF(false)
+        }
+    }
+
+    const handleDownloadAIPDF = async () => {
+        setIsGeneratingAIPDF(true)
+        try {
+            const mockData = {
+                consultation: { user: user },
+                skinProfile
+            }
+            await generateUserSkinProfilePDF(mockData, 'aiOnly', logoUrl, `${patientFullName.replace(/\s/g, '_')}_SkinProfile_AI.pdf`)
+        } catch (err) {
+            console.error("Error generating AI PDF:", err)
+        } finally {
+            setIsGeneratingAIPDF(false)
+        }
+    }
 
     if (isLoading) {
         return (
@@ -84,11 +129,24 @@ const SkinProfilePage = () => {
                         <h2 className="text-lg font-medium text-gray-900">Specialist Notes (Pending/Completed)</h2>
                         <p className="text-sm text-gray-600 mt-1">Updates and custom notes from your skin stylist after your consultation.</p>
                     </div>
-                    <Link href="/profile/saved-routines" className="shrink-0">
-                        <Button className="bg-teal-600 hover:bg-teal-700 text-white shadow-sm w-full sm:w-auto">
-                            View Routine & Products
-                        </Button>
-                    </Link>
+                    <div className="flex flex-col sm:flex-row items-center gap-2 shrink-0">
+                        {specialistDetails.length > 0 && (
+                            <Button 
+                                variant="outline"
+                                className="w-full sm:w-auto border-teal-600 text-teal-600 hover:bg-teal-50"
+                                onClick={handleDownloadSpecialistPDF}
+                                disabled={isGeneratingSpecialistPDF}
+                            >
+                                {isGeneratingSpecialistPDF ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+                                Download Profile
+                            </Button>
+                        )}
+                        <Link href="/profile/saved-routines" className="w-full sm:w-auto">
+                            <Button className="bg-teal-600 hover:bg-teal-700 text-white shadow-sm w-full">
+                                View Routine & Products
+                            </Button>
+                        </Link>
+                    </div>
                 </div>
                 <div className="bg-white p-4 lg:p-6">
                     {specialistDetails.length > 0 ? (
@@ -114,9 +172,20 @@ const SkinProfilePage = () => {
             {/* AI Generated Profile */}
             {aiDetails.length > 0 && (
                 <div className="border border-indigo-100 bg-indigo-50/50 rounded-lg overflow-hidden">
-                    <div className="p-4 lg:p-6 bg-indigo-100/50 border-b border-indigo-100 flex items-center gap-2">
-                        <span className="text-xl">✨</span>
-                        <h2 className="text-lg font-semibold text-indigo-900">AI Generated Skin Profile</h2>
+                    <div className="p-4 lg:p-6 bg-indigo-100/50 border-b border-indigo-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-2">
+                            <span className="text-xl">✨</span>
+                            <h2 className="text-lg font-semibold text-indigo-900">AI Generated Skin Profile</h2>
+                        </div>
+                        <Button 
+                            variant="outline"
+                            className="w-full sm:w-auto border-indigo-600 text-indigo-600 hover:bg-indigo-50"
+                            onClick={handleDownloadAIPDF}
+                            disabled={isGeneratingAIPDF}
+                        >
+                            {isGeneratingAIPDF ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+                            Download Profile
+                        </Button>
                     </div>
                     <div className="bg-white p-4 lg:p-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
                         {aiDetails.map((detail, index) => (
