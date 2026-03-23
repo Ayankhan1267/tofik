@@ -17,7 +17,9 @@ import {
     Check,
     UserCheck,
     PlayCircle,
-    Ban
+    Ban,
+    Download,
+    Loader2
 } from 'lucide-react'
 import useUserStore from '@/store/userStore'
 import {
@@ -29,6 +31,8 @@ import {
     useCancelSession
 } from '@/hooks/useConsultations'
 import { toast } from 'sonner'
+import generateSpecialistSkinProfilePDF from '@/components/specialist/SpecialistSkinProfilePDF'
+import { consultationService } from '@/services/consultationService'
 
 export default function SpecialistDashboard() {
     const router = useRouter()
@@ -38,6 +42,7 @@ export default function SpecialistDashboard() {
     const [inProgressPage, setInProgressPage] = useState(1)
     const [completedPage, setCompletedPage] = useState(1)
     const [cancelledPage, setCancelledPage] = useState(1)
+    const [isDownloadingId, setIsDownloadingId] = useState(null)
 
     const limit = 10
 
@@ -124,6 +129,26 @@ export default function SpecialistDashboard() {
             await cancelMutation.mutateAsync({ sessionId, reason })
         } catch (error) {
             // Error handled in hook
+        }
+    }
+
+    const handleDownloadPDF = async (consultationId, patientName) => {
+        setIsDownloadingId(consultationId)
+        try {
+            const res = await consultationService.getConsultationDetails(consultationId)
+            const details = res?.data
+            if (details) {
+                await generateSpecialistSkinProfilePDF(
+                    details,
+                    null,
+                    `${(patientName || 'Patient').replace(/\s/g, '_')}_SkinProfile.pdf`
+                )
+            }
+        } catch (error) {
+            console.error(error)
+            toast.error("Failed to download PDF")
+        } finally {
+            setIsDownloadingId(null)
         }
     }
 
@@ -230,7 +255,7 @@ export default function SpecialistDashboard() {
                             {cancelMutation.isPending ? 'Cancelling...' : 'Cancel'}
                         </Button>
                     )}
-                    <div className="mt-2 block">
+                    <div className="mt-2 flex flex-col sm:flex-row gap-2">
                         <Button
                             size="sm"
                             variant="outline"
@@ -238,6 +263,20 @@ export default function SpecialistDashboard() {
                             onClick={() => router.push(`/specialist/patient-ai-profile/${session.consultation?._id || session._id}`)}
                         >
                             View AI Profile
+                        </Button>
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            className="w-full sm:w-auto"
+                            onClick={() => handleDownloadPDF(session.consultation?._id || session._id, fullName)}
+                            disabled={isDownloadingId === (session.consultation?._id || session._id)}
+                        >
+                            {isDownloadingId === (session.consultation?._id || session._id) ? (
+                                <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                            ) : (
+                                <Download className="w-4 h-4 mr-1" />
+                            )}
+                            Download PDF
                         </Button>
                     </div>
                 </div>

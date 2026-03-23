@@ -14,11 +14,15 @@ import {
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { useMyConsultations } from '@/hooks/useConsultations'
-import { Users } from 'lucide-react'
+import { Users, Download, Loader2 } from 'lucide-react'
+import generateSpecialistSkinProfilePDF from '@/components/specialist/SpecialistSkinProfilePDF'
+import { consultationService } from '@/services/consultationService'
+import { toast } from 'sonner'
 
 export default function MyPatientsPage() {
     const router = useRouter()
     const [page, setPage] = useState(1)
+    const [isDownloadingId, setIsDownloadingId] = useState(null)
     const limit = 10
 
     const { data, isLoading } = useMyConsultations({
@@ -41,6 +45,26 @@ export default function MyPatientsPage() {
 
     const handleUpdateClick = (consultationId) => {
         router.push(`/specialist/my-patients/${consultationId}`)
+    }
+
+    const handleDownloadPDF = async (consultationId, patientName) => {
+        setIsDownloadingId(consultationId)
+        try {
+            const res = await consultationService.getConsultationDetails(consultationId)
+            const details = res?.data
+            if (details) {
+                await generateSpecialistSkinProfilePDF(
+                    details,
+                    null,
+                    `${(patientName || 'Patient').replace(/\s/g, '_')}_SkinProfile.pdf`
+                )
+            }
+        } catch (error) {
+            console.error(error)
+            toast.error("Failed to download PDF")
+        } finally {
+            setIsDownloadingId(null)
+        }
     }
 
     return (
@@ -115,6 +139,14 @@ export default function MyPatientsPage() {
                                                             onClick={() => router.push(`/specialist/patient-ai-profile/${consultation._id}`)}
                                                         >
                                                             View AI Profile
+                                                        </Button>
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() => handleDownloadPDF(consultation._id, consultation.fullName)}
+                                                            disabled={isDownloadingId === consultation._id}
+                                                        >
+                                                            {isDownloadingId === consultation._id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
                                                         </Button>
                                                         <Button
                                                             variant="outline"

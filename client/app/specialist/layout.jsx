@@ -1,10 +1,10 @@
-'use client'
+    'use client'
 
 import { useState, useEffect } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet'
 import SpecialistGuard from '@/components/specialist/SpecialistGuard'
 import useUserStore from '@/store/userStore'
 import { useLogout, useGetProfile } from '@/hooks/useAuth'
@@ -206,6 +206,7 @@ export default function SpecialistLayout({ children }) {
                                 </Button>
                             </SheetTrigger>
                             <SheetContent side="left" className="w-64 p-0">
+                                <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
                                 <SidebarContent />
                             </SheetContent>
                         </Sheet>
