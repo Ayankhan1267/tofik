@@ -76,9 +76,21 @@ export default function CouponDetails({ coupon }) {
                         </div>
                     )}
 
-                    <div>
-                        <p className="text-sm font-medium text-muted-foreground">Status</p>
-                        <div className="mt-1">{getStatusBadge()}</div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <p className="text-sm font-medium text-muted-foreground">Status</p>
+                            <div className="mt-1">{getStatusBadge()}</div>
+                        </div>
+                        <div>
+                            <p className="text-sm font-medium text-muted-foreground">Show on Website</p>
+                            <div className="mt-1">
+                                {coupon.isVisible ? (
+                                    <Badge variant="outline" className="text-green-600 border-green-200 bg-green-50">Visible</Badge>
+                                ) : (
+                                    <Badge variant="outline" className="text-gray-400 border-gray-200">Hidden</Badge>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 </CardContent>
             </Card>

@@ -36,6 +36,7 @@ const couponSchema = z
         usageLimit: z.union([z.number().positive('Usage limit must be positive'), z.nan(), z.undefined(), z.null()]).optional(),
         description: z.string().max(500, 'Description cannot exceed 500 characters').optional(),
         isActive: z.boolean().default(true),
+        isVisible: z.boolean().default(true),
         applicableProducts: z.array(z.string()).optional(),
         excludedProducts: z.array(z.string()).optional(),
         userRestrictions: z
@@ -96,6 +97,7 @@ export default function CouponForm({ coupon, onSuccess, mode = 'create' }) {
             startDate: new Date().toISOString().split('T')[0],
             expiryDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
             isActive: true,
+            isVisible: true,
             userRestrictions: {
                 newUsersOnly: false
             }
@@ -126,6 +128,7 @@ export default function CouponForm({ coupon, onSuccess, mode = 'create' }) {
                 usageLimit: coupon.usageLimit || null,
                 description: coupon.description || '',
                 isActive: coupon.isActive,
+                isVisible: coupon.isVisible !== undefined ? coupon.isVisible : true,
                 userRestrictions: {
                     newUsersOnly: coupon.userRestrictions?.newUsersOnly || false,
                     specificUsers: coupon.userRestrictions?.specificUsers || []
@@ -478,13 +481,13 @@ export default function CouponForm({ coupon, onSuccess, mode = 'create' }) {
                 </CardContent>
             </Card>
 
-            {/* Status */}
+            {/* Status & Visibility */}
             <Card>
                 <CardHeader>
-                    <CardTitle>Status</CardTitle>
-                    <CardDescription>Control whether the coupon is active</CardDescription>
+                    <CardTitle>Status & Visibility</CardTitle>
+                    <CardDescription>Control coupon activation and website visibility</CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-4">
                     <div className="flex items-center space-x-2">
                         <Switch
                             id="isActive"
@@ -493,6 +496,17 @@ export default function CouponForm({ coupon, onSuccess, mode = 'create' }) {
                         />
                         <Label htmlFor="isActive">Active</Label>
                     </div>
+                    <div className="flex items-center space-x-2">
+                        <Switch
+                            id="isVisible"
+                            checked={watch('isVisible')}
+                            onCheckedChange={(checked) => setValue('isVisible', checked)}
+                        />
+                        <Label htmlFor="isVisible">Show on Website</Label>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                        If "Show on Website" is off, the coupon can still be used if the customer knows the code, but it won't be listed in available offers.
+                    </p>
                 </CardContent>
             </Card>
 

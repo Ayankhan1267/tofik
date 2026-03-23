@@ -37,12 +37,16 @@ export default {
 
     getAllCoupons: async (req, res, next) => {
         try {
-            const { page = 1, limit = 20, isActive, discountType, search, sortBy = 'createdAt', sortOrder = 'desc', status = 'all' } = req.query
+            const { page = 1, limit = 20, isActive, isVisible, discountType, search, sortBy = 'createdAt', sortOrder = 'desc', status = 'all' } = req.query
 
             const filter = {}
 
             if (isActive !== undefined) {
                 filter.isActive = isActive
+            }
+
+            if (isVisible !== undefined) {
+                filter.isVisible = isVisible === 'true'
             }
 
             if (discountType) {
@@ -180,6 +184,7 @@ export default {
 
             const filter = {
                 isActive: true,
+                isVisible: true,
                 startDate: { $lte: currentDate },
                 expiryDate: { $gt: currentDate },
                 $or: [

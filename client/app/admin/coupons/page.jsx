@@ -421,6 +421,7 @@ export default function CouponsPage() {
                                         <TableHead>Discount</TableHead>
                                         <TableHead>Usage</TableHead>
                                         <TableHead>Expiry</TableHead>
+                                        <TableHead>Website Visible</TableHead>
                                         <TableHead>Status</TableHead>
                                         <TableHead className="text-right">Actions</TableHead>
                                     </TableRow>
@@ -444,6 +445,13 @@ export default function CouponsPage() {
                                                 {new Date(coupon.expiryDate).toLocaleDateString('en-GB', {
                                                     timeZone: 'UTC'
                                                 })}
+                                            </TableCell>
+                                            <TableCell>
+                                                {coupon.isVisible ? (
+                                                    <Badge variant="outline" className="text-green-600 border-green-200 bg-green-50">Yes</Badge>
+                                                ) : (
+                                                    <Badge variant="outline" className="text-gray-400 border-gray-200">No</Badge>
+                                                )}
                                             </TableCell>
                                             <TableCell>{getStatusBadge(coupon)}</TableCell>
                                             <TableCell className="text-right">

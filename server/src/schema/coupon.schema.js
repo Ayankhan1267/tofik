@@ -52,7 +52,8 @@ export const createCouponSchema = z.object({
     .max(500, "Description cannot exceed 500 characters")
     .trim()
     .optional(),
-  isActive: z.boolean().default(true)
+  isActive: z.boolean().default(true),
+  isVisible: z.boolean().default(true)
 }).refine(data => {
   return new Date(data.expiryDate) > new Date(data.startDate);
 }, {
@@ -119,7 +120,8 @@ export const updateCouponSchema = z.object({
     .max(500, "Description cannot exceed 500 characters")
     .trim()
     .optional(),
-  isActive: z.boolean().optional()
+  isActive: z.boolean().optional(),
+  isVisible: z.boolean().optional()
 }).refine(data => {
   if (data.startDate && data.expiryDate) {
     return new Date(data.expiryDate) > new Date(data.startDate);
