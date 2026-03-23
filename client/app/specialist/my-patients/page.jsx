@@ -108,13 +108,22 @@ export default function MyPatientsPage() {
                                                     {formatDate(consultation.completedAt)}
                                                 </TableCell>
                                                 <TableCell className="text-right">
-                                                    <Button
-                                                        variant="outline"
-                                                        size="sm"
-                                                        onClick={() => handleUpdateClick(consultation._id)}
-                                                    >
-                                                        Update
-                                                    </Button>
+                                                    <div className="flex justify-end gap-2">
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() => router.push(`/specialist/patient-ai-profile/${consultation._id}`)}
+                                                        >
+                                                            View AI Profile
+                                                        </Button>
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() => handleUpdateClick(consultation._id)}
+                                                        >
+                                                            Update
+                                                        </Button>
+                                                    </div>
                                                 </TableCell>
                                             </TableRow>
                                         ))}

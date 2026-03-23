@@ -230,6 +230,16 @@ export default function SpecialistDashboard() {
                             {cancelMutation.isPending ? 'Cancelling...' : 'Cancel'}
                         </Button>
                     )}
+                    <div className="mt-2 block">
+                        <Button
+                            size="sm"
+                            variant="outline"
+                            className="w-full sm:w-auto"
+                            onClick={() => router.push(`/specialist/patient-ai-profile/${session.consultation?._id || session._id}`)}
+                        >
+                            View AI Profile
+                        </Button>
+                    </div>
                 </div>
             </div>
         )
