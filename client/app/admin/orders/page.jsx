@@ -22,7 +22,7 @@ import {
     Download,
     RefreshCw,
     Ban,
-    MoreHorizontal
+    MoreHorizontal,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -98,6 +98,7 @@ const paymentStatusConfigs = {
     }
 }
 
+
 export default function OrdersPage() {
     const [selectedOrder, setSelectedOrder] = useState(null)
     const [showOrderDetails, setShowOrderDetails] = useState(false)
@@ -117,7 +118,12 @@ export default function OrdersPage() {
         page: 1,
         limit: 20,
         sortBy: 'createdAt',
-        sortOrder: 'desc'
+        sortOrder: 'desc',
+        startDate: '',
+        endDate: '',
+        productId: '',
+        customerId: '',
+        source: ''
     })
 
     // Fetch orders data
@@ -251,6 +257,11 @@ export default function OrdersPage() {
             if (filters.status) baseFilters.status = filters.status
             if (filters.paymentStatus) baseFilters.paymentStatus = filters.paymentStatus
             if (filters.type) baseFilters.type = filters.type
+            if (filters.source) baseFilters.source = filters.source
+            if (filters.productId) baseFilters.productId = filters.productId
+            if (filters.customerId) baseFilters.customerId = filters.customerId
+            if (filters.startDate) baseFilters.startDate = filters.startDate
+            if (filters.endDate) baseFilters.endDate = filters.endDate
 
             // Fetch all orders in batches (max 100 per request)
             let allOrders = []
@@ -596,14 +607,14 @@ export default function OrdersPage() {
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                        {/* Search */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium">Search</label>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                        {/* 1. Search */}
+                        <div className="space-y-2 lg:col-span-2">
+                            <label className="text-sm font-medium">Search Orders</label>
                             <div className="relative">
                                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                                 <Input
-                                    placeholder="Search orders..."
+                                    placeholder="Order #, Customer Name, Phone..."
                                     value={filters.search}
                                     onChange={(e) => handleSearch(e.target.value)}
                                     className="pl-10"
@@ -611,9 +622,75 @@ export default function OrdersPage() {
                             </div>
                         </div>
 
-                        {/* Status Filter */}
+                        {/* 2. Start Date */}
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">Order Status</label>
+                            <label className="text-sm font-medium">From Date</label>
+                            <div className="relative">
+                                <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                                <Input
+                                    type="date"
+                                    value={filters.startDate}
+                                    onChange={(e) => handleFilterChange('startDate', e.target.value)}
+                                    className="pl-10"
+                                />
+                            </div>
+                        </div>
+
+                        {/* 3. End Date */}
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">To Date</label>
+                            <div className="relative">
+                                <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                                <Input
+                                    type="date"
+                                    value={filters.endDate}
+                                    onChange={(e) => handleFilterChange('endDate', e.target.value)}
+                                    className="pl-10"
+                                />
+                            </div>
+                        </div>
+
+                        {/* 4. Order Source */}
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Order Source</label>
+                            <Select
+                                value={filters.source || 'all'}
+                                onValueChange={(value) => handleFilterChange('source', value)}>
+                                <SelectTrigger>
+                                    <SelectValue placeholder="All Sources" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">All Sources</SelectItem>
+                                    <SelectItem value="website">Website</SelectItem>
+                                    <SelectItem value="admin">Admin</SelectItem>
+                                    <SelectItem value="skin-specialist">Skin Specialist</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        {/* 5. Product ID Filter */}
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Product ID</label>
+                            <Input
+                                placeholder="Enter Product ID..."
+                                value={filters.productId}
+                                onChange={(e) => handleFilterChange('productId', e.target.value)}
+                            />
+                        </div>
+
+                        {/* 6. Customer ID Filter */}
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Customer ID</label>
+                            <Input
+                                placeholder="Enter Customer ID..."
+                                value={filters.customerId}
+                                onChange={(e) => handleFilterChange('customerId', e.target.value)}
+                            />
+                        </div>
+
+                        {/* 7. Status Filter */}
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium">Status</label>
                             <Select
                                 value={filters.status || 'all'}
                                 onValueChange={(value) => handleFilterChange('status', value)}>
@@ -623,19 +700,15 @@ export default function OrdersPage() {
                                 <SelectContent>
                                     <SelectItem value="all">All Statuses</SelectItem>
                                     {Object.entries(statusConfigs).map(([key, config]) => (
-                                        <SelectItem
-                                            key={key}
-                                            value={key}>
-                                            {config.label}
-                                        </SelectItem>
+                                        <SelectItem key={key} value={key}>{config.label}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
 
-                        {/* Payment Status Filter */}
+                        {/* 8. Payment Status */}
                         <div className="space-y-2">
-                            <label className="text-sm font-medium">Payment Status</label>
+                            <label className="text-sm font-medium">Payment</label>
                             <Select
                                 value={filters.paymentStatus || 'all'}
                                 onValueChange={(value) => handleFilterChange('paymentStatus', value)}>
@@ -645,34 +718,13 @@ export default function OrdersPage() {
                                 <SelectContent>
                                     <SelectItem value="all">All Payments</SelectItem>
                                     {Object.entries(paymentStatusConfigs).map(([key, config]) => (
-                                        <SelectItem
-                                            key={key}
-                                            value={key}>
-                                            {config.label}
-                                        </SelectItem>
+                                        <SelectItem key={key} value={key}>{config.label}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </div>
 
-                        {/* Order Type Filter */}
-                        <div className="space-y-2">
-                            <label className="text-sm font-medium">Order Type</label>
-                            <Select
-                                value={filters.type || 'all'}
-                                onValueChange={(value) => handleFilterChange('type', value)}>
-                                <SelectTrigger>
-                                    <SelectValue placeholder="All Types" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="all">All Types</SelectItem>
-                                    <SelectItem value="one_time">One Time</SelectItem>
-                                    <SelectItem value="subscription">Subscription</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        {/* Sort Order */}
+                        {/* 9. Sort By */}
                         <div className="space-y-2">
                             <label className="text-sm font-medium">Sort By</label>
                             <Select
@@ -732,6 +784,7 @@ export default function OrdersPage() {
                                         <TableHead>Product</TableHead>
                                         <TableHead>Amount</TableHead>
                                         <TableHead>Status</TableHead>
+                                        <TableHead>Source</TableHead>
                                         <TableHead>Payment</TableHead>
                                         <TableHead>Date</TableHead>
                                         <TableHead>Actions</TableHead>
@@ -805,6 +858,11 @@ export default function OrdersPage() {
                                                     <Badge className={`${statusConfig.color} border`}>
                                                         <StatusIcon className="w-3 h-3 mr-1" />
                                                         {statusConfig.label}
+                                                    </Badge>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Badge variant="secondary" className="capitalize text-[10px]">
+                                                        {order.source || 'website'}
                                                     </Badge>
                                                 </TableCell>
 
@@ -918,6 +976,12 @@ export default function OrdersPage() {
                                             <p>
                                                 <span className="text-gray-600">Type:</span>{' '}
                                                 {selectedOrder.type === 'subscription' ? 'Subscription' : 'One Time'}
+                                            </p>
+                                            <p>
+                                                <span className="text-gray-600">Source:</span>{' '}
+                                                <Badge variant="outline" className="capitalize ml-1 text-[10px] py-0 h-5">
+                                                    {selectedOrder.source || 'website'}
+                                                </Badge>
                                             </p>
                                             <p>
                                                 <span className="text-gray-600">Created:</span> {formatDate(selectedOrder.createdAt)}

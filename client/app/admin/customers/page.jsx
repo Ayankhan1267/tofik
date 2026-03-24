@@ -216,6 +216,7 @@ export default function AdminCustomersPage() {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Name</TableHead>
+                                    <TableHead>ID</TableHead>
                                     <TableHead>Email</TableHead>
                                     <TableHead>Phone</TableHead>
                                     <TableHead>Status</TableHead>
@@ -231,6 +232,11 @@ export default function AdminCustomersPage() {
                                         key={c._id}
                                         className={selectedUserId === c._id ? 'bg-teal-50' : ''}>
                                         <TableCell className="font-medium">{`${c.firstName || ''} ${c.lastName || ''}`.trim() || '—'}</TableCell>
+                                        <TableCell>
+                                            <code className="text-[10px] bg-gray-100 px-1 py-0.5 rounded text-gray-600">
+                                                {c._id}
+                                            </code>
+                                        </TableCell>
                                         <TableCell>{c.email || '—'}</TableCell>
                                         <TableCell>{c.phoneNumber || '—'}</TableCell>
                                         <TableCell className="capitalize">{c.isActive ? 'active' : 'inactive'}</TableCell>

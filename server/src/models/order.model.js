@@ -301,6 +301,11 @@ const orderSchema = new mongoose.Schema({
         enum: Object.values(EOrderStatus),
         default: EOrderStatus.PENDING
     },
+    source: {
+        type: String,
+        enum: ['website', 'admin', 'skin-specialist'],
+        default: 'website'
+    },
     notes: {
         customer: String,
         internal: String

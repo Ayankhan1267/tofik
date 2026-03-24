@@ -27,7 +27,10 @@ export default {
                 sortBy = 'createdAt',
                 sortOrder = 'desc',
                 startDate,
-                endDate
+                endDate,
+                productId,
+                customerId,
+                source
             } = req.query
 
             const filter = {}
@@ -40,6 +43,18 @@ export default {
                 filter.createdAt = {}
                 if (startDate) filter.createdAt.$gte = new Date(startDate)
                 if (endDate) filter.createdAt.$lte = new Date(endDate)
+            }
+            
+            if (productId) filter['items.product'] = productId
+            if (customerId) filter.user = customerId
+            
+            if (source) {
+                if (source === 'website') {
+                    // For legacy data where source is not set, treat it as 'website'
+                    filter.source = { $in: ['website', null, undefined] }
+                } else {
+                    filter.source = source
+                }
             }
             
             if (search) {

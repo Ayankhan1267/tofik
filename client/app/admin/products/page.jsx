@@ -252,6 +252,7 @@ export default function ProductsPage() {
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead>Product</TableHead>
+                                        <TableHead>ID</TableHead>
                                         <TableHead>Category</TableHead>
                                         <TableHead>Price</TableHead>
                                         <TableHead>Stock</TableHead>
@@ -297,6 +298,11 @@ export default function ProductsPage() {
                                                             </div>
                                                         </div>
                                                     </div>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <code className="text-[10px] bg-gray-100 px-1 py-0.5 rounded text-gray-600">
+                                                        {product._id || product.id}
+                                                    </code>
                                                 </TableCell>
                                                 <TableCell>
                                                     <div>

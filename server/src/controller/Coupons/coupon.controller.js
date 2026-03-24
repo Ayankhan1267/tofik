@@ -46,7 +46,14 @@ export default {
             }
 
             if (isVisible !== undefined) {
-                filter.isVisible = isVisible === 'true'
+                // If isVisible filter is provided, handle it:
+                // true matches true OR missing (for legacy)
+                // false ONLY matches false
+                if (isVisible === 'true') {
+                    filter.isVisible = { $ne: false }
+                } else {
+                    filter.isVisible = false
+                }
             }
 
             if (discountType) {
@@ -184,7 +191,7 @@ export default {
 
             const filter = {
                 isActive: true,
-                isVisible: true,
+                isVisible: { $ne: false }, // Include true and missing (legacy)
                 startDate: { $lte: currentDate },
                 expiryDate: { $gt: currentDate },
                 $or: [

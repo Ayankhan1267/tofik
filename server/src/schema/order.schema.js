@@ -184,11 +184,15 @@ export const getAdminOrdersQuerySchema = z.object({
     .default('createdAt'),
   sortOrder: z.enum(['asc', 'desc'])
     .default('desc'),
-  startDate: z.string()
-    .datetime("Invalid start date format")
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  productId: z.string()
+    .regex(/^[0-9a-fA-F]{24}$/, "Invalid product ID format")
     .optional(),
-  endDate: z.string()
-    .datetime("Invalid end date format")
+  customerId: z.string()
+    .regex(/^[0-9a-fA-F]{24}$/, "Invalid customer ID format")
+    .optional(),
+  source: z.enum(['website', 'admin', 'skin-specialist'])
     .optional()
 });
 
