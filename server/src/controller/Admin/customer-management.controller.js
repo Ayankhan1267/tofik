@@ -4,6 +4,7 @@ import httpResponse from '../../util/httpResponse.js'
 import userModel from '../../models/user.model.js'
 import orderModel from '../../models/order.model.js'
 import reviewModel from '../../models/review.model.js'
+import consultationModel from '../../models/consultation.model.js'
 import { EUserRole, EOrderStatus } from '../../constant/application.js'
 
 export default {
@@ -75,15 +76,30 @@ export default {
                 }
             ])
 
-            const statsMap = new Map(orderStats.map(stat => [stat._id.toString(), stat]))
+            // Add consultation status for each customer
+            const consultations = await consultationModel
+                .find({ user: { $in: customerIds } })
+                .populate('assignedSpecialist', 'name email')
+                .sort({ createdAt: -1 })
+                .lean()
 
+            const consultationMap = new Map()
+            consultations.forEach(c => {
+                const userId = c.user.toString()
+                if (!consultationMap.has(userId)) {
+                    consultationMap.set(userId, c)
+                }
+            })
+
+            const statsMap = new Map(orderStats.map(stat => [stat._id.toString(), stat]))
             const customersWithStats = customers.map(customer => ({
                 ...customer,
                 orderStats: statsMap.get(customer._id.toString()) || {
                     totalOrders: 0,
                     totalSpent: 0,
                     lastOrderDate: null
-                }
+                },
+                latestConsultation: consultationMap.get(customer._id.toString()) || null
             }))
 
             httpResponse(req, res, 200, responseMessage.SUCCESS, {

@@ -97,7 +97,7 @@ export default function AdminCustomersPage() {
                 return;
             }
 
-            const headers = ['_id', 'firstName', 'lastName', 'fullName', 'phoneNumber', 'email', 'addresses', 'role', 'totalOrders', 'totalSpent', 'lastOrderDate', 'isActive', 'isDeleted', 'isPhoneVerified', 'createdAt'];
+            const headers = ['_id', 'firstName', 'lastName', 'fullName', 'phoneNumber', 'email', 'addresses', 'role', 'totalOrders', 'totalSpent', 'lastOrderDate', 'consultationBooked', 'assignedSpecialist', 'isActive', 'isDeleted', 'isPhoneVerified', 'createdAt'];
             
             const rows = [headers];
             allCustomers.forEach(customer => {
@@ -113,6 +113,8 @@ export default function AdminCustomersPage() {
                     customer.orderStats?.totalOrders || 0,
                     customer.orderStats?.totalSpent || 0,
                     customer.orderStats?.lastOrderDate ? new Date(customer.orderStats.lastOrderDate).toISOString() : '',
+                    customer.latestConsultation ? `Yes (${customer.latestConsultation.status})` : 'No',
+                    customer.latestConsultation?.assignedSpecialist?.name || '—',
                     customer.isActive,
                     customer.isDeleted,
                     customer.isPhoneVerified,
@@ -222,8 +224,10 @@ export default function AdminCustomersPage() {
                                     <TableHead>Status</TableHead>
                                     <TableHead>Total Orders</TableHead>
                                     <TableHead>Total Spent</TableHead>
+                                    <TableHead>Consultation</TableHead>
+                                    <TableHead>Specialist</TableHead>
                                     <TableHead>Last Order</TableHead>
-                                    <TableHead></TableHead>
+                                    <TableHead>Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -243,15 +247,40 @@ export default function AdminCustomersPage() {
                                         <TableCell>{c.orderStats?.totalOrders || 0}</TableCell>
                                         <TableCell>₹{c.orderStats?.totalSpent?.toLocaleString?.() || c.orderStats?.totalSpent || 0}</TableCell>
                                         <TableCell>
+                                            {c.latestConsultation ? (
+                                                <span className="flex items-center gap-1.5">
+                                                    Yes 
+                                                    <span className="text-[10px] text-gray-500 font-medium px-1.5 py-0.5 rounded-full bg-gray-100 uppercase">
+                                                        {c.latestConsultation.status}
+                                                    </span>
+                                                </span>
+                                            ) : 'No'}
+                                        </TableCell>
+                                        <TableCell>{c.latestConsultation?.assignedSpecialist?.name || '—'}</TableCell>
+                                        <TableCell>
                                             {c.orderStats?.lastOrderDate ? new Date(c.orderStats.lastOrderDate).toLocaleString() : '—'}
                                         </TableCell>
                                         <TableCell>
-                                            <Button
-                                                variant={selectedUserId === c._id ? 'default' : 'outline'}
-                                                size="sm"
-                                                onClick={() => setSelectedUserId(c._id)}>
-                                                View
-                                            </Button>
+                                            <div className="flex items-center gap-2">
+                                                <Button
+                                                    variant={selectedUserId === c._id ? 'default' : 'outline'}
+                                                    size="sm"
+                                                    onClick={() => setSelectedUserId(c._id)}>
+                                                    View
+                                                </Button>
+                                                {c.latestConsultation && (
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        className="border-teal-600 text-teal-600 hover:bg-teal-50"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            window.open(`/admin/consultations/${c.latestConsultation._id}`, '_blank');
+                                                        }}>
+                                                        Skin Profile
+                                                    </Button>
+                                                )}
+                                            </div>
                                         </TableCell>
                                     </TableRow>
                                 ))}
