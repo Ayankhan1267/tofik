@@ -396,7 +396,7 @@ const getDashboardStats = async (req, res, next) => {
 
             // Recent Orders
             orderModel
-                .find(matchCondition)
+                .find({ ...matchCondition, user:   { $type: "objectId" } })
                 .populate('user', 'firstName lastName email phoneNumber')
                 .populate('items.product', 'name slug images')
                 .sort({ createdAt: -1 })
@@ -421,10 +421,10 @@ const getDashboardStats = async (req, res, next) => {
                 {
                     $addFields: {
                         createdIndian: { $dateAdd: { startDate: '$createdAt', unit: 'minute', amount: 330 } },
-                        scheduledIndian: { $dateAdd: { startDate: '$scheduledDate', unit: 'minute', amount: 330 } },
-                        acceptedIndian: { $dateAdd: { startDate: '$acceptedAt', unit: 'minute', amount: 330 } },
-                        completedIndian: { $dateAdd: { startDate: '$completedAt', unit: 'minute', amount: 330 } },
-                        cancelledIndian: { $dateAdd: { startDate: '$cancelledAt', unit: 'minute', amount: 330 } }
+                        scheduledIndian: { $cond: [{ $ne: ['$scheduledDate', null] }, { $dateAdd: { startDate: '$scheduledDate', unit: 'minute', amount: 330 } }, null] },
+                        acceptedIndian: { $cond: [{ $ne: ['$acceptedAt', null] }, { $dateAdd: { startDate: '$acceptedAt', unit: 'minute', amount: 330 } }, null] },
+                        completedIndian: { $cond: [{ $ne: ['$completedAt', null] }, { $dateAdd: { startDate: '$completedAt', unit: 'minute', amount: 330 } }, null] },
+                        cancelledIndian: { $cond: [{ $ne: ['$cancelledAt', null] }, { $dateAdd: { startDate: '$cancelledAt', unit: 'minute', amount: 330 } }, null] }
                     }
                 },
                 {

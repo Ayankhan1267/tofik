@@ -28,7 +28,9 @@ app.use(
                     'https://www.google-analytics.com',
                     'https://connect.facebook.net',
                     'https://www.googletagmanager.com',
-                    'https://www.facebook.com'
+                    'https://www.facebook.com',
+                    'https://mpc-prod-17-s6uit34pua-wl.a.run.app',
+                    'https://demo-1.conversionsapigateway.com'
                 ],
                 imgSrc: ["'self'", 'data:', 'https:', 'http:', 'https://www.facebook.com', 'https://www.google-analytics.com'],
                 scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", 'https://checkout.razorpay.com', 'https://www.googletagmanager.com', 'https://connect.facebook.net'],
