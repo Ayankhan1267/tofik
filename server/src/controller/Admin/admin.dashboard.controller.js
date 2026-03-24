@@ -421,10 +421,10 @@ const getDashboardStats = async (req, res, next) => {
                 {
                     $addFields: {
                         createdIndian: { $dateAdd: { startDate: '$createdAt', unit: 'minute', amount: 330 } },
-                        scheduledIndian: { $cond: [{ $ne: ['$scheduledDate', null] }, { $dateAdd: { startDate: '$scheduledDate', unit: 'minute', amount: 330 } }, null] },
-                        acceptedIndian: { $cond: [{ $ne: ['$acceptedAt', null] }, { $dateAdd: { startDate: '$acceptedAt', unit: 'minute', amount: 330 } }, null] },
-                        completedIndian: { $cond: [{ $ne: ['$completedAt', null] }, { $dateAdd: { startDate: '$completedAt', unit: 'minute', amount: 330 } }, null] },
-                        cancelledIndian: { $cond: [{ $ne: ['$cancelledAt', null] }, { $dateAdd: { startDate: '$cancelledAt', unit: 'minute', amount: 330 } }, null] }
+                        scheduledIndian: { $cond: [{ $eq: [{ $type: '$scheduledDate' }, 'date'] }, { $dateAdd: { startDate: '$scheduledDate', unit: 'minute', amount: 330 } }, null] },
+                        acceptedIndian: { $cond: [{ $eq: [{ $type: '$acceptedAt' }, 'date'] }, { $dateAdd: { startDate: '$acceptedAt', unit: 'minute', amount: 330 } }, null] },
+                        completedIndian: { $cond: [{ $eq: [{ $type: '$completedAt' }, 'date'] }, { $dateAdd: { startDate: '$completedAt', unit: 'minute', amount: 330 } }, null] },
+                        cancelledIndian: { $cond: [{ $eq: [{ $type: '$cancelledAt' }, 'date'] }, { $dateAdd: { startDate: '$cancelledAt', unit: 'minute', amount: 330 } }, null] }
                     }
                 },
                 {
