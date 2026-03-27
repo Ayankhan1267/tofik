@@ -54,6 +54,11 @@ export const consultationService = {
     updateSkinProfileRoutine: async (skinProfileId, routineData) => {
         return apiClient.patch(`/specialist/skin-profiles/${skinProfileId}/routine`, routineData)
     },
+
+    // Mark skin profile as specialist reviewed
+    markSkinProfileReviewed: async (skinProfileId) => {
+        return apiClient.patch(`/specialist/skin-profiles/${skinProfileId}/mark-reviewed`, {})
+    },
     // Get user sessions
     getUserSessions: async (params = {}) => {
         return apiClient.get(`/sessions${buildQueryString(params)}`)

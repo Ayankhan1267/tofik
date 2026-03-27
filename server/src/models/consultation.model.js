@@ -18,7 +18,8 @@ const consultationSchema = new mongoose.Schema({
     },
     lastName: {
         type: String,
-        required: true,
+        required: false,
+        default: '',
         trim: true
     },
     age: {
@@ -135,6 +136,11 @@ const consultationSchema = new mongoose.Schema({
     notes: {
         customer: String,
         internal: String
+    },
+    type: {
+        type: String,
+        enum: ['instant', 'scheduled'],
+        default: 'scheduled'
     }
 }, {
     timestamps: true

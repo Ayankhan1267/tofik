@@ -74,6 +74,9 @@ import adminSessionController from '../controller/Admin/adminSession.controller.
 import skinProfileController from '../controller/Consultation/skinProfile.controller.js'
 import payoutController from '../controller/Consultation/payout.controller.js'
 import consultationSettingsController from '../controller/Consultation/consultationSettings.controller.js'
+import skinAnalysisController from '../controller/Consultation/skinAnalysis.controller.js'
+import blogController from '../controller/Blog/blog.controller.js'
+import categoryController from '../controller/Admin/category.controller.js'
 import {
     createSpecialistSchema,
     updateSpecialistSchema,
@@ -137,6 +140,8 @@ router.post('/auth/update-profile', authentication, validateRequest(updateProfil
 router.post('/auth/address', authentication, validateRequest(addAddressSchema), authController.addAddress)
 router.post('/auth/address/:addressId', authentication, validateRequest(addAddressSchema), authController.updateAddress)
 router.delete('/auth/address/:addressId', authentication, authController.deleteAddress)
+router.get('/auth/notification-preferences', authentication, authController.getNotificationPreferences)
+router.put('/auth/notification-preferences', authentication, authController.updateNotificationPreferences)
 
 router.get('/products/health', productController.self)
 router.get('/products', validateRequest(getProductsQuerySchema, 'query'), productController.getAllProducts)
@@ -771,6 +776,8 @@ router.patch(
 router.get('/skin-profile/health', skinProfileController.self)
 router.get('/skin-profile', authentication, authorization([EUserRole.USER]), skinProfileController.getUserSkinProfile)
 
+router.get('/admin/skin-profiles', authentication, authorization([EUserRole.ADMIN]), skinProfileController.getAllSkinProfiles)
+
 router.get('/specialist/skin-profiles/health', skinProfileController.self)
 router.get(
     '/specialist/skin-profiles/:id',
@@ -786,6 +793,13 @@ router.patch(
     validateRequest(skinProfileIdSchema, 'params'),
     validateRequest(updateSkinDataSchema),
     skinProfileController.updateSkinDataBySpecialist
+)
+router.patch(
+    '/specialist/skin-profiles/:id/mark-reviewed',
+    authentication,
+    authorization([EUserRole.SKIN_SPECIALIST]),
+    validateRequest(skinProfileIdSchema, 'params'),
+    skinProfileController.markAsReviewed
 )
 router.patch(
     '/specialist/skin-profiles/:id/routine',
@@ -885,5 +899,41 @@ router.patch(
     validateRequest(updateSessionPriceSchema),
     consultationSettingsController.updateSessionPrice
 )
+
+// Skin Analysis Routes
+router.post('/skin-analysis', authentication, authorization([EUserRole.USER]), skinAnalysisController.submitAnalysis)
+router.get('/skin-analysis', authentication, authorization([EUserRole.USER]), skinAnalysisController.getSkinAnalysis)
+router.get('/skin-analysis/slots', authentication, authorization([EUserRole.USER]), skinAnalysisController.getAvailableSlots)
+router.get('/skin-analysis/waiting', authentication, authorization([EUserRole.USER]), skinAnalysisController.waitingStatus)
+router.post('/skin-analysis/consultation-order', authentication, authorization([EUserRole.USER]), skinAnalysisController.createConsultationOrder)
+router.post('/skin-analysis/verify-booking', authentication, authorization([EUserRole.USER]), skinAnalysisController.verifyBookingPayment)
+
+// Public Categories Route (for homepage)
+router.get('/categories', categoryController.getCategories)
+
+// Admin Category Management Routes
+router.get('/admin/categories', authentication, authorize({ permissions: [EPermission.PRODUCTS_READ] }), categoryController.getAllCategoriesAdmin)
+router.post('/admin/categories', authentication, authorize({ permissions: [EPermission.PRODUCTS_CREATE] }), categoryController.createCategory)
+router.put('/admin/categories/:id', authentication, authorize({ permissions: [EPermission.PRODUCTS_UPDATE] }), categoryController.updateCategory)
+router.delete('/admin/categories/:id', authentication, authorize({ permissions: [EPermission.PRODUCTS_DELETE] }), categoryController.deleteCategory)
+router.patch('/admin/categories/reorder', authentication, authorize({ permissions: [EPermission.PRODUCTS_UPDATE] }), categoryController.reorderCategories)
+
+// Blog Routes (Public)
+router.get('/blogs', blogController.getBlogs)
+router.get('/blogs/:slug', blogController.getBlogBySlug)
+
+// Blog Routes (Admin)
+router.post('/admin/blogs', authentication, authorization([EUserRole.ADMIN]), blogController.createBlog)
+router.get('/admin/blogs', authentication, authorization([EUserRole.ADMIN]), blogController.getBlogsAdmin)
+router.put('/admin/blogs/:id', authentication, authorization([EUserRole.ADMIN]), blogController.updateBlog)
+router.delete('/admin/blogs/:id', authentication, authorization([EUserRole.ADMIN]), blogController.deleteBlog)
+
+// ── Offers ───────────────────────────────────────────────────────────
+import offerController from '../controller/Offer/offer.controller.js'
+router.get('/offers/active', offerController.getActiveOffers)
+router.get('/admin/offers', authentication, offerController.getAllOffers)
+router.post('/admin/offers', authentication, offerController.createOffer)
+router.put('/admin/offers/:id', authentication, offerController.updateOffer)
+router.delete('/admin/offers/:id', authentication, offerController.deleteOffer)
 
 export default router

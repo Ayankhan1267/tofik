@@ -15,7 +15,27 @@ const bannerSchema = new mongoose.Schema({
     image: {
         url: {
             type: String,
-            required: true
+            default: ''
+        },
+        altText: {
+            type: String,
+            default: ''
+        }
+    },
+    desktopImage: {
+        url: {
+            type: String,
+            default: ''
+        },
+        altText: {
+            type: String,
+            default: ''
+        }
+    },
+    mobileImage: {
+        url: {
+            type: String,
+            default: ''
         },
         altText: {
             type: String,
@@ -68,31 +88,7 @@ const bannerSchema = new mongoose.Schema({
 // Index for active banners query optimization
 bannerSchema.index({ isActive: 1, displayOrder: 1 })
 
-// Pre-save middleware to ensure only one banner is active at a time
-bannerSchema.pre('save', async function(next) {
-    if (this.isActive && this.isModified('isActive')) {
-        // Deactivate all other banners when this one is set to active
-        await this.constructor.updateMany(
-            { _id: { $ne: this._id }, isActive: true },
-            { isActive: false }
-        )
-    }
-    next()
-})
-
-// Pre-update middleware for findOneAndUpdate operations
-bannerSchema.pre('findOneAndUpdate', async function(next) {
-    const update = this.getUpdate()
-    
-    if (update.isActive === true) {
-        // Deactivate all other banners
-        await this.model.updateMany(
-            { _id: { $ne: this.getQuery()._id }, isActive: true },
-            { isActive: false }
-        )
-    }
-    next()
-})
+// Multiple banners can be active simultaneously (displayed as carousel)
 
 const bannerModel = mongoose.model('Banner', bannerSchema)
 export default bannerModel

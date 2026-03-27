@@ -44,6 +44,15 @@ const addressSchema = new mongoose.Schema({
     timestamps: true
 })
 
+const notificationPreferencesSchema = new mongoose.Schema({
+    skinRoutineReminders: { type: Boolean, default: true },
+    orderUpdates: { type: Boolean, default: true },
+    appointmentReminders: { type: Boolean, default: true },
+    productRecommendations: { type: Boolean, default: false },
+    cartReminders: { type: Boolean, default: false },
+    promotionalOffers: { type: Boolean, default: false },
+}, { _id: false })
+
 const otpSchema = new mongoose.Schema({
     code: {
         type: String,
@@ -118,6 +127,11 @@ const userSchema = new mongoose.Schema({
     },
 
     addresses: [addressSchema],
+
+    notificationPreferences: {
+        type: notificationPreferencesSchema,
+        default: () => ({})
+    },
 
     otp: otpSchema,
 

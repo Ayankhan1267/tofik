@@ -12,6 +12,12 @@ const montserrat = Montserrat({
     subsets: ['latin']
 })
 
+export const viewport = {
+    width: 'device-width',
+    initialScale: 1,
+    maximumScale: 1,
+}
+
 export const metadata = {
     title: 'Rabt Naturals',
     description: 'Natural skincare products for healthy, glowing skin',

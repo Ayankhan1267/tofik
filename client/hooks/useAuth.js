@@ -178,6 +178,30 @@ export const useLogout = () => {
     })
 }
 
+// Get notification preferences query
+export const useGetNotificationPreferences = () => {
+    return useQuery({
+        queryKey: ['notificationPreferences'],
+        queryFn: authService.getNotificationPreferences,
+        enabled: !!tokenManager.getToken(),
+        retry: false,
+        staleTime: 60000,
+    })
+}
+
+// Update notification preferences mutation
+export const useUpdateNotificationPreferences = () => {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: authService.updateNotificationPreferences,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['notificationPreferences'] })
+            toast.success('Preferences saved')
+        },
+        onError: handleApiError
+    })
+}
+
 // Custom hook to check if user is authenticated
 export const useIsAuthenticated = () => {
     const { user, isAuthenticated, isLoading, initializeAuth, checkAuth } = useUserStore()

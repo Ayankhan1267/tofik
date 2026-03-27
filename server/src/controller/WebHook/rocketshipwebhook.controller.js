@@ -2,7 +2,7 @@ import orderModel from '../../models/order.model.js';
 import httpResponse from '../../util/httpResponse.js';
 import httpError from '../../util/httpError.js';
 import responseMessage from '../../constant/responseMessage.js';
-import { EOrderStatus } from '../../constant/application.js';
+import { EOrderStatus, EPaymentMethod } from '../../constant/application.js';
 import config from '../../config/config.js';
 
 export default {
@@ -59,13 +59,15 @@ export default {
                     order.trackingDetails.deliveredAt = new Date();
                     order.actualDeliveryDate = new Date();
                     break;
-                case 'CANCELLED':
+                case 'CANCELLED': {
                     newStatus = EOrderStatus.CANCELLED;
+                    // COD advance is forfeited if already shipped; refundable if cancelled pre-shipment
+                    const codPostShipment = order.payment?.method === EPaymentMethod.COD && !!order.trackingDetails?.shippedAt
                     order.cancellation = {
                         cancelledAt: new Date(),
                         reason: 'Cancelled via Shiprocket',
                         cancelledBy: 'system',
-                        refundStatus: order.isPaid ? 'pending' : 'not_applicable',
+                        refundStatus: (order.isPaid && !codPostShipment) ? 'pending' : 'not_applicable',
                     };
                     if (order.type === 'subscription') {
                         order.subscription.isActive = false;
@@ -76,9 +78,17 @@ export default {
                         });
                     }
                     break;
+                }
                 case 'RTO':
                 case 'RTO DELIVERED':
                     newStatus = EOrderStatus.RETURNED;
+                    // RTO = shipped but not delivered — COD advance is forfeited (non-refundable)
+                    order.cancellation = {
+                        cancelledAt: new Date(),
+                        reason: 'Returned to origin',
+                        cancelledBy: 'system',
+                        refundStatus: order.payment?.method === EPaymentMethod.COD ? 'not_applicable' : (order.isPaid ? 'pending' : 'not_applicable'),
+                    };
                     break;
                 default:
                     console.warn(`Unknown Shiprocket shipment_status: ${shipment_status || 'undefined'}`);

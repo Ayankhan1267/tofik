@@ -36,6 +36,16 @@ export const authService = {
         return apiClient.delete(`/auth/address/${addressId}`)
     },
 
+    // Get notification preferences
+    getNotificationPreferences: async () => {
+        return apiClient.get('/auth/notification-preferences')
+    },
+
+    // Update notification preferences
+    updateNotificationPreferences: async (prefs) => {
+        return apiClient.put('/auth/notification-preferences', prefs)
+    },
+
     // Logout
     logout: async () => {
         return apiClient.post('/auth/logout')

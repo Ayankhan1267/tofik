@@ -129,8 +129,27 @@ export default {
                 }
             }
 
-            const shippingCharges = subtotal >= 400 ? 0 : 50
-            const total = subtotal - subscriptionDiscount - couponDiscount + shippingCharges
+            // Fetch active offers (COD advance + prepaid discount)
+            const offerModel = (await import('../../models/offer.model.js')).default
+            let prepaidDiscountAmount = 0
+            let COD_ADVANCE = 59
+
+            if (paymentMethod === EPaymentMethod.RAZORPAY) {
+                const prepaidOffer = await offerModel.findOne({ type: 'prepaid_discount', isActive: true })
+                if (prepaidOffer?.discountValue) {
+                    const afterCoupon = subtotal - subscriptionDiscount - couponDiscount
+                    prepaidDiscountAmount = prepaidOffer.discountType === 'percent'
+                        ? Math.round(afterCoupon * prepaidOffer.discountValue / 100)
+                        : prepaidOffer.discountValue
+                }
+            } else if (paymentMethod === EPaymentMethod.COD) {
+                const codOffer = await offerModel.findOne({ type: 'cod_advance', isActive: true })
+                if (codOffer?.advanceAmount) COD_ADVANCE = codOffer.advanceAmount
+            }
+
+            const afterAllDiscounts = subtotal - subscriptionDiscount - couponDiscount - prepaidDiscountAmount
+            const shippingCharges = afterAllDiscounts >= 499 ? 0 : 50
+            const total = afterAllDiscounts + shippingCharges
 
             const orderData = {
                 user: userId,
@@ -140,6 +159,8 @@ export default {
                     subtotal,
                     subscriptionDiscount,
                     couponDiscount,
+                    prepaidDiscount: prepaidDiscountAmount,
+                    codAdvancePaid: paymentMethod === EPaymentMethod.COD ? COD_ADVANCE : 0,
                     shippingCharges,
                     taxes: 0,
                     total
@@ -224,7 +245,9 @@ export default {
                     shipping_charges: order.pricing.shippingCharges || 0,
                     giftwrap_charges: 0,
                     transaction_charges: 0,
-                    total_discount: order.pricing.couponDiscount || 0,
+                    // For COD: add advance already paid via Razorpay to discount so
+                    // Shiprocket's collectible amount = total - codAdvancePaid
+                    total_discount: (order.pricing.couponDiscount || 0) + (order.pricing.codAdvancePaid || 0),
                     sub_total: order.pricing.subtotal,
                     length: maxLength,
                     breadth: maxWidth,
@@ -233,99 +256,43 @@ export default {
                 }
             }
 
-            if (paymentMethod === EPaymentMethod.COD) {
-                try {
-                    const shiprocketOrderData = await prepareShiprocketData(order, user)
-                    const token = await shiprocket.getToken()
-                    const shiprocketResponse = await shiprocket.createOrder(shiprocketOrderData, token)
+            // Prepare shiprocket data for later (after payment verification)
+            const shiprocketOrderData = await prepareShiprocketData(order, user)
+            order.pendingShiprocketData = shiprocketOrderData
+            await order.save()
 
-                    const {
-                        order_id,
-                        channel_order_id,
-                        shipment_id,
-                        status,
-                        status_code,
-                        onboarding_completed_now,
-                        awb_code,
-                        courier_company_id,
-                        courier_name
-                    } = shiprocketResponse
+            // COD: charge advance only; Razorpay: charge full discounted total
+            const razorpayAmount = paymentMethod === EPaymentMethod.COD ? COD_ADVANCE : total
 
-                    order.status = EOrderStatus.PROCESSING
-                    order.trackingDetails = {
-                        order_id,
-                        channel_order_id,
-                        shipment_id,
-                        status,
-                        status_code,
-                        onboarding_completed_now,
-                        awb_code,
-                        courier_company_id,
-                        courier_name,
-                        shippedAt: new Date()
-                    }
-
-                    // Deduct stock for COD orders after successful shiprocket order creation
-                    for (const item of order.items) {
-                        const product = await productModel.findById(item.product)
-                        if (product) {
-                            const variant = product.variants.id(item.variant.variantId)
-                            if (variant) {
-                                variant.stock -= item.quantity
-                                await product.save()
-                            }
-                        }
-                    }
-
-                    // Update coupon usage count
-                    if (order.couponUsed) {
-                        await couponModel.findByIdAndUpdate(order.couponUsed.coupon, { $inc: { usedCount: 1 } })
-                    }
-
-                    await order.save()
-                } catch (shiprocketError) {
-                    console.error('Shiprocket order creation failed for COD:', shiprocketError)
-                    // Continue with order creation even if shiprocket fails
+            const orderResult = await razorpayService.createOrder({
+                amount: razorpayAmount,
+                currency: 'INR',
+                receipt: `receipt_${new Date().getTime()}`,
+                notes: {
+                    userId: userId.toString(),
+                    orderId: order._id.toString(),
+                    orderNumber: order.orderNumber,
+                    type: paymentMethod === EPaymentMethod.COD ? 'cod_advance' : 'prepaid'
                 }
-            } else {
-                const shiprocketOrderData = await prepareShiprocketData(order, user)
-                order.pendingShiprocketData = shiprocketOrderData
-                await order.save()
+            })
+
+            if (!orderResult.success) {
+                console.error('Razorpay order creation failed:', orderResult.error)
+                return httpError(next, new Error(`Razorpay order creation failed: ${orderResult.error}`), req, 500)
             }
 
-            if (paymentMethod === EPaymentMethod.RAZORPAY || !paymentMethod) {
-                const orderResult = await razorpayService.createOrder({
-                    amount: total,
-                    currency: 'INR',
-                    receipt: `receipt_${new Date().getTime()}`,
-                    notes: {
-                        userId: userId.toString(),
-                        orderId: order._id.toString(),
-                        orderNumber: order.orderNumber
-                    }
-                })
+            order.payment.razorpay.orderId = orderResult.order.id
+            await order.save()
 
-
-                if (!orderResult.success) {
-                    console.error('Razorpay order creation failed:', orderResult.error)
-                    return httpError(next, new Error(`Razorpay order creation failed: ${orderResult.error}`), req, 500)
-                }
-
-                order.payment.razorpay.orderId = orderResult.order.id
-                await order.save()
-
-                httpResponse(req, res, 201, responseMessage.CREATED, {
-                    order: {
-                        id: order._id,
-                        orderNumber: order.orderNumber,
-                        total: order.pricing.total,
-                        currency: order.pricing.currency
-                    },
-                    razorpayOrder: orderResult
-                })
-            } else {
-                httpResponse(req, res, 201, responseMessage.CREATED, order)
-            }
+            httpResponse(req, res, 201, responseMessage.CREATED, {
+                order: {
+                    id: order._id,
+                    orderNumber: order.orderNumber,
+                    total: order.pricing.total,
+                    currency: order.pricing.currency
+                },
+                razorpayOrder: orderResult
+            })
         } catch (err) {
             httpError(next, err, req, 500)
         }
@@ -411,6 +378,26 @@ export default {
             }
 
             await order.save()
+
+            // Fire-and-forget: post-purchase routine reminder via HQ automation
+            try {
+                const user = await userModel.findById(order.user).select('firstName lastName phoneNumber notificationPreferences').lean()
+                if (user && user.phoneNumber && user.notificationPreferences?.skinRoutineReminders !== false) {
+                    const hqUrl = process.env.HQ_URL || 'https://admin.rabtnaturals.com'
+                    fetch(`${hqUrl}/api/auto-trigger`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            trigger: 'post_purchase_routine',
+                            customer: {
+                                name: [user.firstName, user.lastName].filter(Boolean).join(' ') || 'Customer',
+                                phone: user.phoneNumber,
+                            },
+                            data: { orderNumber: order.orderNumber }
+                        })
+                    }).catch(() => {})
+                }
+            } catch (_) {}
 
             httpResponse(req, res, 200, responseMessage.UPDATED, {
                 orderId: order._id,

@@ -240,5 +240,35 @@ export default {
         } catch (err) {
             httpError(next, err, req, 500)
         }
+    },
+
+    getNotificationPreferences: async (req, res, next) => {
+        try {
+            const { authenticatedUser } = req
+            const prefs = authenticatedUser.notificationPreferences || {}
+            httpResponse(req, res, 200, responseMessage.SUCCESS, { notificationPreferences: prefs })
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
+
+    updateNotificationPreferences: async (req, res, next) => {
+        try {
+            const { authenticatedUser } = req
+            const allowed = ['skinRoutineReminders', 'orderUpdates', 'appointmentReminders', 'productRecommendations', 'cartReminders', 'promotionalOffers']
+            if (!authenticatedUser.notificationPreferences) {
+                authenticatedUser.notificationPreferences = {}
+            }
+            for (const key of allowed) {
+                if (key in req.body) {
+                    authenticatedUser.notificationPreferences[key] = Boolean(req.body[key])
+                }
+            }
+            authenticatedUser.markModified('notificationPreferences')
+            await authenticatedUser.save()
+            httpResponse(req, res, 200, responseMessage.UPDATED)
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
     }
 }

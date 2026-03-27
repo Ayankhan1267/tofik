@@ -6,11 +6,17 @@ export const createBannerSchema = z.object({
     }).trim().min(1, 'Title is required').max(100, 'Title cannot exceed 100 characters'),
     description: z.string().trim().max(500, 'Description cannot exceed 500 characters').optional().default(''),
     image: z.object({
-        url: z.string({
-            required_error: 'Image URL is required'
-        }).url('Invalid image URL format'),
+        url: z.string().url('Invalid image URL format').optional().or(z.literal('')),
         altText: z.string().trim().optional().default('')
-    }),
+    }).optional(),
+    desktopImage: z.object({
+        url: z.string().url('Invalid desktop image URL format').optional().or(z.literal('')),
+        altText: z.string().trim().optional().default('')
+    }).optional(),
+    mobileImage: z.object({
+        url: z.string().url('Invalid mobile image URL format').optional().or(z.literal('')),
+        altText: z.string().trim().optional().default('')
+    }).optional(),
     link: z.object({
         url: z.string().url('Invalid link URL format').optional().or(z.literal('')),
         text: z.string().trim().max(50, 'Link text cannot exceed 50 characters').optional().default(''),
@@ -36,7 +42,15 @@ export const updateBannerSchema = z.object({
     title: z.string().trim().min(1, 'Title is required').max(100, 'Title cannot exceed 100 characters').optional(),
     description: z.string().trim().max(500, 'Description cannot exceed 500 characters').optional(),
     image: z.object({
-        url: z.string().url('Invalid image URL format'),
+        url: z.string().url('Invalid image URL format').optional().or(z.literal('')),
+        altText: z.string().trim().optional()
+    }).optional(),
+    desktopImage: z.object({
+        url: z.string().url('Invalid desktop image URL format').optional().or(z.literal('')),
+        altText: z.string().trim().optional()
+    }).optional(),
+    mobileImage: z.object({
+        url: z.string().url('Invalid mobile image URL format').optional().or(z.literal('')),
         altText: z.string().trim().optional()
     }).optional(),
     link: z.object({

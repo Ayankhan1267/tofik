@@ -4,7 +4,7 @@ import httpResponse from '../../util/httpResponse.js'
 import orderModel from '../../models/order.model.js'
 import productModel from '../../models/product.model.js'
 import userModel from '../../models/user.model.js'
-import { EOrderStatus, EPaymentStatus } from '../../constant/application.js'
+import { EOrderStatus, EPaymentStatus, EPaymentMethod } from '../../constant/application.js'
 
 export default {
     self: (req, res, next) => {
@@ -47,7 +47,9 @@ export default {
             
             if (productId) filter['items.product'] = productId
             if (customerId) filter.user = customerId
-            
+            // Show both regular orders (with user ObjectId) AND HQ-created orders (source: 'hq')
+            else filter.$and = [{ $or: [{ user: { $type: "objectId" } }, { source: 'hq' }] }]
+
             if (source) {
                 if (source === 'website') {
                     // For legacy data where source is not set, treat it as 'website'
@@ -209,7 +211,9 @@ export default {
 
             order.cancelOrder(reason, 'admin')
 
-            if (processRefund && order.isPaid) {
+            // COD advance: refundable only if cancelled before shipment
+            const codPostShipment = order.payment?.method === EPaymentMethod.COD && !!order.trackingDetails?.shippedAt
+            if (processRefund && order.isPaid && !codPostShipment) {
                 order.cancellation.refundStatus = 'pending'
             }
 
@@ -245,6 +249,11 @@ export default {
 
             if (!order.isPaid) {
                 return httpError(next, new Error(responseMessage.COMMON.ACTION_NOT_ALLOWED), req, 400)
+            }
+
+            // COD advance is forfeited once shipped — block refund if order was shipped
+            if (order.payment?.method === EPaymentMethod.COD && order.trackingDetails?.shippedAt) {
+                return httpError(next, new Error('COD advance is non-refundable after shipment'), req, 400)
             }
 
             const finalRefundAmount = refundAmount || order.pricing.total

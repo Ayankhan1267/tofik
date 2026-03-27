@@ -240,6 +240,14 @@ const orderSchema = new mongoose.Schema({
             type: Number,
             default: 0
         },
+        prepaidDiscount: {
+            type: Number,
+            default: 0
+        },
+        codAdvancePaid: {
+            type: Number,
+            default: 0
+        },
         taxes: {
             type: Number,
             default: 0
@@ -352,7 +360,7 @@ orderSchema.virtual('canBeCancelled').get(function () {
 })
 
 orderSchema.virtual('isPaid').get(function () {
-    return this.payment.status === EPaymentStatus.SUCCESS
+    return this.payment?.status === EPaymentStatus.SUCCESS
 })
 
 orderSchema.pre('save', function (next) {
@@ -448,11 +456,14 @@ orderSchema.methods.cancelOrder = function (reason, cancelledBy = 'customer') {
     }
 
     this.status = EOrderStatus.CANCELLED
+    // COD advance: refundable only if cancelled before shipment.
+    // Once shipped (shippedAt is set), advance is forfeited even on cancellation or RTO.
+    const codPostShipment = this.payment?.method === EPaymentMethod.COD && !!this.trackingDetails?.shippedAt
     this.cancellation = {
         cancelledAt: new Date(),
         reason: reason,
         cancelledBy: cancelledBy,
-        refundStatus: this.isPaid ? 'pending' : 'not_applicable'
+        refundStatus: (this.isPaid && !codPostShipment) ? 'pending' : 'not_applicable'
     }
 
     if (this.type === 'subscription') {

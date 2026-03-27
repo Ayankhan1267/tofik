@@ -2,490 +2,513 @@
 
 import { useState, useCallback, useMemo } from 'react'
 import Image from 'next/image'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Package, Clock, CheckCircle, XCircle, Truck, MapPin, Phone, Calendar } from 'lucide-react'
+import Link from 'next/link'
 import { useGetOrderHistory, useCancelOrder, useTrackOrder } from '@/hooks/useOrders'
 import { toast } from 'sonner'
 import { format } from 'date-fns'
 
-const MyOrdersPage = () => {
-    const [selectedOrderId, setSelectedOrderId] = useState(null)
-    const [showTrackingModal, setShowTrackingModal] = useState(false)
-    const [showCancelDialog, setCancelDialog] = useState(false)
-    const [cancelReason, setCancelReason] = useState('')
+// ── colour tokens ────────────────────────────────────────────
+const P  = '#0197a6'
+const PD = '#017d89'
+const PL = '#e6f8fa'
 
-    // Fetch orders data
-    const { data: ordersData, isLoading, error, refetch } = useGetOrderHistory()
+// ── status config ────────────────────────────────────────────
+const STATUS = {
+    pending:    { label: 'Pending',         bg: '#fefce8', color: '#92400e', dot: '#f59e0b', bar: '#fbbf24' },
+    confirmed:  { label: 'Confirmed',       bg: '#eff6ff', color: '#1d4ed8', dot: '#3b82f6', bar: '#60a5fa' },
+    processing: { label: 'Processing',      bg: '#fff7ed', color: '#c2410c', dot: '#f97316', bar: '#fb923c' },
+    shipped:    { label: 'Shipped',         bg: '#f5f3ff', color: '#6d28d9', dot: '#8b5cf6', bar: '#a78bfa' },
+    delivered:  { label: 'Delivered',       bg: '#f0fdf4', color: '#15803d', dot: '#22c55e', bar: '#4ade80' },
+    cancelled:  { label: 'Cancelled',       bg: '#fef2f2', color: '#dc2626', dot: '#ef4444', bar: '#fca5a5' },
+    returned:   { label: 'Returned',        bg: '#f9fafb', color: '#6b7280', dot: '#9ca3af', bar: '#d1d5db' },
+    refunded:   { label: 'Refunded',        bg: '#ecfdf5', color: '#059669', dot: '#10b981', bar: '#34d399' },
+}
 
-    // Track order data
-    const {
-        data: trackingData,
-        isLoading: isTrackingLoading,
-        refetch: refetchTracking
-    } = useTrackOrder(selectedOrderId, {
-        enabled: !!selectedOrderId && showTrackingModal
-    })
+const STEPS = ['confirmed', 'processing', 'shipped', 'delivered']
+const STEP_IDX = { confirmed: 0, processing: 1, shipped: 2, delivered: 3 }
 
-    // Cancel order mutation
-    const cancelOrderMutation = useCancelOrder()
-
-    const orders = ordersData?.data?.orders || []
-
-    const getStatusConfig = (status, isPaid) => {
-        const configs = {
-            pending: {
-                color: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-                icon: Clock,
-                label: 'Pending'
-            },
-            confirmed: {
-                color: 'bg-blue-100 text-blue-800 border-blue-200',
-                icon: CheckCircle,
-                label: 'Confirmed'
-            },
-            processing: {
-                color: 'bg-orange-100 text-orange-800 border-orange-200',
-                icon: Package,
-                label: 'Processing'
-            },
-            shipped: {
-                color: 'bg-purple-100 text-purple-800 border-purple-200',
-                icon: Truck,
-                label: 'Shipped'
-            },
-            delivered: {
-                color: 'bg-green-100 text-green-800 border-green-200',
-                icon: CheckCircle,
-                label: 'Delivered'
-            },
-            cancelled: {
-                color: 'bg-red-100 text-red-800 border-red-200',
-                icon: XCircle,
-                label: 'Cancelled'
-            }
-        }
-
-        const config = configs[status?.toLowerCase()] || configs.pending
-
-        // Override for unpaid orders
-        if (!isPaid && (status === 'pending' || status === 'processing')) {
-            config.label = 'Payment Pending'
-            config.color = 'bg-red-100 text-red-800 border-red-200'
-        }
-
-        return config
+const getStatus = (status, isPaid) => {
+    const s = STATUS[status?.toLowerCase()] || STATUS.pending
+    if (!isPaid && (status === 'pending' || status === 'processing')) {
+        return { ...s, label: 'Payment Pending', bg: '#fef2f2', color: '#dc2626', dot: '#ef4444' }
     }
+    return s
+}
 
-    const formatPrice = (price, currency = 'INR') => {
-        return new Intl.NumberFormat('en-IN', {
-            style: 'currency',
-            currency: currency,
-            maximumFractionDigits: 0
-        }).format(price)
-    }
+const fmtPrice = (p, cur = 'INR') =>
+    new Intl.NumberFormat('en-IN', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(p)
 
-    const formatDate = (dateString) => {
-        try {
-            return format(new Date(dateString), 'MMM dd, yyyy')
-        } catch {
-            return 'N/A'
-        }
-    }
+const fmtDate = (d) => { try { return format(new Date(d), 'dd MMM yyyy') } catch { return '–' } }
+const fmtDateShort = (d) => { try { return format(new Date(d), 'dd MMM') } catch { return '–' } }
 
-    const handleTrackOrder = useCallback((orderId) => {
-        setSelectedOrderId(orderId)
-        setShowTrackingModal(true)
-    }, [])
+const getMainImage = (order) => {
+    const fi = order.items?.[0]
+    if (fi?.product?.images?.length) return (fi.product.images.find(i => i.isPrimary) || fi.product.images[0])?.url
+    return fi?.productSnapshot?.image || '/images/product-img.png'
+}
+const getProductName = (order) => {
+    const fi = order.items?.[0]
+    return fi?.productSnapshot?.name || fi?.product?.name || 'Product'
+}
+const getVariant = (order) => order.items?.[0]?.variant?.size || 'Standard'
+const getTotalQty = (order) => order.items?.reduce((s, i) => s + i.quantity, 0) || 0
 
-    const handleCancelOrder = useCallback(
-        async (orderId) => {
-            if (!cancelReason.trim()) {
-                toast.error('Please provide a reason for cancellation')
-                return
-            }
+const normalizeTracking = (td) => {
+    if (!td) return []
+    if (td.tracking_data) return [{ awb: td.tracking_data.awb_code, td: td.tracking_data }]
+    return Object.entries(td).map(([id, d]) => ({ awb: d?.tracking_data?.awb_code || id, td: d?.tracking_data || {} }))
+}
 
-            try {
-                await cancelOrderMutation.mutateAsync({
-                    orderId,
-                    reason: cancelReason
-                })
-                setCancelDialog(false)
-                setCancelReason('')
-                setSelectedOrderId(null)
-                refetch()
-            } catch (error) {
-                console.error('Failed to cancel order:', error)
-            }
-        },
-        [cancelReason, cancelOrderMutation, refetch]
-    )
-
-    const openCancelDialog = (orderId) => {
-        setSelectedOrderId(orderId)
-        setCancelDialog(true)
-    }
-
-    const getMainProductImage = (order) => {
-        const firstItem = order.items?.[0]
-        if (firstItem?.product?.images?.length > 0) {
-            const primaryImage = firstItem.product.images.find((img) => img.isPrimary)
-            return primaryImage?.url || firstItem.product.images[0]?.url
-        }
-        return firstItem?.productSnapshot?.image || '/images/product-img.png'
-    }
-
-    const getProductName = (order) => {
-        const firstItem = order.items?.[0]
-        return firstItem?.productSnapshot?.name || firstItem?.product?.name || 'Unknown Product'
-    }
-
-    const getVariantInfo = (order) => {
-        const firstItem = order.items?.[0]
-        const variant = firstItem?.variant
-        if (variant?.size) {
-            return variant.size
-        }
-        return 'Standard'
-    }
-
-    const normalizeTrackingShipments = (trackingDetails) => {
-        if (!trackingDetails) return []
-        if (trackingDetails.tracking_data) {
-            return [
-                {
-                    shipmentId: trackingDetails.tracking_data.awb_code || 'N/A',
-                    trackingData: trackingDetails.tracking_data
-                }
-            ]
-        }
-        return Object.entries(trackingDetails).map(([id, details]) => ({
-            shipmentId: id,
-            trackingData: details?.tracking_data || {}
-        }))
-    }
-
-    const shipments = useMemo(() => normalizeTrackingShipments(trackingData?.data?.trackingDetails), [trackingData])
-
-    if (isLoading) {
-        return (
-            <div className="p-4 lg:p-6 space-y-4">
-                {[...Array(3)].map((_, i) => (
-                    <div
-                        key={i}
-                        className="p-4 border border-gray-200 rounded-lg">
-                        <div className="flex items-center space-x-4">
-                            <Skeleton className="w-20 h-20 rounded-lg" />
-                            <div className="flex-1 space-y-2">
-                                <Skeleton className="h-4 w-48" />
-                                <Skeleton className="h-3 w-24" />
-                            </div>
-                            <div className="space-y-2">
-                                <Skeleton className="h-4 w-20" />
-                                <Skeleton className="h-3 w-16" />
-                            </div>
-                            <div className="space-y-2">
-                                <Skeleton className="h-8 w-24" />
-                                <Skeleton className="h-6 w-16" />
-                            </div>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        )
-    }
-
-    if (error) {
-        return (
-            <div className="p-4 lg:p-6">
-                <div className="text-center py-12">
-                    <XCircle className="mx-auto h-12 w-12 text-red-400 mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">Failed to load orders</h3>
-                    <p className="text-gray-600 mb-4">Please try again later.</p>
-                    <Button
-                        onClick={() => refetch()}
-                        variant="outline">
-                        Retry
-                    </Button>
-                </div>
-            </div>
-        )
-    }
-
+// ── Progress stepper ─────────────────────────────────────────
+function OrderProgress({ status }) {
+    const idx = STEP_IDX[status?.toLowerCase()] ?? -1
+    if (idx === -1 || status === 'cancelled' || status === 'returned') return null
     return (
-        <div className="p-4 lg:p-6">
-            {orders.length > 0 && (
-                <div className="mb-4 lg:mb-6">
-                    <p className="text-sm text-gray-600">{ordersData?.data?.pagination?.totalItems || orders.length} orders found</p>
-                </div>
-            )}
-
-            {/* Orders List */}
-            {orders.length > 0 ? (
-                <div className="space-y-4 lg:space-y-6">
-                    {orders.map((order) => {
-                        const statusConfig = getStatusConfig(order.status, order.isPaid)
-                        const StatusIcon = statusConfig.icon
-                        const mainImage = getMainProductImage(order)
-                        const productName = getProductName(order)
-                        const variant = getVariantInfo(order)
-                        const itemCount = order.items?.length || 0
-                        const totalQuantity = order.items?.reduce((sum, item) => sum + item.quantity, 0) || 0
-
-                        return (
-                            <div
-                                key={order._id}
-                                className="bg-white border border-gray-200 rounded-xl p-4 lg:p-6 shadow-sm hover:shadow-md transition-shadow">
-                                {/* Order Header */}
-                                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-4 pb-4 border-b border-gray-100">
-                                    <div className="flex items-center space-x-3 mb-3 lg:mb-0">
-                                        <StatusIcon className="w-5 h-5 text-gray-600" />
-                                        <div>
-                                            <p className="font-medium text-gray-900">Order #{order.orderNumber}</p>
-                                            <p className="text-sm text-gray-500">{formatDate(order.createdAt)}</p>
-                                        </div>
-                                    </div>
-                                    <Badge className={`${statusConfig.color} border font-medium w-fit`}>{statusConfig.label}</Badge>
-                                </div>
-
-                                {/* Product Info */}
-                                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
-                                    <div className="flex items-center space-x-4 mb-4 lg:mb-0">
-                                        <div className="relative w-16 h-16 lg:w-20 lg:h-20 rounded-lg overflow-hidden bg-gray-50 border border-gray-200">
-                                            <Image
-                                                src={mainImage}
-                                                alt={productName}
-                                                fill
-                                                className="object-cover"
-                                                onError={(e) => {
-                                                    e.target.src = '/images/product-img.png'
-                                                }}
-                                            />
-                                        </div>
-                                        <div className="flex-1">
-                                            <h3 className="font-medium text-gray-900 mb-1">
-                                                {productName}
-                                                {itemCount > 1 && <span className="text-gray-500 text-sm ml-2">+{itemCount - 1} more</span>}
-                                            </h3>
-                                            <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600">
-                                                <Badge
-                                                    variant="outline"
-                                                    className="text-xs">
-                                                    {variant}
-                                                </Badge>
-                                                <span>Qty: {totalQuantity}</span>
-                                                {order.type === 'subscription' && (
-                                                    <Badge
-                                                        variant="limited"
-                                                        className="text-xs">
-                                                        Subscription
-                                                    </Badge>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Price and Actions */}
-                                    <div className="flex flex-col lg:items-end space-y-3">
-                                        <div className="text-left lg:text-right">
-                                            <p className="text-lg font-semibold text-gray-900">
-                                                {formatPrice(order.pricing.total, order.pricing.currency)}
-                                            </p>
-                                            {order.pricing.shippingCharges > 0 && (
-                                                <p className="text-xs text-gray-500">+{formatPrice(order.pricing.shippingCharges)} shipping</p>
-                                            )}
-                                        </div>
-
-                                        {/* Action Buttons */}
-                                        <div className="flex flex-col lg:flex-row items-stretch lg:items-center space-y-2 lg:space-y-0 lg:space-x-2">
-                                            {order.canBeCancelled && order.status !== 'cancelled' && (
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    onClick={() => openCancelDialog(order._id)}
-                                                    className="text-red-600 border-red-200 hover:bg-red-50 w-full lg:w-auto"
-                                                    disabled={cancelOrderMutation.isPending}>
-                                                    Cancel
-                                                </Button>
-                                            )}
-
-                                            <Button
-                                                size="sm"
-                                                onClick={() => handleTrackOrder(order._id)}
-                                                className="bg-primary hover:bg-primary/90 text-white w-full lg:w-auto">
-                                                <Truck className="w-4 h-4 mr-1" />
-                                                Track
-                                            </Button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Shipping Address (condensed) */}
-                                {order.shippingAddress && (
-                                    <div className="mt-4 pt-4 border-t border-gray-100">
-                                        <div className="flex items-center text-sm text-gray-600">
-                                            <MapPin className="w-4 h-4 mr-2 text-gray-400" />
-                                            <span>
-                                                {order.shippingAddress.contactName} • {order.shippingAddress.city}, {order.shippingAddress.state}{' '}
-                                                {order.shippingAddress.pincode}
-                                            </span>
-                                        </div>
-                                    </div>
-                                )}
+        <div style={{ padding: '12px 0 4px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', position: 'relative' }}>
+                {/* track line */}
+                <div style={{ position: 'absolute', top: 12, left: 12, right: 12, height: 2, background: '#e5e7eb', zIndex: 0 }} />
+                <div style={{ position: 'absolute', top: 12, left: 12, height: 2, background: P, zIndex: 1, width: `${Math.max(0, (idx / (STEPS.length - 1))) * (100 - 100 / STEPS.length)}%`, transition: 'width .5s', right: 'auto' }} />
+                {STEPS.map((s, i) => {
+                    const done = i <= idx
+                    const active = i === idx
+                    return (
+                        <div key={s} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', zIndex: 2 }}>
+                            <div style={{ width: 24, height: 24, borderRadius: '50%', background: done ? P : '#e5e7eb', border: active ? `3px solid ${P}` : '3px solid transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .3s' }}>
+                                {done && <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#fff' }} />}
                             </div>
-                        )
-                    })}
-
-                    {/* Pagination info */}
-                    {ordersData?.data?.pagination && (
-                        <div className="text-center text-sm text-gray-500 mt-8">
-                            Showing {orders.length} of {ordersData.data.pagination.totalItems} orders
+                            <div style={{ fontSize: 9.5, fontWeight: done ? 700 : 500, color: done ? P : '#9ca3af', marginTop: 4, textTransform: 'capitalize', textAlign: 'center' }}>{s}</div>
                         </div>
-                    )}
-                </div>
-            ) : (
-                <div className="text-center py-12">
-                    <div className="text-gray-400 mb-4">
-                        <Package className="mx-auto h-12 w-12" />
-                    </div>
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">No orders found</h3>
-                    <p className="text-gray-600">You haven't placed any orders yet.</p>
-                </div>
-            )}
-
-            {/* Tracking Modal */}
-            <Dialog
-                open={showTrackingModal}
-                onOpenChange={setShowTrackingModal}>
-                <DialogContent className="max-w-2xl">
-                    <DialogHeader>
-                        <DialogTitle>Track Your Order</DialogTitle>
-                    </DialogHeader>
-
-                    {isTrackingLoading ? (
-                        <div className="space-y-4">
-                            <Skeleton className="h-4 w-full" />
-                            <Skeleton className="h-4 w-3/4" />
-                            <Skeleton className="h-20 w-full" />
-                        </div>
-                    ) : trackingData?.data ? (
-                        <div className="space-y-4 max-sm:w-[90vw]">
-                            <div className="bg-gray-50 rounded-lg p-4">
-                                <h4 className="font-medium mb-2">Order ID: {trackingData.data.orderId}</h4>
-
-                                {shipments.length === 0 && (
-                                    <div className="text-center py-6">
-                                        <Clock className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                                        <p className="text-sm text-gray-600">No tracking information available yet.</p>
-                                    </div>
-                                )}
-
-                                {shipments.map(({ shipmentId, trackingData: td }, idx) => (
-                                    <div
-                                        key={`${shipmentId}-${idx}`}
-                                        className="space-y-3">
-                                        <div className="flex justify-between items-center">
-                                            <span className="text-sm font-medium">Shipment: {td.awb_code || shipmentId}</span>
-                                        </div>
-
-                                        {td.track_url ? (
-                                            <div className="rounded-md border border-teal-200 bg-teal-50 p-3 text-sm">
-                                                <p className="text-teal-800">
-                                                    Your shipment is in transit. Click the link to view full tracking details:
-                                                </p>
-                                                <a
-                                                    href={td.track_url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="text-teal-700 underline break-all">
-                                                    {td.track_url}
-                                                </a>
-                                            </div>
-                                        ) : td.error ? (
-                                            <div className="text-center py-6">
-                                                <Clock className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                                                <p className="text-sm text-gray-600">{td.error}</p>
-                                            </div>
-                                        ) : (
-                                            <div className="space-y-2">
-                                                {td.shipment_track?.map((track, index) => (
-                                                    <div
-                                                        key={index}
-                                                        className="border-l-2 border-gray-200 pl-4 pb-2">
-                                                        <p className="text-sm font-medium">{track.current_status || 'Order Placed'}</p>
-                                                        {track.updated_time_stamp && (
-                                                            <p className="text-xs text-gray-500">{formatDate(track.updated_time_stamp)}</p>
-                                                        )}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                ))}
-                            </div>
-
-                            <div className="flex justify-end">
-                                <Button
-                                    variant="outline"
-                                    onClick={() => refetchTracking()}
-                                    size="sm">
-                                    Refresh
-                                </Button>
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="text-center py-6">
-                            <p className="text-gray-600">No tracking information available</p>
-                        </div>
-                    )}
-                </DialogContent>
-            </Dialog>
-
-            {/* Cancel Order Dialog */}
-            <Dialog
-                open={showCancelDialog}
-                onOpenChange={setCancelDialog}>
-                <DialogContent className="max-w-2xl">
-                    <DialogHeader>
-                        <DialogTitle>Cancel Order</DialogTitle>
-                    </DialogHeader>
-
-                    <div className="space-y-4">
-                        <p className="text-gray-600">Please provide a reason for cancelling this order:</p>
-
-                        <textarea
-                            className="w-full p-3 border border-gray-300 rounded-lg resize-none"
-                            rows={3}
-                            value={cancelReason}
-                            onChange={(e) => setCancelReason(e.target.value)}
-                            placeholder="Enter cancellation reason..."
-                        />
-
-                        <div className="flex flex-col lg:flex-row justify-end space-y-2 lg:space-y-0 lg:space-x-2">
-                            <Button
-                                variant="outline"
-                                onClick={() => {
-                                    setCancelDialog(false)
-                                    setCancelReason('')
-                                    setSelectedOrderId(null)
-                                }}
-                                className="w-full lg:w-auto">
-                                Keep Order
-                            </Button>
-                            <Button
-                                onClick={() => handleCancelOrder(selectedOrderId)}
-                                disabled={!cancelReason.trim() || cancelOrderMutation.isPending}
-                                className="bg-red-600 hover:bg-red-700 text-white w-full lg:w-auto">
-                                {cancelOrderMutation.isPending ? 'Cancelling...' : 'Cancel Order'}
-                            </Button>
-                        </div>
-                    </div>
-                </DialogContent>
-            </Dialog>
+                    )
+                })}
+            </div>
         </div>
     )
 }
 
-export default MyOrdersPage
+// ── Status badge ─────────────────────────────────────────────
+function StatusBadge({ status, isPaid }) {
+    const s = getStatus(status, isPaid)
+    return (
+        <span style={{ background: s.bg, color: s.color, padding: '4px 11px', borderRadius: 20, fontSize: 11.5, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: s.dot }} />
+            {s.label}
+        </span>
+    )
+}
+
+// ── Tracking bottom-sheet ────────────────────────────────────
+function TrackingSheet({ orderId, onClose }) {
+    const { data, isLoading, refetch } = useTrackOrder(orderId, { enabled: !!orderId })
+    const shipments = useMemo(() => normalizeTracking(data?.data?.trackingDetails), [data])
+
+    return (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 999, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }} onClick={onClose}>
+            <div style={{ background: '#fff', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 520, maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 -8px 40px rgba(0,0,0,.15)' }} onClick={e => e.stopPropagation()}>
+                {/* handle */}
+                <div style={{ padding: '14px 20px 0', position: 'sticky', top: 0, background: '#fff', borderBottom: '1px solid #f3f4f6', paddingBottom: 14, zIndex: 10 }}>
+                    <div style={{ width: 40, height: 4, background: '#e5e7eb', borderRadius: 2, margin: '0 auto 14px' }} />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ fontWeight: 800, fontSize: 17, color: '#111827' }}>📦 Track Order</div>
+                        <div style={{ display: 'flex', gap: 8 }}>
+                            <button onClick={() => refetch()} style={{ background: PL, color: PD, border: 'none', borderRadius: 8, padding: '6px 12px', fontWeight: 700, fontSize: 12, cursor: 'pointer' }}>↻ Refresh</button>
+                            <button onClick={onClose} style={{ background: '#f3f4f6', border: 'none', borderRadius: 8, padding: '6px 12px', fontWeight: 700, fontSize: 12, cursor: 'pointer', color: '#374151' }}>✕</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style={{ padding: '16px 20px 28px' }}>
+                    {isLoading ? (
+                        <div style={{ textAlign: 'center', padding: '40px 0' }}>
+                            <div style={{ width: 36, height: 36, border: `3px solid ${PL}`, borderTop: `3px solid ${P}`, borderRadius: '50%', animation: 'spin 1s linear infinite', margin: '0 auto 12px' }} />
+                            <p style={{ color: '#9ca3af', fontSize: 13 }}>Fetching tracking info…</p>
+                            <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+                        </div>
+                    ) : shipments.length === 0 ? (
+                        <div style={{ textAlign: 'center', padding: '40px 0' }}>
+                            <div style={{ fontSize: 44, marginBottom: 12 }}>🚚</div>
+                            <p style={{ fontWeight: 600, color: '#374151', marginBottom: 6 }}>Not shipped yet</p>
+                            <p style={{ fontSize: 13, color: '#9ca3af' }}>Tracking info will appear once your order is dispatched.</p>
+                        </div>
+                    ) : (
+                        shipments.map(({ awb, td }, idx) => (
+                            <div key={idx} style={{ marginBottom: 20 }}>
+                                <div style={{ background: PL, borderRadius: 10, padding: '10px 13px', marginBottom: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <div>
+                                        <div style={{ fontSize: 11, color: '#6b7280', fontWeight: 600 }}>AWB / Tracking ID</div>
+                                        <div style={{ fontWeight: 800, fontSize: 14, color: PD }}>{awb || '–'}</div>
+                                    </div>
+                                    {td.track_url && (
+                                        <a href={td.track_url} target="_blank" rel="noopener noreferrer"
+                                            style={{ background: P, color: '#fff', borderRadius: 8, padding: '7px 14px', fontWeight: 700, fontSize: 12, textDecoration: 'none' }}>
+                                            Track Live →
+                                        </a>
+                                    )}
+                                </div>
+
+                                {td.track_url && (
+                                    <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, padding: '11px 13px', marginBottom: 14 }}>
+                                        <p style={{ fontSize: 13, color: '#15803d', fontWeight: 600, margin: '0 0 4px' }}>📍 Shipment is in transit</p>
+                                        <p style={{ fontSize: 12, color: '#6b7280', margin: 0, wordBreak: 'break-all' }}>Click "Track Live" above for full details.</p>
+                                    </div>
+                                )}
+
+                                {td.shipment_track?.length > 0 && (
+                                    <div>
+                                        {td.shipment_track.map((t, i) => (
+                                            <div key={i} style={{ display: 'flex', gap: 12, marginBottom: 10, position: 'relative' }}>
+                                                {i < td.shipment_track.length - 1 && <div style={{ position: 'absolute', left: 9, top: 22, width: 2, height: '100%', background: '#e5e7eb' }} />}
+                                                <div style={{ width: 20, height: 20, borderRadius: '50%', background: i === 0 ? P : '#e5e7eb', flexShrink: 0, marginTop: 2, zIndex: 1 }} />
+                                                <div>
+                                                    <div style={{ fontWeight: 600, fontSize: 13, color: i === 0 ? '#111827' : '#6b7280' }}>{t.current_status || 'Update'}</div>
+                                                    {t.updated_time_stamp && <div style={{ fontSize: 11, color: '#9ca3af', marginTop: 1 }}>{fmtDate(t.updated_time_stamp)}</div>}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {td.error && (
+                                    <div style={{ textAlign: 'center', padding: '20px 0' }}>
+                                        <p style={{ fontSize: 13, color: '#6b7280' }}>{td.error}</p>
+                                    </div>
+                                )}
+                            </div>
+                        ))
+                    )}
+                </div>
+            </div>
+        </div>
+    )
+}
+
+// ── Cancel bottom-sheet ──────────────────────────────────────
+function CancelSheet({ orderId, onClose, onConfirm, isPending }) {
+    const [reason, setReason] = useState('')
+    const REASONS = ['Changed my mind', 'Ordered by mistake', 'Found a better price', 'Delivery time too long', 'Other']
+    const [custom, setCustom] = useState(false)
+    return (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 999, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }} onClick={onClose}>
+            <div style={{ background: '#fff', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 520, padding: '16px 20px 32px', boxShadow: '0 -8px 40px rgba(0,0,0,.15)' }} onClick={e => e.stopPropagation()}>
+                <div style={{ width: 40, height: 4, background: '#e5e7eb', borderRadius: 2, margin: '0 auto 16px' }} />
+                <div style={{ fontWeight: 800, fontSize: 17, color: '#111827', marginBottom: 4 }}>Cancel Order</div>
+                <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 16, lineHeight: 1.5 }}>Please tell us why you want to cancel. This helps us improve.</p>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 }}>
+                    {REASONS.map(r => (
+                        <button key={r} onClick={() => { setReason(r === 'Other' ? '' : r); setCustom(r === 'Other') }}
+                            style={{ padding: '11px 14px', borderRadius: 10, border: `1.5px solid ${reason === r ? P : '#e5e7eb'}`, background: reason === r ? PL : '#fff', color: reason === r ? PD : '#374151', fontWeight: reason === r ? 700 : 500, fontSize: 13.5, cursor: 'pointer', textAlign: 'left', transition: 'all .15s' }}>
+                            {reason === r && !custom ? '✓ ' : ''}{r}
+                        </button>
+                    ))}
+                </div>
+
+                {custom && (
+                    <textarea value={reason} onChange={e => setReason(e.target.value)} placeholder="Describe your reason…"
+                        style={{ width: '100%', padding: '11px 13px', border: `1.5px solid ${P}`, borderRadius: 10, fontSize: 13.5, resize: 'none', outline: 'none', marginBottom: 14, boxSizing: 'border-box' }} rows={3} />
+                )}
+
+                <div style={{ display: 'flex', gap: 10 }}>
+                    <button onClick={onClose} style={{ flex: 1, padding: '13px', background: '#f3f4f6', border: 'none', borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#374151', cursor: 'pointer' }}>Keep Order</button>
+                    <button onClick={() => onConfirm(orderId, reason)} disabled={!reason.trim() || isPending}
+                        style={{ flex: 1, padding: '13px', background: !reason.trim() || isPending ? '#fca5a5' : '#dc2626', border: 'none', borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#fff', cursor: !reason.trim() || isPending ? 'not-allowed' : 'pointer' }}>
+                        {isPending ? 'Cancelling…' : 'Confirm Cancel'}
+                    </button>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+// ── Order card ───────────────────────────────────────────────
+function OrderCard({ order, onTrack, onCancel }) {
+    const [expanded, setExpanded] = useState(false)
+    const s = getStatus(order.status, order.isPaid)
+    const mainImg = getMainImage(order)
+    const name = getProductName(order)
+    const variant = getVariant(order)
+    const qty = getTotalQty(order)
+    const itemCount = order.items?.length || 0
+    const isCancellable = order.canBeCancelled && order.status !== 'cancelled'
+    const isDelivered = order.status === 'delivered'
+    const isCancelled = order.status === 'cancelled'
+
+    return (
+        <div style={{ background: '#fff', borderRadius: 16, border: `1.5px solid ${isDelivered ? '#bbf7d0' : isCancelled ? '#fee2e2' : '#e0f5f7'}`, overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,.04)' }}>
+            {/* status strip */}
+            <div style={{ height: 4, background: s.bar }} />
+
+            <div style={{ padding: '14px 15px' }}>
+                {/* header row */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+                    <div>
+                        <div style={{ fontWeight: 800, fontSize: 13.5, color: '#111827' }}>#{order.orderNumber}</div>
+                        <div style={{ fontSize: 11.5, color: '#9ca3af', marginTop: 2 }}>📅 {fmtDate(order.createdAt)}</div>
+                    </div>
+                    <StatusBadge status={order.status} isPaid={order.isPaid} />
+                </div>
+
+                {/* product row */}
+                <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
+                    <div style={{ width: 64, height: 64, borderRadius: 12, overflow: 'hidden', background: PL, border: `1px solid #c4f2f7`, flexShrink: 0 }}>
+                        <Image src={mainImg} alt={name} width={64} height={64} style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                            onError={e => { e.target.src = '/images/product-img.png' }} />
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 700, fontSize: 14, color: '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: 3 }}>
+                            {name}{itemCount > 1 && <span style={{ color: '#9ca3af', fontWeight: 500, fontSize: 12 }}> +{itemCount - 1} more</span>}
+                        </div>
+                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                            <span style={{ background: '#f3f4f6', borderRadius: 6, padding: '2px 8px', fontSize: 11.5, color: '#374151', fontWeight: 600 }}>{variant}</span>
+                            <span style={{ fontSize: 12, color: '#9ca3af' }}>Qty {qty}</span>
+                            {order.type === 'subscription' && <span style={{ background: '#fdf4ff', color: '#9333ea', borderRadius: 6, padding: '2px 8px', fontSize: 11, fontWeight: 700 }}>🔄 Sub</span>}
+                        </div>
+                        {/* price */}
+                        <div style={{ marginTop: 5, display: 'flex', alignItems: 'baseline', gap: 6 }}>
+                            <span style={{ fontWeight: 800, fontSize: 16, color: '#111827' }}>{fmtPrice(order.pricing.total, order.pricing.currency)}</span>
+                            {order.pricing.shippingCharges > 0
+                                ? <span style={{ fontSize: 11, color: '#9ca3af' }}>+{fmtPrice(order.pricing.shippingCharges)} ship</span>
+                                : <span style={{ fontSize: 11, color: '#16a34a', fontWeight: 600 }}>Free shipping</span>}
+                        </div>
+                    </div>
+                </div>
+
+                {/* progress bar */}
+                <OrderProgress status={order.status} />
+
+                {/* address */}
+                {order.shippingAddress && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '8px 10px', background: '#f9fafb', borderRadius: 9, marginTop: 10, marginBottom: 4 }}>
+                        <span style={{ fontSize: 14 }}>📍</span>
+                        <span style={{ fontSize: 12, color: '#6b7280', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {order.shippingAddress.contactName} · {order.shippingAddress.city}, {order.shippingAddress.state} {order.shippingAddress.pincode}
+                        </span>
+                    </div>
+                )}
+
+                {/* expanded — all items */}
+                {expanded && itemCount > 1 && (
+                    <div style={{ borderTop: '1px solid #f3f4f6', marginTop: 12, paddingTop: 12 }}>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 8 }}>All Items</div>
+                        {order.items.map((item, i) => {
+                            const img = item.product?.images?.[0]?.url || item.productSnapshot?.image || '/images/product-img.png'
+                            return (
+                                <div key={i} style={{ display: 'flex', gap: 10, marginBottom: 10, alignItems: 'center' }}>
+                                    <div style={{ width: 40, height: 40, borderRadius: 8, overflow: 'hidden', background: PL, flexShrink: 0 }}>
+                                        <Image src={img} alt={item.productSnapshot?.name || ''} width={40} height={40} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                    </div>
+                                    <div style={{ flex: 1, minWidth: 0 }}>
+                                        <div style={{ fontSize: 13, fontWeight: 600, color: '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                            {item.productSnapshot?.name || item.product?.name}
+                                        </div>
+                                        <div style={{ fontSize: 11.5, color: '#9ca3af' }}>{item.variant?.size} · Qty {item.quantity}</div>
+                                    </div>
+                                    <div style={{ fontWeight: 700, fontSize: 13, color: '#111827', flexShrink: 0 }}>{fmtPrice(item.price.final)}</div>
+                                </div>
+                            )
+                        })}
+
+                        {/* pricing breakdown */}
+                        <div style={{ background: '#f9fafb', borderRadius: 10, padding: '11px 13px', marginTop: 4 }}>
+                            {[
+                                ['Subtotal', order.pricing.subtotal],
+                                order.pricing.couponDiscount > 0 && ['Coupon Discount', -order.pricing.couponDiscount],
+                                order.pricing.subscriptionDiscount > 0 && ['Subscription Discount', -order.pricing.subscriptionDiscount],
+                                order.pricing.shippingCharges > 0 ? ['Shipping', order.pricing.shippingCharges] : ['Shipping', 0, 'Free'],
+                                order.pricing.taxes > 0 && ['Taxes', order.pricing.taxes],
+                            ].filter(Boolean).map(([label, val, override], i) => (
+                                <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: val < 0 ? '#16a34a' : '#6b7280', marginBottom: 5 }}>
+                                    <span>{label}</span>
+                                    <span style={{ fontWeight: 600 }}>{override || fmtPrice(Math.abs(val))}</span>
+                                </div>
+                            ))}
+                            <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: 7, marginTop: 3, display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: 14, color: '#111827' }}>
+                                <span>Total</span>
+                                <span>{fmtPrice(order.pricing.total, order.pricing.currency)}</span>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* actions */}
+                <div style={{ display: 'flex', gap: 8, marginTop: 13, flexWrap: 'wrap' }}>
+                    {itemCount > 1 && (
+                        <button onClick={() => setExpanded(v => !v)}
+                            style={{ flex: 1, minWidth: 80, padding: '9px 10px', background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 10, fontWeight: 600, fontSize: 12.5, color: '#374151', cursor: 'pointer' }}>
+                            {expanded ? '▲ Less' : `▼ +${itemCount - 1} items`}
+                        </button>
+                    )}
+
+                    <button onClick={() => onTrack(order._id)}
+                        style={{ flex: 1, minWidth: 80, padding: '9px 10px', background: PL, border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 12.5, color: PD, cursor: 'pointer' }}>
+                        🚚 Track
+                    </button>
+
+                    {isCancellable && (
+                        <button onClick={() => onCancel(order._id)}
+                            style={{ flex: 1, minWidth: 80, padding: '9px 10px', background: '#fef2f2', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 12.5, color: '#dc2626', cursor: 'pointer' }}>
+                            ✕ Cancel
+                        </button>
+                    )}
+
+                    {isDelivered && (
+                        <Link href="/products"
+                            style={{ flex: 1, minWidth: 80, padding: '9px 10px', background: `linear-gradient(135deg, ${P}, ${PD})`, borderRadius: 10, fontWeight: 700, fontSize: 12.5, color: '#fff', textDecoration: 'none', textAlign: 'center' }}>
+                            🔁 Reorder
+                        </Link>
+                    )}
+                </div>
+            </div>
+        </div>
+    )
+}
+
+// ── Skeleton ─────────────────────────────────────────────────
+function CardSkeleton() {
+    return (
+        <div style={{ background: '#fff', borderRadius: 16, border: '1.5px solid #f3f4f6', overflow: 'hidden' }}>
+            <div style={{ height: 4, background: '#f3f4f6' }} />
+            <div style={{ padding: 15 }}>
+                {[['60%', 14], ['80%', 12], ['100%', 60], ['40%', 12]].map(([w, h], i) => (
+                    <div key={i} style={{ height: h, background: '#f3f4f6', borderRadius: 8, width: w, marginBottom: 10, animation: 'shimmer 1.4s infinite' }} />
+                ))}
+            </div>
+            <style>{`@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.35}}`}</style>
+        </div>
+    )
+}
+
+// ── Filter tab ────────────────────────────────────────────────
+const FILTERS = [
+    { id: 'all',       label: 'All' },
+    { id: 'active',    label: 'Active' },
+    { id: 'delivered', label: 'Delivered' },
+    { id: 'cancelled', label: 'Cancelled' },
+]
+
+// ── Main page ─────────────────────────────────────────────────
+export default function MyOrdersPage() {
+    const [filter, setFilter]   = useState('all')
+    const [trackId, setTrackId] = useState(null)
+    const [cancelId, setCancelId] = useState(null)
+
+    const { data: ordersData, isLoading, error, refetch } = useGetOrderHistory()
+    const cancelMutation = useCancelOrder()
+
+    const allOrders = ordersData?.data?.orders || []
+
+    const filtered = useMemo(() => {
+        if (filter === 'all') return allOrders
+        if (filter === 'active') return allOrders.filter(o => ['pending','confirmed','processing','shipped'].includes(o.status?.toLowerCase()))
+        if (filter === 'delivered') return allOrders.filter(o => o.status?.toLowerCase() === 'delivered')
+        if (filter === 'cancelled') return allOrders.filter(o => ['cancelled','returned','refunded'].includes(o.status?.toLowerCase()))
+        return allOrders
+    }, [allOrders, filter])
+
+    const handleConfirmCancel = useCallback(async (orderId, reason) => {
+        if (!reason.trim()) { toast.error('Please provide a reason'); return }
+        try {
+            await cancelMutation.mutateAsync({ orderId, reason })
+            setCancelId(null)
+            refetch()
+        } catch {}
+    }, [cancelMutation, refetch])
+
+    // counts
+    const activeCount    = allOrders.filter(o => ['pending','confirmed','processing','shipped'].includes(o.status?.toLowerCase())).length
+    const deliveredCount = allOrders.filter(o => o.status?.toLowerCase() === 'delivered').length
+
+    return (
+        <div style={{ paddingBottom: 32 }}>
+
+            {/* ── Hero header ── */}
+            <div style={{ background: `linear-gradient(135deg, ${P} 0%, ${PD} 100%)`, padding: '18px 16px 0', borderRadius: '0 0 24px 24px' }}>
+                <div style={{ color: 'rgba(255,255,255,.65)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 2 }}>Your Shopping</div>
+                <h1 style={{ margin: '0 0 14px', fontSize: 22, fontWeight: 900, color: '#fff' }}>My Orders</h1>
+
+                {/* stats */}
+                <div style={{ display: 'flex', gap: 8, marginBottom: 0, flexWrap: 'wrap' }}>
+                    {[
+                        { emoji: '📦', label: 'Total',     val: allOrders.length },
+                        { emoji: '🚀', label: 'Active',    val: activeCount },
+                        { emoji: '✅', label: 'Delivered', val: deliveredCount },
+                    ].map((s, i) => (
+                        <div key={i} style={{ background: 'rgba(255,255,255,.18)', borderRadius: 12, padding: '8px 14px', textAlign: 'center', backdropFilter: 'blur(6px)', flex: 1, minWidth: 60 }}>
+                            <div style={{ fontSize: 20, fontWeight: 900, color: '#fff' }}>{s.val}</div>
+                            <div style={{ fontSize: 10.5, color: 'rgba(255,255,255,.7)', marginTop: 1 }}>{s.emoji} {s.label}</div>
+                        </div>
+                    ))}
+                </div>
+
+                {/* filter tabs */}
+                <div style={{ display: 'flex', marginTop: 14, borderTop: '1px solid rgba(255,255,255,.15)', background: 'rgba(255,255,255,.08)' }}>
+                    {FILTERS.map(f => (
+                        <button key={f.id} onClick={() => setFilter(f.id)}
+                            style={{ flex: 1, padding: '11px 6px', background: 'transparent', border: 'none', borderBottom: filter === f.id ? '3px solid #fff' : '3px solid transparent', fontWeight: filter === f.id ? 800 : 500, fontSize: 12.5, color: filter === f.id ? '#fff' : 'rgba(255,255,255,.6)', cursor: 'pointer', transition: 'all .15s' }}>
+                            {f.label}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            {/* ── Content ── */}
+            <div style={{ padding: '18px 16px 0' }}>
+
+                {isLoading ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                        {[1,2,3].map(i => <CardSkeleton key={i} />)}
+                    </div>
+                ) : error ? (
+                    <div style={{ textAlign: 'center', padding: '48px 0' }}>
+                        <div style={{ fontSize: 44, marginBottom: 12 }}>😕</div>
+                        <div style={{ fontWeight: 700, fontSize: 15, color: '#111827', marginBottom: 6 }}>Couldn't load orders</div>
+                        <p style={{ fontSize: 13, color: '#9ca3af', marginBottom: 18 }}>Please check your connection and try again.</p>
+                        <button onClick={() => refetch()} style={{ background: P, color: '#fff', border: 'none', borderRadius: 10, padding: '11px 24px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>Try Again</button>
+                    </div>
+                ) : filtered.length === 0 ? (
+                    <div style={{ textAlign: 'center', padding: '48px 0' }}>
+                        <div style={{ fontSize: 48, marginBottom: 12 }}>🛍️</div>
+                        <div style={{ fontWeight: 700, fontSize: 15, color: '#111827', marginBottom: 6 }}>
+                            {filter === 'all' ? 'No orders yet' : `No ${filter} orders`}
+                        </div>
+                        <p style={{ fontSize: 13, color: '#9ca3af', marginBottom: 18 }}>
+                            {filter === 'all' ? "You haven't placed any orders yet. Start shopping!" : `You have no ${filter} orders at this time.`}
+                        </p>
+                        <Link href="/products" style={{ background: `linear-gradient(135deg, ${P}, ${PD})`, color: '#fff', borderRadius: 12, padding: '11px 26px', fontWeight: 700, fontSize: 13.5, textDecoration: 'none', display: 'inline-block' }}>
+                            Shop Now →
+                        </Link>
+                    </div>
+                ) : (
+                    <>
+                        <div style={{ fontSize: 12, color: '#9ca3af', marginBottom: 12 }}>
+                            Showing {filtered.length} {filter !== 'all' ? filter : ''} order{filtered.length !== 1 ? 's' : ''}
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                            {filtered.map(order => (
+                                <OrderCard key={order._id} order={order} onTrack={setTrackId} onCancel={setCancelId} />
+                            ))}
+                        </div>
+                    </>
+                )}
+
+                {/* shop CTA */}
+                {!isLoading && !error && (
+                    <div style={{ background: `linear-gradient(135deg, ${P}12, ${P}06)`, border: `1.5px solid ${P}30`, borderRadius: 16, padding: '16px', marginTop: 22, display: 'flex', alignItems: 'center', gap: 12 }}>
+                        <div style={{ fontSize: 32 }}>🌿</div>
+                        <div style={{ flex: 1 }}>
+                            <div style={{ fontWeight: 700, fontSize: 13.5, color: '#111827', marginBottom: 3 }}>Explore more natural skincare</div>
+                            <div style={{ fontSize: 12, color: '#6b7280' }}>Fresh arrivals and seasonal offers waiting for you</div>
+                        </div>
+                        <Link href="/products" style={{ background: `linear-gradient(135deg, ${P}, ${PD})`, color: '#fff', borderRadius: 10, padding: '9px 16px', fontWeight: 700, fontSize: 12.5, textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                            Shop
+                        </Link>
+                    </div>
+                )}
+            </div>
+
+            {/* modals */}
+            {trackId  && <TrackingSheet orderId={trackId}  onClose={() => setTrackId(null)} />}
+            {cancelId && <CancelSheet   orderId={cancelId} onClose={() => setCancelId(null)} onConfirm={handleConfirmCancel} isPending={cancelMutation.isPending} />}
+        </div>
+    )
+}

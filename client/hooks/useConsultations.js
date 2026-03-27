@@ -230,6 +230,31 @@ export const useUpdateSkinProfileRoutine = () => {
     })
 }
 
+// Mark Skin Profile as Reviewed
+export const useMarkSkinProfileReviewed = () => {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: async ({ skinProfileId }) => {
+            try {
+                const res = await consultationService.markSkinProfileReviewed(skinProfileId)
+                return res?.data
+            } catch (err) {
+                handleApiError(err)
+                throw err
+            }
+        },
+        onSuccess: (data, variables) => {
+            queryClient.invalidateQueries({
+                queryKey: consultationKeys.specialist.detail(variables.consultationId)
+            })
+            toast.success('Marked as specialist reviewed!')
+        },
+        onError: (error) => {
+            toast.error(error.message || 'Failed to mark as reviewed.')
+        }
+    })
+}
+
 // Get user's sessions
 export const useUserSessions = (params) => {
     return useQuery({

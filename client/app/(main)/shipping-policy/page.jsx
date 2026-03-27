@@ -1,129 +1,82 @@
 'use client'
+import { useEffect, useState } from 'react'
+import PolicyPage from '@/components/common/PolicyPage'
 
-import { Button } from '@/components/ui/button'
-import Link from 'next/link'
+const HQ = 'https://admin.rabtnaturals.com'
 
-const ShippingPolicy = () => {
-    return (
-        <div className="min-h-screen bg-gray-50">
-            {/* Header */}
-            <div className="bg-white shadow-sm border-b">
-                <div className="max-w-4xl mx-auto px-4 py-6">
-                    <h1 className="text-3xl font-bold text-gray-900">Shipping Policy</h1>
-                    <p className="text-gray-600 mt-2">Effective Date: 29 July 2025</p>
-                </div>
-            </div>
-
-            {/* Content */}
-            <div className="max-w-4xl mx-auto px-4 py-8">
-                <div className="bg-white rounded-lg shadow-sm p-8 space-y-8">
-                    {/* Introduction */}
-                    <div>
-                        <p className="text-gray-700 leading-relaxed">
-                            Thank you for shopping with Rabt Naturals! We are committed to delivering your order in the fastest, safest, and most
-                            reliable way possible. Please read our shipping policy below:
-                        </p>
-                    </div>
-
-                    {/* Section 1 */}
-                    <div>
-                        <h2 className="text-xl font-semibold text-gray-900 mb-4">1. Order Processing Time</h2>
-                        <ul className="text-gray-700 leading-relaxed space-y-2">
-                            <li>• Orders are processed within 24–48 business hours (Monday to Saturday, excluding public holidays).</li>
-                            <li>• You will receive an email and/or WhatsApp confirmation once your order is processed and shipped.</li>
-                        </ul>
-                    </div>
-
-                    {/* Section 2 */}
-                    <div>
-                        <h2 className="text-xl font-semibold text-gray-900 mb-4">2. Shipping Time & Delivery</h2>
-                        <ul className="text-gray-700 leading-relaxed space-y-2">
-                            <li>• Standard Delivery: 3–7 business days (depending on your location).</li>
-                            <li>• Express Delivery: 1–3 business days (only in selected pin codes, extra charges applicable).</li>
-                            <li>• Delivery timelines may vary during sales, festive periods, or due to courier delays.</li>
-                        </ul>
-                    </div>
-
-                    {/* Section 3 */}
-                    <div>
-                        <h2 className="text-xl font-semibold text-gray-900 mb-4">3. Shipping Charges</h2>
-                        <ul className="text-gray-700 leading-relaxed space-y-2">
-                            <li>• Free Shipping on all prepaid orders above ₹499.</li>
-                            <li>• A flat shipping fee of ₹49 is charged on orders below ₹499.</li>
-                            <li>• COD (Cash on Delivery) is available with an extra charge of ₹40.</li>
-                        </ul>
-                    </div>
-
-                    {/* Section 4 */}
-                    <div>
-                        <h2 className="text-xl font-semibold text-gray-900 mb-4">4. Delivery Areas</h2>
-                        <p className="text-gray-700 leading-relaxed">
-                            We currently deliver across all major cities and towns in India. If your pin code is not serviceable, we will notify you
-                            immediately after order placement.
-                        </p>
-                    </div>
-
-                    {/* Section 5 */}
-                    <div>
-                        <h2 className="text-xl font-semibold text-gray-900 mb-4">5. Tracking Your Order</h2>
-                        <ul className="text-gray-700 leading-relaxed space-y-2">
-                            <li>• Once your order is shipped, you will receive a tracking link via SMS/Email/WhatsApp.</li>
-                            <li>• You can also track your order under "My Orders" in your account section.</li>
-                        </ul>
-                    </div>
-
-                    {/* Section 6 */}
-                    <div>
-                        <h2 className="text-xl font-semibold text-gray-900 mb-4">6. Delays & Delivery Issues</h2>
-                        <p className="text-gray-700 leading-relaxed mb-3">
-                            We do our best to ensure timely delivery, but we are not liable for delays caused by:
-                        </p>
-                        <ul className="text-gray-700 leading-relaxed space-y-2">
-                            <li>• Incorrect or incomplete shipping address</li>
-                            <li>• Natural disasters, strikes, or lockdowns</li>
-                            <li>• Courier partner delays</li>
-                        </ul>
-                        <p className="text-gray-700 leading-relaxed mt-3">
-                            In such cases, our team will keep you updated and ensure the issue is resolved at the earliest.
-                        </p>
-                    </div>
-
-                    {/* Section 7 */}
-                    <div>
-                        <h2 className="text-xl font-semibold text-gray-900 mb-4">7. Undelivered or Returned Orders</h2>
-                        <p className="text-gray-700 leading-relaxed">
-                            If your order is returned to us due to non-availability at the address or rejection, we will contact you for re-shipping
-                            (additional charges may apply).
-                        </p>
-                    </div>
-
-                    {/* Contact Section */}
-                    <div className="bg-gray-50 rounded-lg p-6">
-                        <h2 className="text-xl font-semibold text-gray-900 mb-4">8. Need Help?</h2>
-                        <p className="text-gray-700 mb-4">If you have any questions or issues related to shipping, feel free to contact us:</p>
-                        <div className="space-y-3">
-                            <div className="flex items-center gap-3">
-                                <span className="text-gray-700 font-medium">support@rabtnaturals.in</span>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <span className="text-gray-700 font-medium">+91-9755535872 (WhatsApp)</span>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <span className="text-gray-700 font-medium">+91-74000701267</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Back to Home Button */}
-                    <div className="flex justify-center pt-6">
-                        <Link href="/">
-                            <Button className="bg-[#003D40] hover:bg-[#002D30] text-white">Back to Home</Button>
-                        </Link>
-                    </div>
-                </div>
-            </div>
-        </div>
-    )
+const DEFAULTS = {
+  date: '29 July 2025',
+  subtitle: "We're committed to delivering your order in the fastest, safest, and most reliable way possible.",
+  s1_items: 'Orders are processed within 24–48 business hours (Monday to Saturday, excluding public holidays).\nYou will receive an email and/or WhatsApp confirmation once your order is processed and shipped.',
+  s2_items: 'Standard Delivery: 3–7 business days (depending on your location).\nExpress Delivery: 1–3 business days (only in selected pin codes, extra charges applicable).\nDelivery timelines may vary during sales, festive periods, or due to courier delays.',
+  s3_items: 'Free Shipping on all prepaid orders above ₹499.\nA flat shipping fee of ₹49 is charged on orders below ₹499.\nCOD is available with an extra charge of ₹40.',
+  s3_tip: 'Tip: Go prepaid on orders ₹499+ to get completely free shipping!',
+  s4_text: 'We currently deliver across all major cities and towns in India. If your pin code is not serviceable, we will notify you immediately after order placement.',
+  s5_items: 'Once your order is shipped, you will receive a tracking link via SMS / Email / WhatsApp.\nYou can also track your order under "My Orders" in your account section.',
+  s6_items: 'Incorrect or incomplete shipping address\nNatural disasters, strikes, or lockdowns\nCourier partner delays',
+  s7_text: 'If your order is returned to us due to non-availability or rejection, we will contact you for re-shipping (additional charges may apply).',
+  contact_email: 'support@rabtnaturals.in',
+  contact_wa: '+91-9755535872',
+  contact_phone: '+91-7400070126',
 }
 
-export default ShippingPolicy
+function toLines(str) { return (str || '').split('\n').map(s => s.trim()).filter(Boolean) }
+
+function buildProps(d) {
+  const email = d.contact_email || DEFAULTS.contact_email
+  const wa    = d.contact_wa    || DEFAULTS.contact_wa
+  const phone = d.contact_phone || DEFAULTS.contact_phone
+
+  return {
+    icon: '🚚',
+    title: 'Shipping Policy',
+    subtitle: d.subtitle || DEFAULTS.subtitle,
+    date: d.date || DEFAULTS.date,
+    quickCards: [
+      { icon: '⚡', label: 'Processing',    value: '24–48 hours' },
+      { icon: '📦', label: 'Standard',      value: '3–7 business days' },
+      { icon: '🚀', label: 'Express',       value: '1–3 business days' },
+      { icon: '🆓', label: 'Free Shipping', value: 'Orders above ₹499' },
+    ],
+    sections: [
+      { icon: '⏱️', title: '1. Order Processing Time',       items: toLines(d.s1_items) },
+      { icon: '🗓️', title: '2. Shipping Time & Delivery',   items: toLines(d.s2_items) },
+      {
+        icon: '💰', title: '3. Shipping Charges',
+        items: toLines(d.s3_items),
+        highlight: `💡 ${d.s3_tip || DEFAULTS.s3_tip}`,
+      },
+      { icon: '🗺️', title: '4. Delivery Areas',             intro: d.s4_text || DEFAULTS.s4_text },
+      { icon: '🔍', title: '5. Tracking Your Order',         items: toLines(d.s5_items) },
+      {
+        icon: '⚠️', title: '6. Delays & Delivery Issues',
+        intro: 'We do our best to ensure timely delivery, but we are not liable for delays caused by:',
+        items: toLines(d.s6_items),
+        highlight: 'In such cases, our team will keep you updated and ensure the issue is resolved at the earliest.',
+      },
+      { icon: '↩️', title: '7. Undelivered or Returned Orders', intro: d.s7_text || DEFAULTS.s7_text },
+    ],
+    contact: {
+      title: '8. 📞 Need Help?',
+      subtitle: 'If you have any questions or issues related to shipping, feel free to contact us:',
+      items: [
+        { icon: '📧', label: email,              href: `mailto:${email}` },
+        { icon: '💬', label: `${wa} (WhatsApp)`, href: `https://wa.me/${wa.replace(/\D/g,'')}` },
+        { icon: '📞', label: phone,              href: `tel:${phone.replace(/\s/g,'')}` },
+      ],
+    },
+  }
+}
+
+export default function ShippingPolicy() {
+  const [props, setProps] = useState(() => buildProps(DEFAULTS))
+
+  useEffect(() => {
+    fetch(`${HQ}/api/page-content?key=page_shipping`)
+      .then(r => r.ok ? r.json() : {})
+      .then(remote => { if (remote && Object.keys(remote).length) setProps(buildProps({ ...DEFAULTS, ...remote })) })
+      .catch(() => {})
+  }, [])
+
+  return <PolicyPage {...props} />
+}

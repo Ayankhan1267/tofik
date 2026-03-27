@@ -78,7 +78,7 @@ export const razorpayService = {
                     contact: options.customer.contact || ''
                 },
                 theme: {
-                    color: '#000000' // Your brand color
+                    color: '#0197a6'
                 },
                 modal: {
                     ondismiss: () => {

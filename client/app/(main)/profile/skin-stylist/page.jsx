@@ -1,355 +1,456 @@
 'use client'
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
-import { Button } from '@/components/ui/button'
-import { Calendar, Clock, Video } from 'lucide-react'
+import Link from 'next/link'
 import { useUserConsultations, useUserSessions } from '@/hooks/useConsultations'
-import { format } from 'date-fns'
+import { format, formatDistanceToNow, isPast, isToday } from 'date-fns'
+import { toast } from 'sonner'
 
-const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
+// ── colour tokens ───────────────────────────────────────────
+const P  = '#0197a6'
+const PD = '#017d89'
+const PL = '#e6f8fa'
+const PP = '#f0fdfe'
+
+// ── helpers ─────────────────────────────────────────────────
+const fmtDate = (d) => {
+    if (!d) return 'N/A'
     try {
-        return format(new Date(dateString), 'dd-MM-yyyy');
-    } catch (error) {
-        console.error('Invalid date string:', dateString, error);
-        return 'Invalid Date';
-    }
-};
+        const dt = new Date(d)
+        if (isToday(dt)) return 'Today'
+        return format(dt, 'dd MMM yyyy')
+    } catch { return 'N/A' }
+}
 
-const formatTime12Hour = (timeString) => {
-    if (!timeString) return 'N/A';
+const fmtTime = (t) => {
+    if (!t) return ''
+    // already formatted like "10:00 AM"
+    if (/am|pm/i.test(t)) return t
     try {
-        const [hours, minutes] = timeString.split(':');
-        const h = parseInt(hours, 10);
-        const ampm = h >= 12 ? 'PM' : 'AM';
-        const displayHour = h % 12 || 12;
-        return `${displayHour.toString().padStart(2, '0')}:${minutes} ${ampm}`;
-    } catch (error) {
-        console.error('Invalid time string:', timeString, error);
-        return 'Invalid Time';
-    }
-};
+        const [h, m] = t.split(':').map(Number)
+        const ampm = h >= 12 ? 'PM' : 'AM'
+        return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${ampm}`
+    } catch { return t }
+}
 
-const TabButton = ({ isActive, onClick, children }) => (
-    <button
-        onClick={onClick}
-        className={`flex-1 py-3 px-4 text-sm font-medium rounded-lg transition-colors duration-200 ${
-            isActive
-                ? 'bg-[#D4F2F4] text-teal-800 border border-teal-200'
-                : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
-        }`}>
-        {children}
-    </button>
-)
+const buildDateTime = (dateStr, timeStr) => {
+    if (!dateStr || !timeStr) return null
+    try {
+        const datePart = dateStr.substring(0, 10)
+        // timeStr may be "10:00 AM" or "10:00"
+        if (/am|pm/i.test(timeStr)) {
+            const [time, ampm] = timeStr.split(' ')
+            const [hh, mm] = time.split(':').map(Number)
+            const h24 = ampm.toUpperCase() === 'PM' ? (hh === 12 ? 12 : hh + 12) : (hh === 12 ? 0 : hh)
+            return new Date(`${datePart}T${String(h24).padStart(2,'0')}:${String(mm).padStart(2,'0')}:00`)
+        }
+        return new Date(`${datePart}T${timeStr}:00`)
+    } catch { return null }
+}
 
-const NoData = ({ title, message }) => (
-    <div className="text-center py-16 bg-white rounded-lg border border-gray-200">
-        <div className="text-gray-400 mb-4">
-            <Calendar className="mx-auto h-12 w-12" />
+const STATUS_META = {
+    scheduled:  { label: 'Scheduled',   bg: '#eff6ff', color: '#1d4ed8', dot: '#3b82f6' },
+    in_progress:{ label: 'Live Now 🔴', bg: '#fef2f2', color: '#dc2626', dot: '#ef4444' },
+    pending:    { label: 'Awaiting',     bg: '#fefce8', color: '#92400e', dot: '#f59e0b' },
+    completed:  { label: 'Completed',    bg: '#f0fdf4', color: '#15803d', dot: '#22c55e' },
+    cancelled:  { label: 'Cancelled',    bg: '#f9fafb', color: '#6b7280', dot: '#9ca3af' },
+    accepted:   { label: 'Confirmed',    bg: '#eff6ff', color: '#1d4ed8', dot: '#3b82f6' },
+}
+
+const StatusBadge = ({ status }) => {
+    const m = STATUS_META[status] || STATUS_META.pending
+    return (
+        <span style={{ background: m.bg, color: m.color, padding: '3px 10px', borderRadius: 20, fontSize: 11.5, fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: m.dot, display: 'inline-block' }} />
+            {m.label}
+        </span>
+    )
+}
+
+// ── Countdown pill for upcoming sessions ────────────────────
+function Countdown({ dateTime }) {
+    const [label, setLabel] = useState('')
+    useEffect(() => {
+        if (!dateTime) return
+        const tick = () => {
+            const now = Date.now()
+            const diff = dateTime.getTime() - now
+            if (diff <= 0) { setLabel('Starting…'); return }
+            const h = Math.floor(diff / 3600000)
+            const m = Math.floor((diff % 3600000) / 60000)
+            if (h > 24) setLabel(`In ${Math.floor(h / 24)}d ${h % 24}h`)
+            else if (h > 0) setLabel(`In ${h}h ${m}m`)
+            else setLabel(`In ${m}m`)
+        }
+        tick()
+        const id = setInterval(tick, 30000)
+        return () => clearInterval(id)
+    }, [dateTime])
+    if (!label) return null
+    return <span style={{ background: PL, color: PD, fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 20 }}>{label}</span>
+}
+
+// ── Reschedule modal ────────────────────────────────────────
+function RescheduleModal({ onClose, specialist }) {
+    return (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.45)', zIndex: 999, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }} onClick={onClose}>
+            <div style={{ background: '#fff', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 480, padding: '24px 22px 32px', boxShadow: '0 -8px 32px rgba(0,0,0,.12)' }} onClick={e => e.stopPropagation()}>
+                <div style={{ width: 40, height: 4, background: '#e5e7eb', borderRadius: 2, margin: '0 auto 20px' }} />
+                <div style={{ fontSize: 20, fontWeight: 800, color: '#111827', marginBottom: 6 }}>Reschedule Appointment</div>
+                <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 20, lineHeight: 1.6 }}>
+                    To reschedule your appointment{specialist?.name ? ` with ${specialist.name}` : ''}, please contact us. We'll find the next available slot for you.
+                </p>
+                <a href="https://wa.me/919999999999?text=Hi%2C%20I%20want%20to%20reschedule%20my%20skin%20specialist%20appointment" target="_blank" rel="noopener noreferrer"
+                    style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#25d366', color: '#fff', borderRadius: 12, padding: '13px 18px', fontWeight: 700, fontSize: 14, textDecoration: 'none', marginBottom: 10 }}>
+                    <span style={{ fontSize: 22 }}>💬</span> Reschedule via WhatsApp
+                </a>
+                <button onClick={onClose} style={{ width: '100%', padding: '12px', background: '#f3f4f6', border: 'none', borderRadius: 12, fontWeight: 600, fontSize: 14, color: '#374151', cursor: 'pointer' }}>
+                    Cancel
+                </button>
+            </div>
         </div>
-        <h3 className="text-lg font-medium text-gray-900 mb-2">{title}</h3>
-        <p className="text-gray-600">{message}</p>
+    )
+}
+
+// ── Specialist Card (prominent header) ──────────────────────
+function SpecialistCard({ specialist }) {
+    if (!specialist) return null
+    return (
+        <div style={{ background: `linear-gradient(135deg, ${P} 0%, ${PD} 100%)`, borderRadius: 16, padding: '16px', marginBottom: 4, color: '#fff', display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div style={{ width: 60, height: 60, borderRadius: '50%', overflow: 'hidden', border: '3px solid rgba(255,255,255,.4)', flexShrink: 0, background: 'rgba(255,255,255,.2)' }}>
+                {specialist.profilePhoto
+                    ? <Image src={specialist.profilePhoto} alt={specialist.name || 'Specialist'} width={60} height={60} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                    : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24, fontWeight: 800 }}>{(specialist.name || 'S').charAt(0)}</div>}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 10.5, color: 'rgba(255,255,255,.65)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 2 }}>Your Skin Specialist</div>
+                <div style={{ fontWeight: 800, fontSize: 16, lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{specialist.name || 'Specialist'}</div>
+                {specialist.specialization && <div style={{ fontSize: 12, color: 'rgba(255,255,255,.72)', marginTop: 2 }}>{specialist.specialization}</div>}
+            </div>
+            <div style={{ background: 'rgba(255,255,255,.2)', borderRadius: 10, padding: '6px 12px', textAlign: 'center', flexShrink: 0 }}>
+                <div style={{ fontSize: 18 }}>⭐</div>
+                <div style={{ fontSize: 10, color: 'rgba(255,255,255,.7)', marginTop: 1 }}>Verified</div>
+            </div>
+        </div>
+    )
+}
+
+// ── Session/Appointment card ─────────────────────────────────
+function AppointmentCard({ item, type, onReschedule }) {
+    // normalise data — session has .consultation nested, consultation is flat
+    const isSession = type === 'session'
+    const specialist = isSession ? item.specialist : null
+    const consultation = isSession ? item.consultation : item
+    const status = isSession ? item.status : (item.status || 'pending')
+
+    const scheduledDate = consultation?.scheduledDate
+    const scheduledTime = consultation?.scheduledTime
+    const dateTime = buildDateTime(scheduledDate, scheduledTime)
+    const isUpcoming = dateTime && !isPast(dateTime)
+    const isLive = status === 'in_progress'
+    const isDone = status === 'completed'
+    const isCancelled = status === 'cancelled'
+
+    const canStart = isSession && (status === 'scheduled' || status === 'in_progress') && dateTime && (Date.now() >= dateTime.getTime() - 5 * 60 * 1000)
+
+    return (
+        <div style={{ background: '#fff', borderRadius: 16, border: `1.5px solid ${isLive ? '#fca5a5' : isDone ? '#bbf7d0' : isCancelled ? '#e5e7eb' : '#e0f5f7'}`, overflow: 'hidden', boxShadow: '0 2px 8px rgba(0,0,0,.04)' }}>
+            {/* Card top: status bar */}
+            {isLive && <div style={{ background: '#fef2f2', padding: '6px 14px', display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ef4444', display: 'inline-block', animation: 'pulse 1.4s infinite' }} />
+                <span style={{ fontSize: 12, fontWeight: 700, color: '#dc2626' }}>Session is Live</span>
+            </div>}
+
+            <div style={{ padding: '14px 15px' }}>
+                {/* Row 1: specialist + status */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        {isSession && specialist ? (
+                            <>
+                                <div style={{ width: 44, height: 44, borderRadius: '50%', overflow: 'hidden', background: PL, border: `2px solid ${P}30`, flexShrink: 0 }}>
+                                    {specialist.profilePhoto
+                                        ? <Image src={specialist.profilePhoto} alt={specialist.name} width={44} height={44} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                        : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: PL, color: P, fontWeight: 800, fontSize: 16 }}>{(specialist.name || 'S').charAt(0)}</div>}
+                                </div>
+                                <div>
+                                    <div style={{ fontWeight: 700, fontSize: 14, color: '#111827' }}>{specialist.name}</div>
+                                    <div style={{ fontSize: 12, color: '#6b7280' }}>{specialist.specialization || 'Skin Specialist'}</div>
+                                </div>
+                            </>
+                        ) : (
+                            <div>
+                                <div style={{ fontWeight: 700, fontSize: 14, color: '#111827' }}>Skin Specialist</div>
+                                <div style={{ fontSize: 12, color: '#9ca3af' }}>Awaiting assignment</div>
+                            </div>
+                        )}
+                    </div>
+                    <StatusBadge status={status} />
+                </div>
+
+                {/* Row 2: date / time / countdown */}
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 5, background: '#f9fafb', borderRadius: 8, padding: '5px 10px', fontSize: 12.5, fontWeight: 600, color: '#374151' }}>
+                        📅 {fmtDate(scheduledDate)}
+                    </span>
+                    {scheduledTime && (
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 5, background: '#f9fafb', borderRadius: 8, padding: '5px 10px', fontSize: 12.5, fontWeight: 600, color: '#374151' }}>
+                            🕐 {fmtTime(scheduledTime)}
+                        </span>
+                    )}
+                    {isUpcoming && !isLive && <Countdown dateTime={dateTime} />}
+                </div>
+
+                {/* Consultation type */}
+                {consultation?.type && (
+                    <div style={{ fontSize: 12, color: '#6b7280', marginBottom: 10 }}>
+                        Type: <span style={{ fontWeight: 600, color: P, textTransform: 'capitalize' }}>{consultation.type}</span>
+                        {consultation.consultationNumber && <span style={{ marginLeft: 8, color: '#d1d5db' }}>·</span>}
+                        {consultation.consultationNumber && <span style={{ marginLeft: 8, color: '#9ca3af', fontSize: 11 }}>#{consultation.consultationNumber}</span>}
+                    </div>
+                )}
+
+                {/* Cancellation reason */}
+                {isCancelled && item.cancellationReason && (
+                    <div style={{ background: '#fef2f2', borderRadius: 8, padding: '7px 10px', fontSize: 12, color: '#991b1b', marginBottom: 10 }}>
+                        Reason: {item.cancellationReason}
+                    </div>
+                )}
+
+                {/* Actions */}
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {/* Join session */}
+                    {isSession && (status === 'scheduled' || status === 'in_progress') && item.sessionUrl && (
+                        <button onClick={() => { if (canStart) window.open(item.sessionUrl, '_blank') }}
+                            disabled={!canStart}
+                            title={!canStart ? 'Available 5 min before start' : 'Join session'}
+                            style={{ flex: 1, minWidth: 110, padding: '10px 14px', background: canStart ? (isLive ? '#dc2626' : P) : '#e5e7eb', color: canStart ? '#fff' : '#9ca3af', border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: canStart ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                            🎥 {isLive ? 'Join Now' : 'Join Session'}
+                        </button>
+                    )}
+
+                    {/* Reschedule — upcoming only */}
+                    {(status === 'scheduled' || status === 'accepted' || status === 'pending') && !isDone && !isCancelled && (
+                        <button onClick={() => onReschedule(specialist)}
+                            style={{ flex: 1, minWidth: 100, padding: '10px 14px', background: PL, color: PD, border: 'none', borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                            🔄 Reschedule
+                        </button>
+                    )}
+
+                    {/* Rebook — completed */}
+                    {isDone && (
+                        <Link href="/profile/skin-profile"
+                            style={{ flex: 1, minWidth: 100, padding: '10px 14px', background: `linear-gradient(135deg, ${P}, ${PD})`, color: '#fff', borderRadius: 10, fontWeight: 700, fontSize: 13, textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+                            🔁 Book Again
+                        </Link>
+                    )}
+
+                    {/* View skin report — completed */}
+                    {isDone && (
+                        <Link href="/profile/skin-profile"
+                            style={{ flex: 1, minWidth: 100, padding: '10px 14px', background: '#f0fdf4', color: '#15803d', borderRadius: 10, fontWeight: 700, fontSize: 13, textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, border: '1px solid #bbf7d0' }}>
+                            📋 View Report
+                        </Link>
+                    )}
+                </div>
+            </div>
+            <style>{`@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}`}</style>
+        </div>
+    )
+}
+
+// ── Tab button ───────────────────────────────────────────────
+function Tab({ active, onClick, label, count }) {
+    return (
+        <button onClick={onClick} style={{ flex: 1, padding: '11px 6px', background: 'transparent', border: 'none', borderBottom: active ? `3px solid ${P}` : '3px solid transparent', fontWeight: active ? 800 : 500, fontSize: 12.5, color: active ? P : '#9ca3af', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, whiteSpace: 'nowrap', transition: 'all .15s' }}>
+            {label}
+            {count > 0 && <span style={{ background: active ? P : '#e5e7eb', color: active ? '#fff' : '#6b7280', fontSize: 10, fontWeight: 800, padding: '1px 6px', borderRadius: 20 }}>{count}</span>}
+        </button>
+    )
+}
+
+// ── Loading skeleton ─────────────────────────────────────────
+const Skeleton = () => (
+    <div style={{ background: '#fff', borderRadius: 16, border: '1.5px solid #f3f4f6', padding: 15, marginBottom: 12 }}>
+        {[80, 120, 60].map((w, i) => (
+            <div key={i} style={{ height: 14, background: '#f3f4f6', borderRadius: 7, width: `${w}%`, marginBottom: i < 2 ? 10 : 0, animation: 'shimmer 1.4s infinite' }} />
+        ))}
+        <style>{`@keyframes shimmer{0%,100%{opacity:1}50%{opacity:.4}}`}</style>
     </div>
 )
 
-const StartButton = ({ scheduledTime, sessionUrl }) => {
-    const [canStart, setCanStart] = useState(false);
-
-    useEffect(() => {
-        const isStartTimeReached = () => {
-            if (!scheduledTime) return false;
-            try {
-                const appointmentDateTime = new Date(scheduledTime);
-                // Allow starting a few minutes early, e.g., 5 minutes
-                return new Date().getTime() >= appointmentDateTime.getTime() - 5 * 60 * 1000;
-            } catch {
-                return false;
-            }
-        };
-
-        // Set the initial state on the client after hydration
-        setCanStart(isStartTimeReached());
-
-        // Set up an interval to re-check the time every minute
-        const interval = setInterval(() => {
-            setCanStart(isStartTimeReached());
-        }, 60000);
-
-        // Clean up the interval on component unmount
-        return () => clearInterval(interval);
-    }, [scheduledTime]);
-
-    return (
-        <Button
-            size="sm"
-            disabled={!canStart}
-            onClick={() => window.open(sessionUrl, '_blank')}
-            className="bg-primary hover:bg-primary/90 text-white w-full lg:w-auto"
-            title={!canStart ? `Available at ${formatTime12Hour(scheduledTime?.split('T')[1])}` : 'Start Session'}>
-            <Video className="h-4 w-4 mr-2" />
-            Start now
-        </Button>
-    )
-}
-
-const ConsultationCard = ({ consultation }) => {
-    const date = formatDate(consultation.scheduledDate)
-    const time = formatTime12Hour(consultation.scheduledTime)
-
-    return (
-        <div className="bg-white border border-gray-200 rounded-lg p-4 lg:p-6 hover:shadow-sm transition-shadow duration-200">
-            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between">
-                <div className="flex items-start space-x-4 mb-4 lg:mb-0">
-                    <div className="relative w-16 h-16 lg:w-20 lg:h-20 rounded-lg overflow-hidden bg-gray-100">
-                        <Image
-                            src={consultation.images[0]?.url || '/images/avatar.png'}
-                            alt={consultation.fullName}
-                            fill
-                            className="object-cover"
-                        />
-                    </div>
-                    <div>
-                        <h3 className="font-semibold text-gray-900 text-lg">
-                            Consultation #{consultation.consultationNumber}
-                        </h3>
-                        <p className="text-sm text-gray-600">
-                            Requested by: {consultation.fullName} {consultation.lastName}
-                        </p>
-                        <p className="text-sm text-gray-500 mt-1">Status: Pending Specialist Acceptance</p>
-                    </div>
-                </div>
-
-                <div className="flex flex-col lg:items-end gap-3">
-                    <div className="text-left lg:text-right">
-                        <p className="text-sm text-gray-600">Requested Date: {date}</p>
-                        <p className="text-sm text-gray-600">Requested Time: {time}</p>
-                    </div>
-                    <Button variant="outline" size="sm" className="cursor-not-allowed">
-                        Awaiting Confirmation
-                    </Button>
-                </div>
-            </div>
-        </div>
-    )
-}
-
-const SessionCard = ({ session, isPending = false }) => {
-    // Use the reliable, nested consultation data
-    const date = formatDate(session.consultation?.scheduledDate)
-    const time = formatTime12Hour(session.consultation?.scheduledTime)
-
-    // Construct the correct local datetime string for the 'Start' button logic
-    const getScheduledDateTimeString = () => {
-        const dateStr = session.consultation?.scheduledDate;
-        const timeStr = session.consultation?.scheduledTime;
-        if (!dateStr || !timeStr) return null;
-
-        const datePart = dateStr.substring(0, 10); // "YYYY-MM-DD"
-        return `${datePart}T${timeStr}:00`; // "YYYY-MM-DDTHH:mm:00"
-    }
-
-    return (
-        <div className="bg-white border border-gray-200 rounded-lg p-4 lg:p-6 hover:shadow-sm transition-shadow duration-200">
-            <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between">
-                <div className="flex items-start space-x-4 mb-4 lg:mb-0">
-                    <div className="relative w-16 h-16 lg:w-20 lg:h-20 rounded-lg overflow-hidden bg-gray-100">
-                        <Image
-                            src={session.specialist?.profilePhoto || '/images/avatar.png'}
-                            alt={session.specialist?.name || 'Specialist'}
-                            fill
-                            className="object-cover"
-                        />
-                    </div>
-                    <div>
-                        <h3 className="font-semibold text-gray-900 text-lg">{session.specialist?.name}</h3>
-                        <h3 className="font-semibold text-gray-900 text-xs">{session.consultation?.consultationNumber}</h3>
-                        <p className="text-sm text-gray-600">Skin Specialist</p>
-                    </div>
-                </div>
-
-                <div className="flex flex-col lg:items-end gap-3">
-                    <div className="text-left lg:text-right">
-                        <p className="text-sm text-gray-600">Date: {date}</p>
-                        <p className="text-sm text-gray-600">Time: {time}</p>
-                        {session.status === 'cancelled' && session.cancellationReason && (
-                            <p className="text-xs text-red-500 mt-1">Reason: {session.cancellationReason}</p>
-                        )}
-                    </div>
-
-                    <div className="flex flex-col lg:flex-row space-y-2 lg:space-y-0 lg:space-x-2">
-                        {session.status === 'scheduled' || session.status === 'in_progress' ? (
-                            <StartButton scheduledTime={getScheduledDateTimeString()} sessionUrl={session.sessionUrl} />
-                        ) 
-                        // : session.status === 'completed' ? (
-                        //     <Button size="sm" className="bg-primary hover:bg-primary/90 text-white w-full lg:w-auto">
-                        //         Book Again
-                        //     </Button>
-                        // ) 
-                        : null}
-                    </div>
-                </div>
-            </div>
-        </div>
-    )
-}
-
-const SkinStylistPage = () => {
-    const [activeTab, setActiveTab] = useState('upcoming')
+// ── Main page ────────────────────────────────────────────────
+export default function SkinStylistPage() {
+    const [tab, setTab] = useState('upcoming')
     const [page, setPage] = useState(1)
+    const [rescheduleSpecialist, setRescheduleSpecialist] = useState(null)
 
-    const commonQueryParams = { page, limit: 10 }
+    const params = { page, limit: 10 }
 
-    const {
-        data: upcomingData,
-        isLoading: isUpcomingLoading,
-        isFetching: isUpcomingFetching
-    } = useUserSessions({
-        ...commonQueryParams,
-        status: 'scheduled',
-        enabled: activeTab === 'upcoming'
-    })
+    const { data: upcomingData, isLoading: loadingUpcoming } = useUserSessions({ ...params, status: 'scheduled', enabled: tab === 'upcoming' })
+    const { data: liveData,     isLoading: loadingLive }     = useUserSessions({ ...params, status: 'in_progress', enabled: tab === 'upcoming' })
+    const { data: pendingData,  isLoading: loadingPending }  = useUserConsultations({ ...params, status: 'pending', enabled: tab === 'upcoming' })
+    const { data: completedData,isLoading: loadingCompleted }= useUserSessions({ ...params, status: 'completed', enabled: tab === 'completed' })
+    const { data: cancelledData,isLoading: loadingCancelled }= useUserSessions({ ...params, status: 'cancelled', enabled: tab === 'cancelled' })
 
-    const {
-        data: inProgressData,
-        isLoading: isInProgressLoading,
-        isFetching: isInProgressFetching
-    } = useUserSessions({
-        ...commonQueryParams,
-        status: 'in_progress',
-        enabled: activeTab === 'in-progress'
-    })
+    const handleTabChange = (t) => { setTab(t); setPage(1) }
 
-    const {
-        data: pendingData,
-        isLoading: isPendingLoading,
-        isFetching: isPendingFetching
-    } = useUserConsultations({
-        ...commonQueryParams,
-        status: 'pending',
-        enabled: activeTab === 'pending'
-    })
+    // find first specialist we know about
+    const firstSession = (upcomingData?.sessions || liveData?.sessions || completedData?.sessions || [])[0]
+    const knownSpecialist = firstSession?.specialist
 
-    const {
-        data: completedData,
-        isLoading: isCompletedLoading,
-        isFetching: isCompletedFetching
-    } = useUserSessions({
-        ...commonQueryParams,
-        status: 'completed',
-        enabled: activeTab === 'completed'
-    })
+    // combine upcoming: live + scheduled + pending
+    const upcomingSessions = [...(liveData?.sessions || []), ...(upcomingData?.sessions || [])]
+    const pendingConsultations = pendingData?.consultations || []
+    const completedSessions = completedData?.sessions || []
+    const cancelledSessions = cancelledData?.sessions || []
 
-    const {
-        data: cancelledData,
-        isLoading: isCancelledLoading,
-        isFetching: isCancelledFetching
-    } = useUserSessions({
-        ...commonQueryParams,
-        status: 'cancelled',
-        enabled: activeTab === 'cancelled'
-    })
+    const upcomingCount = upcomingSessions.length + pendingConsultations.length
+    const completedCount = completedSessions.length
+    const cancelledCount = cancelledSessions.length
 
-    const handleTabClick = (tab) => {
-        setActiveTab(tab)
-        setPage(1)
-    }
+    const isLoading = (tab === 'upcoming' && (loadingUpcoming || loadingLive || loadingPending))
+        || (tab === 'completed' && loadingCompleted)
+        || (tab === 'cancelled' && loadingCancelled)
 
-    const isLoading =
-        isPendingLoading || isUpcomingLoading || isInProgressLoading || isCompletedLoading || isCancelledLoading || isPendingFetching || isUpcomingFetching || isInProgressFetching || isCompletedFetching || isCancelledFetching
-
-    const renderContent = () => {
-        if (isLoading && page === 1) {
-            return (
-                <div className="flex justify-center items-center py-16">
-                    <p className="text-gray-600">Loading...</p>
-                </div>
-            )
-        }
-
-        switch (activeTab) {
-            case 'upcoming':
-                const upcomingSessions = upcomingData?.sessions || []
-                return upcomingSessions.length > 0 ? (
-                    upcomingSessions.map((s) => <SessionCard key={s._id} session={s} />)
-                ) : (
-                    <NoData title="No Upcoming Appointments" message="Book a consultation with our skin experts." />
-                )
-            case 'in-progress':
-                const inProgressSessions = inProgressData?.sessions || []
-                return inProgressSessions.length > 0 ? (
-                    inProgressSessions.map((s) => <SessionCard key={s._id} session={s} />)
-                ) : (
-                    <NoData title="No In-Progress Sessions" message="Your active sessions will appear here." />
-                )
-            case 'pending':
-                const pendingConsultations = pendingData?.consultations || []
-                return pendingConsultations.length > 0 ? (
-                    pendingConsultations.map((c) => <ConsultationCard key={c._id} consultation={c} />)
-                ) : (
-                    <NoData title="No Pending Consultations" message="Your new consultation requests will appear here." />
-                )
-            case 'completed':
-                const completedSessions = completedData?.sessions || []
-                return completedSessions.length > 0 ? (
-                    completedSessions.map((s) => <SessionCard key={s._id} session={s} />)
-                ) : (
-                    <NoData title="No Completed Appointments" message="Your past consultations will appear here." />
-                )
-            case 'cancelled':
-                const cancelledSessions = cancelledData?.sessions || []
-                return cancelledSessions.length > 0 ? (
-                    cancelledSessions.map((s) => <SessionCard key={s._id} session={s} />)
-                ) : (
-                    <NoData title="No Cancelled Appointments" message="Your cancelled consultations will appear here." />
-                )
-            default:
-                return null
-        }
-    }
-
-    const dataMap = {
-        upcoming: upcomingData,
-        'in-progress': inProgressData,
-        pending: pendingData,
-        completed: completedData,
-        cancelled: cancelledData
-    }
-
-    const hasMore = dataMap[activeTab]?.pagination?.pages > page
+    const hasMore = (tab === 'upcoming' ? upcomingData : tab === 'completed' ? completedData : cancelledData)?.pagination?.pages > page
 
     return (
-        <div className="p-4 lg:p-6">
-            <div className="mb-6">
-                <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 bg-gray-50 p-1 rounded-lg border border-gray-200">
-                    <TabButton isActive={activeTab === 'upcoming'} onClick={() => handleTabClick('upcoming')}>
-                        Upcoming
-                    </TabButton>
-                    <TabButton isActive={activeTab === 'in-progress'} onClick={() => handleTabClick('in-progress')}>
-                        In-progress
-                    </TabButton>
-                    <TabButton isActive={activeTab === 'pending'} onClick={() => handleTabClick('pending')}>
-                        Pending
-                    </TabButton>
-                    <TabButton isActive={activeTab === 'completed'} onClick={() => handleTabClick('completed')}>
-                        Completed
-                    </TabButton>
-                    <TabButton isActive={activeTab === 'cancelled'} onClick={() => handleTabClick('cancelled')}>
-                        Cancelled
-                    </TabButton>
+        <div style={{ paddingBottom: 32 }}>
+
+            {/* ── Hero header ── */}
+            <div style={{ background: `linear-gradient(135deg, ${P} 0%, ${PD} 100%)`, padding: '18px 16px 0', borderRadius: '0 0 24px 24px' }}>
+                <div style={{ color: 'rgba(255,255,255,.65)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 2 }}>Skin Consultation</div>
+                <h1 style={{ margin: '0 0 14px', fontSize: 22, fontWeight: 900, color: '#fff' }}>My Appointments</h1>
+
+                {/* stats row */}
+                <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+                    {[
+                        { emoji: '📅', label: 'Upcoming', val: upcomingCount },
+                        { emoji: '✅', label: 'Completed', val: completedCount },
+                        { emoji: '❌', label: 'Cancelled', val: cancelledCount },
+                    ].map((s, i) => (
+                        <div key={i} style={{ background: 'rgba(255,255,255,.18)', borderRadius: 12, padding: '8px 14px', textAlign: 'center', backdropFilter: 'blur(6px)', flex: 1, minWidth: 70 }}>
+                            <div style={{ fontSize: 20, fontWeight: 900, color: '#fff' }}>{s.val}</div>
+                            <div style={{ fontSize: 10.5, color: 'rgba(255,255,255,.7)', marginTop: 1 }}>{s.emoji} {s.label}</div>
+                        </div>
+                    ))}
+                </div>
+
+                {/* Specialist banner if known */}
+                {knownSpecialist && (
+                    <div style={{ background: 'rgba(255,255,255,.14)', borderRadius: 14, padding: '11px 14px', marginBottom: 0, display: 'flex', alignItems: 'center', gap: 12, backdropFilter: 'blur(8px)' }}>
+                        <div style={{ width: 46, height: 46, borderRadius: '50%', overflow: 'hidden', border: '2px solid rgba(255,255,255,.5)', flexShrink: 0 }}>
+                            {knownSpecialist.profilePhoto
+                                ? <Image src={knownSpecialist.profilePhoto} alt={knownSpecialist.name} width={46} height={46} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                : <div style={{ width: '100%', height: '100%', background: 'rgba(255,255,255,.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 800, color: '#fff' }}>{(knownSpecialist.name || 'S').charAt(0)}</div>}
+                        </div>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontSize: 10, color: 'rgba(255,255,255,.6)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.6 }}>Your Specialist</div>
+                            <div style={{ fontWeight: 800, fontSize: 15, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{knownSpecialist.name}</div>
+                            {knownSpecialist.specialization && <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,.65)', marginTop: 1 }}>{knownSpecialist.specialization}</div>}
+                        </div>
+                        <div style={{ background: 'rgba(255,255,255,.22)', borderRadius: 8, padding: '4px 10px', fontSize: 11, fontWeight: 700, color: '#fff' }}>✅ Verified</div>
+                    </div>
+                )}
+
+                {/* tabs */}
+                <div style={{ display: 'flex', marginTop: 14, borderTop: '1px solid rgba(255,255,255,.15)', background: 'rgba(255,255,255,.08)' }}>
+                    <Tab active={tab === 'upcoming'}   onClick={() => handleTabChange('upcoming')}   label="Upcoming"   count={upcomingCount} />
+                    <Tab active={tab === 'completed'}  onClick={() => handleTabChange('completed')}  label="Completed"  count={completedCount} />
+                    <Tab active={tab === 'cancelled'}  onClick={() => handleTabChange('cancelled')}  label="Cancelled"  count={cancelledCount} />
                 </div>
             </div>
 
-            <div className="space-y-4">{renderContent()}</div>
+            {/* ── Content ── */}
+            <div style={{ padding: '18px 16px 0' }}>
 
-            {hasMore && (
-                <div className="mt-6 text-center">
-                    <Button onClick={() => setPage(page + 1)} disabled={isLoading}>
-                        {isLoading ? 'Loading...' : 'Load More'}
-                    </Button>
+                {isLoading && page === 1 ? (
+                    <>{[1,2].map(i => <Skeleton key={i} />)}</>
+                ) : (
+                    <>
+                        {tab === 'upcoming' && (
+                            <>
+                                {upcomingSessions.length === 0 && pendingConsultations.length === 0 ? (
+                                    <EmptyState
+                                        emoji="📅"
+                                        title="No Upcoming Appointments"
+                                        desc="Book a consultation with our skin specialist and get a personalised skincare routine."
+                                        cta="Book a Consultation"
+                                        href="/profile/skin-profile"
+                                    />
+                                ) : (
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                                        {upcomingSessions.map(s => <AppointmentCard key={s._id} item={s} type="session" onReschedule={setRescheduleSpecialist} />)}
+                                        {pendingConsultations.map(c => <AppointmentCard key={c._id} item={c} type="consultation" onReschedule={setRescheduleSpecialist} />)}
+                                    </div>
+                                )}
+                            </>
+                        )}
+
+                        {tab === 'completed' && (
+                            completedSessions.length === 0 ? (
+                                <EmptyState emoji="✅" title="No Completed Sessions" desc="Your past consultation sessions will appear here." />
+                            ) : (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                                    {completedSessions.map(s => <AppointmentCard key={s._id} item={s} type="session" onReschedule={setRescheduleSpecialist} />)}
+                                </div>
+                            )
+                        )}
+
+                        {tab === 'cancelled' && (
+                            cancelledSessions.length === 0 ? (
+                                <EmptyState emoji="🚫" title="No Cancelled Sessions" desc="Cancelled consultations will appear here." />
+                            ) : (
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                                    {cancelledSessions.map(s => <AppointmentCard key={s._id} item={s} type="session" onReschedule={setRescheduleSpecialist} />)}
+                                </div>
+                            )
+                        )}
+
+                        {hasMore && (
+                            <div style={{ textAlign: 'center', marginTop: 18 }}>
+                                <button onClick={() => setPage(p => p + 1)} disabled={isLoading}
+                                    style={{ background: PL, color: PD, border: 'none', borderRadius: 10, padding: '10px 24px', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
+                                    {isLoading ? 'Loading…' : 'Load More'}
+                                </button>
+                            </div>
+                        )}
+                    </>
+                )}
+
+                {/* Book CTA banner */}
+                <div style={{ background: `linear-gradient(135deg, ${P}12, ${P}06)`, border: `1.5px solid ${P}30`, borderRadius: 16, padding: '16px', marginTop: 20, display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <div style={{ fontSize: 32, flexShrink: 0 }}>🌿</div>
+                    <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 700, fontSize: 13.5, color: '#111827', marginBottom: 3 }}>Need a new consultation?</div>
+                        <div style={{ fontSize: 12, color: '#6b7280', lineHeight: 1.5 }}>Book instant or scheduled — starting from ₹19</div>
+                    </div>
+                    <Link href="/profile/skin-profile"
+                        style={{ background: `linear-gradient(135deg, ${P}, ${PD})`, color: '#fff', borderRadius: 10, padding: '9px 16px', fontWeight: 700, fontSize: 12.5, textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                        Book Now
+                    </Link>
                 </div>
+            </div>
+
+            {/* Reschedule modal */}
+            {rescheduleSpecialist !== null && (
+                <RescheduleModal specialist={rescheduleSpecialist} onClose={() => setRescheduleSpecialist(null)} />
             )}
         </div>
     )
 }
 
-export default SkinStylistPage
+function EmptyState({ emoji, title, desc, cta, href }) {
+    return (
+        <div style={{ textAlign: 'center', padding: '36px 16px' }}>
+            <div style={{ fontSize: 48, marginBottom: 12 }}>{emoji}</div>
+            <div style={{ fontWeight: 700, fontSize: 15, color: '#111827', marginBottom: 6 }}>{title}</div>
+            <p style={{ fontSize: 13, color: '#9ca3af', lineHeight: 1.6, marginBottom: cta ? 18 : 0 }}>{desc}</p>
+            {cta && href && (
+                <Link href={href} style={{ background: `linear-gradient(135deg, ${P}, ${PD})`, color: '#fff', padding: '11px 24px', borderRadius: 12, fontWeight: 700, fontSize: 13, textDecoration: 'none', display: 'inline-block' }}>
+                    {cta}
+                </Link>
+            )}
+        </div>
+    )
+}

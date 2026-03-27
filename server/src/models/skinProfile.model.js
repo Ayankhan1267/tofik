@@ -159,7 +159,62 @@ const skinProfileSchema = new mongoose.Schema({
             type: Date,
             default: Date.now
         }
-    }]
+    }],
+    userQuizData: {
+        skinType: String,
+        concerns: [String],
+        sensitivityLevel: Number,
+        routineLevel: String,
+        diet: String,
+        waterIntake: String,
+        stressLevel: String,
+        sleepHours: String,
+        sunExposure: String,
+        pollutionLevel: String,
+        name: String,
+        age: Number,
+        gender: String,
+        answeredAt: { type: Date, default: Date.now }
+    },
+    cameraAnalysis: {
+        poreSize: { score: Number, label: String, note: String },
+        acneSeverity: { score: Number, label: String, note: String },
+        pigmentationDepth: { score: Number, label: String, note: String },
+        oilZones: { zones: [String], label: String, note: String },
+        hydrationEstimate: { percentage: Number, label: String, note: String },
+        wrinkleDetection: { score: Number, label: String, note: String },
+        textureScore: { score: Number, label: String, note: String },
+        rednessLevel: { score: Number, label: String, note: String },
+        darkCircleIntensity: { score: Number, label: String, note: String },
+        uvDamage: { score: Number, label: String, note: String },
+        bacterialRisk: { score: Number, label: String, note: String },
+        barrierHealth: { score: Number, label: String, note: String },
+        elasticityScore: { score: Number, label: String, note: String },
+        toneUniformity: { score: Number, label: String, note: String },
+        deadSkinBuildup: { score: Number, label: String, note: String },
+        productCompatibility: { level: String, note: String },
+        recoveryRate: { level: String, note: String },
+        seasonalImpact: { impact: String, note: String },
+        ageMismatch: { reportedAge: Number, estimatedSkinAge: Number, note: String },
+        overallSkinIndex: { score: Number, grade: String, summary: String },
+        analysedAt: { type: Date, default: Date.now }
+    },
+    cameraImages: {
+        front: String,
+        right: String,
+        left: String,
+        forehead: String,
+        nose: String
+    },
+    analysisStatus: {
+        type: String,
+        enum: ['pending', 'ai_analyzed', 'specialist_reviewed'],
+        default: 'pending'
+    },
+    previousAnalysis: {
+        type: mongoose.Schema.Types.Mixed,
+        default: null
+    }
 }, {
     timestamps: true,
     toJSON: { virtuals: true },

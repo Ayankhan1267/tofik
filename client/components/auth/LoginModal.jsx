@@ -2,326 +2,280 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { Dialog, DialogContent, DialogClose, DialogTrigger, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp'
-import { ArrowLeft } from 'lucide-react'
-import { useLogin, useVerifyOtp } from '../../hooks/useAuth'
+import { useLogin, useVerifyOtp, useUpdateProfile } from '../../hooks/useAuth'
 
-const LoginModal = ({ isOpen, onClose, onLogin }) => {
-    const [step, setStep] = useState('phone') // 'phone' or 'otp'
-    const [phoneNumber, setPhoneNumber] = useState('')
-    const [otp, setOtp] = useState('')
-    const [receivedOtp, setReceivedOtp] = useState('') // Store received OTP for development
-    const [notifyUpdates, setNotifyUpdates] = useState(false)
+const T  = '#0197a6'
+const TL = '#f0fdfa'
 
-    const loginMutation = useLogin()
-    const verifyOtpMutation = useVerifyOtp()
+const inp = {
+    width: '100%', padding: '14px 16px', borderRadius: 14, fontSize: 15,
+    border: '2px solid #e5e7eb', outline: 'none', boxSizing: 'border-box',
+    color: '#111827', fontFamily: 'inherit', background: '#f9fafb',
+    transition: 'all .2s',
+}
 
-    const handlePhoneSubmit = async (e) => {
+export default function LoginModal({ isOpen, onClose, onLogin }) {
+    const [step, setStep]               = useState('phone') // phone | otp | profile
+    const [phone, setPhone]             = useState('')
+    const [otp, setOtp]                 = useState('')
+    const [userName, setUserName]       = useState('')
+    const [userEmail, setUserEmail]     = useState('')
+    const [nameErr, setNameErr]         = useState('')
+    const [notify, setNotify]           = useState(false)
+    const [savedUser, setSavedUser]     = useState(null)
+
+    const loginMutation      = useLogin()
+    const verifyOtpMutation  = useVerifyOtp()
+    const updateProfile      = useUpdateProfile()
+
+    const formattedPhone = phone.startsWith('+91') ? phone : `+91${phone}`
+
+    function handlePhoneSubmit(e) {
         e.preventDefault()
-        if (!phoneNumber || phoneNumber.length < 10) {
-            return
-        }
-
-        const formattedPhone = phoneNumber.startsWith('+91') ? phoneNumber : `+91${phoneNumber}`
-
-        loginMutation.mutate(formattedPhone, {
-            onSuccess: (data) => {
-                setStep('otp')
-                // Store received OTP for development display
-                if (data?.data?.otp) {
-                    setReceivedOtp(data.data.otp)
-                }
-            }
-        })
+        if (!phone || phone.length < 10) return
+        loginMutation.mutate(formattedPhone, { onSuccess: () => setStep('otp') })
     }
 
-    const handleResendOtp = () => {
-        const formattedPhone = phoneNumber.startsWith('+91') ? phoneNumber : `+91${phoneNumber}`
-        loginMutation.mutate(formattedPhone, {
-            onSuccess: (data) => {
-                // Update received OTP for development display
-                if (data?.data?.otp) {
-                    setReceivedOtp(data.data.otp)
-                }
-                // Optional: show a toast message indicating OTP resent
-                // toast.success('OTP has been resent!');
-            }
-        })
-    }
-
-    const handleOtpSubmit = async (e) => {
+    function handleOtpSubmit(e) {
         e.preventDefault()
-        if (otp.length !== 6) {
-            return
-        }
-
-        const formattedPhone = phoneNumber.startsWith('+91') ? phoneNumber : `+91${phoneNumber}`
-
+        if (otp.length !== 6) return
         verifyOtpMutation.mutate(
             { phoneNumber: formattedPhone, otp },
             {
                 onSuccess: (data) => {
-                    // Call onLogin callback to update header state
-                    onLogin({
-                        phone: phoneNumber,
-                        notifyUpdates,
-                        user: data.data
-                    })
-
-                    // Reset form and close modal
-                    handleClose()
+                    const user = data?.data
+                    setSavedUser(user)
+                    // If user has no name yet (new user), ask for it
+                    const isNew = !user?.name && !localStorage.getItem('rabt_name_collected')
+                    if (isNew) {
+                        setStep('profile')
+                    } else {
+                        onLogin({ phone, notify, user })
+                        handleClose()
+                    }
                 }
             }
         )
     }
 
-    const handleClose = () => {
-        setStep('phone')
-        setPhoneNumber('')
-        setOtp('')
-        setReceivedOtp('')
-        setNotifyUpdates(false)
+    function handleProfileSubmit() {
+        if (!userName.trim()) { setNameErr('Naam daalna zaroori hai'); return }
+        setNameErr('')
+        const updates = { name: userName.trim(), ...(userEmail.trim() ? { email: userEmail.trim() } : {}) }
+        updateProfile.mutate(updates, {
+            onSuccess: () => {
+                localStorage.setItem('rabt_name_collected', '1')
+                // Also store for share feature
+                localStorage.setItem('rabt_share_user', JSON.stringify({ name: userName.trim(), email: userEmail.trim() }))
+                onLogin({ phone, notify, user: { ...savedUser, ...updates } })
+                handleClose()
+            },
+            onError: () => {
+                // Even if update fails, proceed
+                localStorage.setItem('rabt_name_collected', '1')
+                onLogin({ phone, notify, user: savedUser })
+                handleClose()
+            }
+        })
+    }
+
+    function handleClose() {
+        setStep('phone'); setPhone(''); setOtp(''); setUserName(''); setUserEmail('')
+        setNameErr(''); setNotify(false); setSavedUser(null)
         onClose()
     }
 
-    const handleBack = () => {
-        setStep('phone')
-        setOtp('')
-        setReceivedOtp('')
-    }
-
     return (
-        <Dialog
-            open={isOpen}
-            onOpenChange={handleClose}>
+        <Dialog open={isOpen} onOpenChange={handleClose}>
             <DialogContent
-                className="bg-primary p-0 overflow-hidden border-0 shadow-none 
-                          w-[95vw] sm:w-[85vw] md:w-[75vw] lg:w-[70vw] xl:w-[65vw] 
-                          h-[40vh] md:h-[85vh] lg:h-[80vh] 
-                          max-w-6xl max-h-225 min-h-150"
+                className="p-0 overflow-hidden border-0 shadow-none"
+                style={{ width: '95vw', maxWidth: 460, borderRadius: 28, boxShadow: '0 24px 80px rgba(0,0,0,0.18)' }}
                 showCloseButton={false}>
-                {/* Custom Close Button */}
-                <button
-                    onClick={handleClose}
-                    className="bg-white absolute cursor-pointer top-2 right-2 sm:top-4 sm:right-4 z-40 
-                              p-1.5 sm:p-2 text-gray-500 hover:text-gray-700 transition-colors 
-                              rounded-full shadow-md">
-                    <svg
-                        className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M6 18L18 6M6 6l12 12"
-                        />
-                    </svg>
+
+                <DialogHeader><DialogTitle /></DialogHeader>
+
+                {/* Close button */}
+                <button onClick={handleClose} style={{ position: 'absolute', top: 16, right: 16, zIndex: 40, width: 34, height: 34, borderRadius: '50%', background: 'rgba(0,0,0,0.06)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2.5" strokeLinecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
 
-                <div className="flex flex-col md:flex-row h-full rounded-lg md:rounded-2xl overflow-hidden shadow-2xl">
-                    {/* Left Side - Form Container */}
-
-                    <div
-                        className="absolute bottom-0 left-0 w-40 h-40 sm:w-60 sm:h-60 md:w-80 md:h-80 opacity-10 md:opacity-20"
-                        style={{
-                            backgroundImage: "url('/login-bg.png')",
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'bottom-left',
-                            backgroundRepeat: 'no-repeat',
-                            transform: 'rotate(180deg)'
-                        }}
-                    />
-                    <div
-                        className="flex-1 bg-white relative order-2 md:order-1 
-                                  md:m-4 lg:m-8 xl:m-16 rounded-none md:rounded-2xl 
-                                  p-4 sm:p-6 md:p-8 lg:p-12 
-                                  flex flex-col justify-center min-h-0">
-                        {/* Background leaves pattern - subtle */}
-
-                        <DialogHeader>
-                            <DialogTitle></DialogTitle>
-                        </DialogHeader>
-
-                        <div className="relative z-10 max-w-xs sm:max-w-sm mx-auto w-full">
-                            {/* Back button for OTP step */}
-                            {step === 'otp' && (
-                                <Button
-                                    variant="link"
-                                    onClick={handleBack}
-                                    className="cursor-pointer items-center gap-2 text-gray-600 hover:text-gray-800 
-                                              mb-4 md:mb-6 transition-colors text-sm md:text-base">
-                                    <ArrowLeft className="w-3 h-3 md:w-4 md:h-4" />
-                                    Back
-                                </Button>
-                            )}
-
-                            {step === 'phone' ? (
-                                <form
-                                    onSubmit={handlePhoneSubmit}
-                                    className="space-y-4 sm:space-y-6 md:space-y-8">
-                                    <div className="text-center">
-                                        <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-1 sm:mb-2">Login/Signup</h2>
-                                    </div>
-
-                                    <div className="space-y-3 sm:space-y-4">
-                                        <Input
-                                            type="tel"
-                                            placeholder="Enter Mobile Number"
-                                            value={phoneNumber}
-                                            onChange={(e) => setPhoneNumber(e.target.value)}
-                                            className="h-10 sm:h-11 text-sm sm:text-base rounded-lg border-gray-300 focus:border-primary"
-                                            maxLength={10}
-                                            required
-                                        />
-
-                                        <div className="flex items-start space-x-2 sm:space-x-3">
-                                            <input
-                                                type="checkbox"
-                                                id="notify-updates"
-                                                checked={notifyUpdates}
-                                                onChange={(e) => setNotifyUpdates(e.target.checked)}
-                                                className="w-3 h-3 sm:w-4 sm:h-4 mt-0.5 text-primary bg-gray-100 border-gray-300 rounded focus:ring-primary focus:ring-2"
-                                            />
-                                            <label
-                                                htmlFor="notify-updates"
-                                                className="text-gray-700 text-xs sm:text-sm leading-tight">
-                                                Notify me for any updates & offers
-                                            </label>
-                                        </div>
-
-                                        <Button
-                                            type="submit"
-                                            disabled={!phoneNumber || phoneNumber.length < 10 || loginMutation.isPending}
-                                            className="w-full h-10 sm:h-11 text-sm sm:text-base font-medium rounded-lg 
-                                                      bg-primary hover:bg-primary/90 disabled:opacity-50">
-                                            {loginMutation.isPending ? 'Sending OTP...' : 'Submit'}
-                                        </Button>
-                                    </div>
-
-                                    <div className="text-center text-xs sm:text-sm text-gray-600 px-2">
-                                        <span>I accept that I have read & understood </span>
-                                        <a
-                                            href="#"
-                                            className="text-primary hover:underline">
-                                            Gokwik's Privacy Policy and T&Cs
-                                        </a>
-                                    </div>
-                                </form>
-                            ) : (
-                                <form
-                                    onSubmit={handleOtpSubmit}
-                                    className="space-y-4 sm:space-y-5">
-                                    <div className="text-center">
-                                        <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-gray-900 mb-1 sm:mb-2">Verify OTP</h2>
-                                        <p className="text-gray-600 text-xs sm:text-sm px-2">Enter the 6-digit code sent to {phoneNumber}</p>
-                                    </div>
-
-                                    <div className="space-y-4 sm:space-y-5">
-                                        <div className="flex justify-center">
-                                            <InputOTP
-                                                maxLength={6}
-                                                value={otp}
-                                                onChange={setOtp}
-                                                className="gap-1 sm:gap-2">
-                                                <InputOTPGroup>
-                                                    <InputOTPSlot
-                                                        index={0}
-                                                        className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-sm sm:text-base"
-                                                    />
-                                                    <InputOTPSlot
-                                                        index={1}
-                                                        className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-sm sm:text-base"
-                                                    />
-                                                    <InputOTPSlot
-                                                        index={2}
-                                                        className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-sm sm:text-base"
-                                                    />
-                                                    <InputOTPSlot
-                                                        index={3}
-                                                        className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-sm sm:text-base"
-                                                    />
-                                                    <InputOTPSlot
-                                                        index={4}
-                                                        className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-sm sm:text-base"
-                                                    />
-                                                    <InputOTPSlot
-                                                        index={5}
-                                                        className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-sm sm:text-base"
-                                                    />
-                                                </InputOTPGroup>
-                                            </InputOTP>
-                                        </div>
-
-                                        <Button
-                                            type="submit"
-                                            disabled={otp.length !== 6 || verifyOtpMutation.isPending}
-                                            className="w-full h-10 sm:h-11 text-sm sm:text-base font-medium rounded-lg 
-                                                      bg-primary hover:bg-primary/90 disabled:opacity-50">
-                                            {verifyOtpMutation.isPending ? 'Verifying...' : 'Verify OTP'}
-                                        </Button>
-
-                                        {/* Development OTP Display */}
-                                        {/*} {receivedOtp && (
-                                            <div className="text-center p-3 bg-gray-50 border border-gray-200 rounded-lg">
-                                                <p className="text-xs text-gray-500 mb-1">Development Only</p>
-                                                <p className="text-sm font-mono text-gray-700">
-                                                    Received OTP: <span className="font-bold text-primary">{receivedOtp}</span>
-                                                </p>
-                                            </div>
-                                        )} */}
-
-                                        <div className="text-center">
-                                            <button
-                                                type="button"
-                                                className="text-primary hover:underline text-xs sm:text-sm"
-                                                onClick={handleResendOtp}
-                                                disabled={loginMutation.isPending}>
-                                                Didn't receive OTP? Resend
-                                            </button>
-                                        </div>
-                                    </div>
-                                </form>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Right Side - Image Container */}
-                    <div className="hidden md:flex flex-1 bg-primary relative overflow-hidden order-1 md:order-2 ">
-                        {/* White Logo - Top Right */}
-                        <div className="absolute top-2 right-2 sm:top-4 sm:right-4 md:top-6 md:right-6 z-20">
-                            <Image
-                                src="/images/white-logo.png"
-                                alt="Rabt Naturals Logo"
-                                width={80}
-                                height={80}
-                                className="object-contain sm:w-24 sm:h-24 md:w-32 md:h-32 lg:w-36 lg:h-36 xl:w-40 xl:h-40"
-                                priority
-                            />
-                        </div>
-
-                        {/* Girl Image - Full area */}
-                        <div className="absolute inset-0 flex items-end justify-center">
-                            <div className="relative w-full h-full max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg">
-                                <Image
-                                    src="/login-girl.png"
-                                    alt="Girl"
-                                    fill
-                                    className="object-contain object-bottom"
-                                    priority
-                                />
+                {/* ── PHONE STEP ── */}
+                {step === 'phone' && (
+                    <div>
+                        {/* Hero banner */}
+                        <div style={{ background: `linear-gradient(135deg,${T},#017d89)`, padding: '32px 28px 28px', position: 'relative', overflow: 'hidden' }}>
+                            <div style={{ position: 'absolute', top: -20, right: -20, width: 120, height: 120, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
+                            <div style={{ position: 'absolute', bottom: -30, left: -10, width: 80, height: 80, borderRadius: '50%', background: 'rgba(255,255,255,0.06)' }} />
+                            <div style={{ position: 'relative', zIndex: 1 }}>
+                                <div style={{ fontSize: 36, marginBottom: 10 }}>🌿</div>
+                                <div style={{ color: '#fff', fontWeight: 900, fontSize: 22, lineHeight: 1.2, marginBottom: 6 }}>Welcome to Rabt Naturals</div>
+                                <div style={{ color: 'rgba(255,255,255,0.8)', fontSize: 13.5 }}>Login karein ya naya account banayein</div>
                             </div>
                         </div>
+
+                        {/* Form */}
+                        <form onSubmit={handlePhoneSubmit} style={{ padding: '28px 28px 32px' }}>
+                            <div style={{ marginBottom: 16 }}>
+                                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 8 }}>Mobile Number</label>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 0, border: '2px solid #e5e7eb', borderRadius: 14, overflow: 'hidden', background: '#f9fafb', transition: 'border-color .2s' }}
+                                    onFocusCapture={e => e.currentTarget.style.borderColor = T}
+                                    onBlurCapture={e => e.currentTarget.style.borderColor = '#e5e7eb'}>
+                                    <div style={{ padding: '14px 14px', fontSize: 15, fontWeight: 700, color: '#374151', background: 'transparent', borderRight: '1px solid #e5e7eb', flexShrink: 0 }}>🇮🇳 +91</div>
+                                    <input
+                                        type="tel" value={phone} onChange={e => setPhone(e.target.value.replace(/\D/g,'').slice(0,10))}
+                                        placeholder="Enter mobile number"
+                                        maxLength={10}
+                                        style={{ flex: 1, padding: '14px 16px', fontSize: 15, border: 'none', outline: 'none', background: 'transparent', color: '#111827', fontFamily: 'inherit', letterSpacing: 1 }}
+                                        autoFocus
+                                    />
+                                </div>
+                            </div>
+
+                            <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', marginBottom: 20 }}>
+                                <div onClick={() => setNotify(!notify)} style={{ width: 20, height: 20, borderRadius: 6, border: `2px solid ${notify ? T : '#d1d5db'}`, background: notify ? T : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all .15s', flexShrink: 0 }}>
+                                    {notify && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>}
+                                </div>
+                                <span style={{ fontSize: 13, color: '#6b7280', lineHeight: 1.4 }}>Offers, restocks aur skincare tips ke liye notify karein</span>
+                            </label>
+
+                            <button
+                                type="submit"
+                                disabled={!phone || phone.length < 10 || loginMutation.isPending}
+                                style={{ width: '100%', padding: '15px', background: (!phone || phone.length < 10) ? '#e5e7eb' : `linear-gradient(135deg,${T},#017d89)`, border: 'none', borderRadius: 14, fontWeight: 800, fontSize: 15, color: (!phone || phone.length < 10) ? '#9ca3af' : '#fff', cursor: (!phone || phone.length < 10) ? 'not-allowed' : 'pointer', transition: 'all .2s', boxShadow: (!phone || phone.length < 10) ? 'none' : '0 4px 16px rgba(1,151,166,0.3)' }}>
+                                {loginMutation.isPending ? (
+                                    <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                                        <span style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.4)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin .7s linear infinite', display: 'inline-block' }} />
+                                        OTP bhej rahe hain…
+                                    </span>
+                                ) : 'OTP Bhejein →'}
+                            </button>
+
+                            <div style={{ textAlign: 'center', marginTop: 18, fontSize: 12, color: '#9ca3af', lineHeight: 1.6 }}>
+                                Login karke aap hamari <a href="/privacy" style={{ color: T, textDecoration: 'none', fontWeight: 600 }}>Privacy Policy</a> aur <a href="/terms" style={{ color: T, textDecoration: 'none', fontWeight: 600 }}>T&amp;Cs</a> se agree karte hain
+                            </div>
+                        </form>
                     </div>
-                </div>
+                )}
+
+                {/* ── OTP STEP ── */}
+                {step === 'otp' && (
+                    <div>
+                        {/* Hero banner */}
+                        <div style={{ background: `linear-gradient(135deg,${T},#017d89)`, padding: '32px 28px 28px', position: 'relative', overflow: 'hidden', textAlign: 'center' }}>
+                            <div style={{ position: 'absolute', top: -20, right: -20, width: 120, height: 120, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
+                            <div style={{ position: 'relative', zIndex: 1 }}>
+                                <div style={{ fontSize: 36, marginBottom: 10 }}>📱</div>
+                                <div style={{ color: '#fff', fontWeight: 900, fontSize: 20, lineHeight: 1.2, marginBottom: 6 }}>OTP Verify Karein</div>
+                                <div style={{ color: 'rgba(255,255,255,0.8)', fontSize: 13 }}>+91 {phone} pe 6-digit code bheja gaya</div>
+                            </div>
+                        </div>
+
+                        <form onSubmit={handleOtpSubmit} style={{ padding: '32px 28px' }}>
+                            {/* Back button */}
+                            <button type="button" onClick={() => { setStep('phone'); setOtp('') }}
+                                style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#6b7280', background: 'none', border: 'none', cursor: 'pointer', padding: '0 0 20px', fontFamily: 'inherit' }}>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                                Back
+                            </button>
+
+                            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 28 }}>
+                                <InputOTP maxLength={6} value={otp} onChange={setOtp}>
+                                    <InputOTPGroup style={{ gap: 10 }}>
+                                        {[0,1,2,3,4,5].map(i => (
+                                            <InputOTPSlot key={i} index={i} style={{ width: 48, height: 54, fontSize: 20, fontWeight: 800, borderRadius: 14, border: '2px solid #e5e7eb' }} />
+                                        ))}
+                                    </InputOTPGroup>
+                                </InputOTP>
+                            </div>
+
+                            <button type="submit" disabled={otp.length !== 6 || verifyOtpMutation.isPending}
+                                style={{ width: '100%', padding: '15px', background: otp.length !== 6 ? '#e5e7eb' : `linear-gradient(135deg,${T},#017d89)`, border: 'none', borderRadius: 14, fontWeight: 800, fontSize: 15, color: otp.length !== 6 ? '#9ca3af' : '#fff', cursor: otp.length !== 6 ? 'not-allowed' : 'pointer', transition: 'all .2s', boxShadow: otp.length !== 6 ? 'none' : '0 4px 16px rgba(1,151,166,0.3)', marginBottom: 16 }}>
+                                {verifyOtpMutation.isPending ? (
+                                    <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                                        <span style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.4)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin .7s linear infinite', display: 'inline-block' }} />
+                                        Verify ho raha hai…
+                                    </span>
+                                ) : 'Verify & Login ✓'}
+                            </button>
+
+                            <div style={{ textAlign: 'center' }}>
+                                <button type="button" onClick={() => loginMutation.mutate(formattedPhone, { onSuccess: () => setOtp('') })}
+                                    disabled={loginMutation.isPending}
+                                    style={{ fontSize: 13, color: T, fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
+                                    {loginMutation.isPending ? 'Resend ho raha hai…' : 'OTP nahi mila? Resend karein'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                )}
+
+                {/* ── PROFILE STEP (first time) ── */}
+                {step === 'profile' && (
+                    <div>
+                        {/* Hero banner */}
+                        <div style={{ background: `linear-gradient(135deg,${T},#017d89)`, padding: '32px 28px 28px', position: 'relative', overflow: 'hidden' }}>
+                            <div style={{ position: 'absolute', top: -20, right: -20, width: 120, height: 120, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
+                            <div style={{ position: 'relative', zIndex: 1 }}>
+                                <div style={{ fontSize: 36, marginBottom: 10 }}>👋</div>
+                                <div style={{ color: '#fff', fontWeight: 900, fontSize: 20, lineHeight: 1.2, marginBottom: 6 }}>Welcome! Khud ko introduce karein</div>
+                                <div style={{ color: 'rgba(255,255,255,0.8)', fontSize: 13.5 }}>Personalized skincare experience ke liye</div>
+                            </div>
+                        </div>
+
+                        <div style={{ padding: '28px 28px 32px' }}>
+                            <div style={{ marginBottom: 16 }}>
+                                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 8 }}>
+                                    Aapka Naam <span style={{ color: '#ef4444' }}>*</span>
+                                </label>
+                                <input
+                                    value={userName} onChange={e => { setUserName(e.target.value); setNameErr('') }}
+                                    placeholder="e.g. Priya Sharma"
+                                    style={{ ...inp, borderColor: nameErr ? '#fca5a5' : '#e5e7eb' }}
+                                    onFocus={e => e.target.style.borderColor = T}
+                                    onBlur={e => e.target.style.borderColor = nameErr ? '#fca5a5' : '#e5e7eb'}
+                                    autoFocus
+                                />
+                                {nameErr && <div style={{ fontSize: 12, color: '#ef4444', marginTop: 5 }}>⚠️ {nameErr}</div>}
+                            </div>
+
+                            <div style={{ marginBottom: 24 }}>
+                                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 8 }}>
+                                    Email <span style={{ fontSize: 11, fontWeight: 500, textTransform: 'none', color: '#9ca3af' }}>(optional)</span>
+                                </label>
+                                <input
+                                    type="email" value={userEmail} onChange={e => setUserEmail(e.target.value)}
+                                    placeholder="your@email.com"
+                                    style={inp}
+                                    onFocus={e => e.target.style.borderColor = T}
+                                    onBlur={e => e.target.style.borderColor = '#e5e7eb'}
+                                />
+                                <div style={{ fontSize: 12, color: '#9ca3af', marginTop: 5 }}>Offers aur skincare tips email pe bhi bhejenge</div>
+                            </div>
+
+                            <button
+                                onClick={handleProfileSubmit}
+                                disabled={updateProfile.isPending}
+                                style={{ width: '100%', padding: '15px', background: updateProfile.isPending ? '#e5e7eb' : `linear-gradient(135deg,${T},#017d89)`, border: 'none', borderRadius: 14, fontWeight: 800, fontSize: 15, color: updateProfile.isPending ? '#9ca3af' : '#fff', cursor: updateProfile.isPending ? 'not-allowed' : 'pointer', boxShadow: updateProfile.isPending ? 'none' : '0 4px 16px rgba(1,151,166,0.3)', marginBottom: 12 }}>
+                                {updateProfile.isPending ? (
+                                    <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                                        <span style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.4)', borderTopColor: '#fff', borderRadius: '50%', animation: 'spin .7s linear infinite', display: 'inline-block' }} />
+                                        Saving…
+                                    </span>
+                                ) : "Let's Go! 🚀"}
+                            </button>
+
+                            <button onClick={() => { localStorage.setItem('rabt_name_collected','1'); onLogin({ phone, notify, user: savedUser }); handleClose() }}
+                                style={{ width: '100%', padding: '12px', background: 'none', border: 'none', fontSize: 13, color: '#9ca3af', cursor: 'pointer', fontFamily: 'inherit' }}>
+                                Skip karo, baad mein profile complete karein
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
             </DialogContent>
         </Dialog>
     )
 }
-
-export default LoginModal
-

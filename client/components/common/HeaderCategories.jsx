@@ -1,74 +1,46 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { ChevronUp } from 'lucide-react'
 import Image from 'next/image'
-import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel'
+import { useCategories } from '@/hooks/useCategories'
 
-const headerCategoriesItems = [
-    { name: 'Cleanser', id: 'cleanser', image: '/posters/masoorcleansericon.png' },
-    { name: 'Serum', id: 'serum', image: '/posters/serumicon.png' },
-    { name: 'Moisturizer', id: 'moisturizer', image: '/posters/oatsmoisicon.png' },
-    { name: 'Sunscreen', id: 'sunscreen', image: '/posters/oatssunscreenicon.png' },
-    { name: 'Toner', id: 'toner', image: '/posters/moongtonericon.png' }
+const FALLBACK_CATEGORIES = [
+    { name: 'Cleanser', slug: 'cleanser', image: { url: '/posters/masoorcleansericon.png' } },
+    { name: 'Serum', slug: 'serum', image: { url: '/posters/serumicon.png' } },
+    { name: 'Moisturizer', slug: 'moisturizer', image: { url: '/posters/oatsmoisicon.png' } },
+    { name: 'Sunscreen', slug: 'sunscreen', image: { url: '/posters/oatssunscreenicon.png' } },
+    { name: 'Toner', slug: 'toner', image: { url: '/posters/moongtonericon.png' } },
 ]
 
 const HeaderCategories = () => {
     const router = useRouter()
+    const { data: apiCategories } = useCategories()
+    const categories = (apiCategories && apiCategories.length > 0) ? apiCategories : FALLBACK_CATEGORIES
+
+    const handleClick = (item) => {
+        router.push(`/products?category=${item.slug || item.id || item._id}`)
+    }
 
     return (
-        <nav className="border-gray-100">
-            {/* Mobile Carousel Navigation */}
-            <div className="md:hidden py-2 sm:py-4 px-1 sm:px-6">
-                <Carousel
-                    opts={{
-                        align: 'start',
-                        dragFree: true
-                    }}
-                    className="w-full">
-                    <CarouselContent className="-ml-4">
-                        {headerCategoriesItems.map((item, index) => (
-                            <CarouselItem
-                                key={index}
-                                className={`basis-[20%] md:basis-1/4 ${index === 0 ? 'pl-6' : 'pl-2'}`}>
-                                <button
-                                    onClick={() => router.push(`/products?category=${item.id}`)}
-                                    className="flex flex-col items-center gap-2 text-center w-full">
-                                    <div className="w-20 max-sm:w-16 h-20 max-sm:h-16 rounded-full overflow-hidden border-2 border-primary/20">
-                                        <Image
-                                            src={item.image}
-                                            alt={item.name}
-                                            width={64}
-                                            height={64}
-                                            className="object-cover w-full h-full"
-                                        />
-                                    </div>
-                                    <span className={`text-xs font-medium text-gray-700 ${index === 4 ? 'w-fit truncate max-w-18': ""} `}>{item.name}</span>
-                                </button>
-                            </CarouselItem>
-                        ))}
-                    </CarouselContent>
-                </Carousel>
-            </div>
-
-            {/* Desktop Navigation */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="hidden md:flex items-center justify-center space-x-6 py-6">
-                    {headerCategoriesItems.map((item, index) => (
+        <nav className="bg-white border-b border-gray-100">
+            {/* Simple horizontal scroll — works on both mobile & desktop */}
+            <div className="overflow-x-auto scrollbar-hide">
+                <div className="flex items-center justify-start md:justify-center gap-6 md:gap-10 px-5 md:px-8 py-4 md:py-5 w-max md:w-full mx-auto">
+                    {categories.map((item, index) => (
                         <button
-                            key={index}
-                            onClick={() => router.push(`/products?category=${item.id}`)}
-                            className="flex flex-col items-center gap-3 text-center group cursor-pointer transition-all duration-200 hover:scale-105">
-                            <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-primary/20 group-hover:border-primary/40 transition-colors duration-200 shadow-sm group-hover:shadow-md">
+                            key={item._id || item.slug || index}
+                            onClick={() => handleClick(item)}
+                            className="flex flex-col items-center gap-2 group cursor-pointer flex-shrink-0 transition-all duration-200">
+                            <div className="w-16 h-16 md:w-20 md:h-20 rounded-full overflow-hidden ring-2 ring-gray-100 group-hover:ring-[#0197a6]/50 shadow-sm group-hover:shadow-md transition-all duration-200 group-hover:scale-105 bg-gradient-to-br from-teal-50 to-white">
                                 <Image
-                                    src={item.image}
+                                    src={item.image?.url || item.image}
                                     alt={item.name}
-                                    width={96}
-                                    height={96}
-                                    className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-200"
+                                    width={80}
+                                    height={80}
+                                    className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-300"
                                 />
                             </div>
-                            <span className="text-base font-medium text-gray-700 group-hover:text-primary transition-colors duration-200">
+                            <span className="text-xs md:text-sm font-semibold text-gray-600 group-hover:text-[#0197a6] transition-colors duration-200 whitespace-nowrap">
                                 {item.name}
                             </span>
                         </button>

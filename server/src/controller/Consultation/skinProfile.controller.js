@@ -13,6 +13,28 @@ export default {
         }
     },
 
+    getAllSkinProfiles: async (req, res, next) => {
+        try {
+            const { page = 1, limit = 50, status } = req.query
+            const filter = {}
+            if (status) filter.analysisStatus = status
+
+            const skinProfiles = await skinProfileModel
+                .find(filter)
+                .populate('user', 'firstName lastName email phoneNumber')
+                .populate('aiRecommendations.product', 'name slug images basePrice')
+                .sort({ createdAt: -1 })
+                .skip((page - 1) * limit)
+                .limit(Number(limit))
+
+            const total = await skinProfileModel.countDocuments(filter)
+
+            httpResponse(req, res, 200, responseMessage.SUCCESS, { skinProfiles, total, page: Number(page), limit: Number(limit) })
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
+
     getUserSkinProfile: async (req, res, next) => {
         try {
             const userId = req.authenticatedUser._id
@@ -75,6 +97,31 @@ export default {
             }
 
             skinProfile.updateBySpecialist(skinData, specialist._id)
+            skinProfile.analysisStatus = 'specialist_reviewed'
+            await skinProfile.save()
+
+            httpResponse(req, res, 200, responseMessage.UPDATED, skinProfile)
+        } catch (err) {
+            httpError(next, err, req, 500)
+        }
+    },
+
+    markAsReviewed: async (req, res, next) => {
+        try {
+            const { id } = req.params
+            const userId = req.authenticatedUser._id
+
+            const specialist = await specialistModel.findOne({ user: userId })
+            if (!specialist) {
+                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Specialist')), req, 404)
+            }
+
+            const skinProfile = await skinProfileModel.findById(id)
+            if (!skinProfile) {
+                return httpError(next, new Error(responseMessage.ERROR.NOT_FOUND('Skin Profile')), req, 404)
+            }
+
+            skinProfile.analysisStatus = 'specialist_reviewed'
             await skinProfile.save()
 
             httpResponse(req, res, 200, responseMessage.UPDATED, skinProfile)

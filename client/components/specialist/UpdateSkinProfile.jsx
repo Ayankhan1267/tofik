@@ -323,6 +323,8 @@ export default function UpdateSkinProfile({ skinProfile }) {
             <AIAnalysisDisplay
                 aiData={skinProfile?.aiExtractedData}
                 aiRecommendations={skinProfile?.aiRecommendations}
+                cameraAnalysis={skinProfile?.cameraAnalysis}
+                userQuizData={skinProfile?.userQuizData}
             />
 
             <Card>

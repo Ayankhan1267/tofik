@@ -1,6 +1,6 @@
 import OpenAI from 'openai'
 import config from '../config/config.js'
-import { SKIN_ANALYSIS_SYSTEM_PROMPT, PRODUCT_RECOMMENDATION_SYSTEM_PROMPT } from '../util/systemPrompt.js'
+import { SKIN_ANALYSIS_SYSTEM_PROMPT, PRODUCT_RECOMMENDATION_SYSTEM_PROMPT, SKIN_CAMERA_32_POINT_PROMPT } from '../util/systemPrompt.js'
 
 const openai = new OpenAI({
     apiKey: config.openai.apiKey
@@ -199,9 +199,92 @@ Please suggest morning, evening, and night routines with specific product types 
     }
 }
 
+export const analyzeCamera32Points = async ({ quizAnswers, imageBase64s, age, gender }) => {
+    try {
+        const quizContext = `
+PATIENT QUIZ DATA:
+- Self-reported skin type: ${quizAnswers.skinType || 'Not specified'}
+- Top concerns: ${(quizAnswers.concerns || []).join(', ') || 'Not specified'}
+- Sensitivity level: ${quizAnswers.sensitivityLevel}/5
+- Skincare routine experience: ${quizAnswers.routineLevel || 'Not specified'}
+- Diet quality: ${quizAnswers.diet || 'Not specified'}
+- Daily water intake: ${quizAnswers.waterIntake || 'Not specified'}
+- Stress level: ${quizAnswers.stressLevel || 'Not specified'}
+- Sleep: ${quizAnswers.sleepHours || 'Not specified'}
+- Sun exposure: ${quizAnswers.sunExposure || 'Not specified'}
+- Pollution exposure: ${quizAnswers.pollutionLevel || 'Not specified'}
+- Age: ${age || 'Not specified'}
+- Gender: ${gender || 'Not specified'}
+
+5 SKIN IMAGES PROVIDED: front face, right profile, left profile, forehead area, nose area (in order below).
+Analyze all images and return the 20-parameter JSON as instructed.`
+
+        const messageContent = [{ type: 'text', text: quizContext }]
+
+        const angles = ['front', 'right', 'left', 'forehead', 'nose']
+        for (let i = 0; i < imageBase64s.length; i++) {
+            const base64 = imageBase64s[i]
+            if (base64) {
+                const dataUrl = base64.startsWith('data:') ? base64 : `data:image/jpeg;base64,${base64}`
+                messageContent.push({
+                    type: 'text',
+                    text: `Image ${i + 1} of 5 — ${angles[i] || ''} view:`
+                })
+                messageContent.push({
+                    type: 'image_url',
+                    image_url: { url: dataUrl, detail: 'high' }
+                })
+            }
+        }
+
+        const response = await openai.chat.completions.create({
+            model: 'gpt-4o',
+            messages: [
+                { role: 'system', content: SKIN_CAMERA_32_POINT_PROMPT },
+                { role: 'user', content: messageContent }
+            ],
+            max_tokens: 2000,
+            temperature: 0.2,
+            response_format: { type: 'json_object' }
+        })
+
+        const data = JSON.parse(response.choices[0].message.content)
+        return { success: true, data, tokensUsed: response.usage.total_tokens }
+    } catch (error) {
+        console.error('OpenAI 32-Point Camera Analysis Error:', error)
+        return {
+            success: false,
+            error: error.message,
+            data: {
+                poreSize: { score: 5, label: 'Moderate', note: 'Analysis unavailable' },
+                acneSeverity: { score: 3, label: 'Mild', note: 'Analysis unavailable' },
+                pigmentationDepth: { score: 3, label: 'Mild', note: 'Analysis unavailable' },
+                oilZones: { zones: ['T-zone'], label: 'Slightly Oily', note: 'Analysis unavailable' },
+                hydrationEstimate: { percentage: 60, label: 'Adequate', note: 'Analysis unavailable' },
+                wrinkleDetection: { score: 2, label: 'Fine Lines', note: 'Analysis unavailable' },
+                textureScore: { score: 4, label: 'Slightly Textured', note: 'Analysis unavailable' },
+                rednessLevel: { score: 3, label: 'Mild', note: 'Analysis unavailable' },
+                darkCircleIntensity: { score: 3, label: 'Mild', note: 'Analysis unavailable' },
+                uvDamage: { score: 3, label: 'Mild', note: 'Analysis unavailable' },
+                bacterialRisk: { score: 3, label: 'Moderate', note: 'Analysis unavailable' },
+                barrierHealth: { score: 4, label: 'Good', note: 'Analysis unavailable' },
+                elasticityScore: { score: 3, label: 'Good', note: 'Analysis unavailable' },
+                toneUniformity: { score: 4, label: 'Slightly Uneven', note: 'Analysis unavailable' },
+                deadSkinBuildup: { score: 3, label: 'Mild', note: 'Analysis unavailable' },
+                productCompatibility: { level: 'Compatible', note: 'Analysis unavailable' },
+                recoveryRate: { level: 'Normal (48-72h)', note: 'Analysis unavailable' },
+                seasonalImpact: { impact: 'Moderate', note: 'Analysis unavailable' },
+                ageMismatch: { reportedAge: age || 25, estimatedSkinAge: age || 25, note: 'Analysis unavailable' },
+                overallSkinIndex: { score: 65, grade: 'B', summary: 'Skin analysis pending specialist review.' }
+            }
+        }
+    }
+}
+
 export default {
     analyzeSkinFromImages,
     getProductRecommendations,
-    generateRoutineSuggestions
+    generateRoutineSuggestions,
+    analyzeCamera32Points
 }
 

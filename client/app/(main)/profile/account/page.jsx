@@ -1,227 +1,166 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import Image from 'next/image'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Camera, Edit, Loader2 } from 'lucide-react'
 import useUserStore from '../../../../store/userStore'
 import { useGetProfile, useUpdateProfile } from '../../../../hooks/useAuth'
 import { toast } from 'sonner'
 
-const AccountDetailsPage = () => {
+const P  = '#0197a6'
+const PD = '#017d89'
+const PL = '#e6f8fa'
+
+const Field = ({ label, name, value, onChange, type = 'text', disabled, locked, placeholder, hint }) => (
+    <div style={{ marginBottom: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+            <label style={{ fontSize: 12, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</label>
+            {locked && <span style={{ fontSize: 11, background: '#f0fdf4', color: '#15803d', borderRadius: 6, padding: '2px 7px', fontWeight: 600 }}>🔒 Verified</span>}
+        </div>
+        <input
+            type={type}
+            name={name}
+            value={value}
+            onChange={onChange}
+            placeholder={placeholder || label}
+            disabled={disabled}
+            style={{
+                width: '100%', padding: '12px 14px', borderRadius: 10, fontSize: 14, fontWeight: 500, color: disabled ? '#6b7280' : '#111827',
+                border: `1.5px solid ${disabled ? '#f3f4f6' : '#e5e7eb'}`, background: disabled ? '#f9fafb' : '#fff',
+                outline: 'none', boxSizing: 'border-box', transition: 'border-color .2s',
+            }}
+            onFocus={e => { if (!disabled) e.target.style.borderColor = P }}
+            onBlur={e => { e.target.style.borderColor = disabled ? '#f3f4f6' : '#e5e7eb' }}
+        />
+        {hint && <p style={{ fontSize: 11.5, color: '#9ca3af', marginTop: 4 }}>{hint}</p>}
+    </div>
+)
+
+const INDIAN_STATES = ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal']
+
+export default function AccountDetailsPage() {
     const { user } = useUserStore()
-    const { data: profileData, isLoading: profileLoading, refetch } = useGetProfile()
-    const updateProfileMutation = useUpdateProfile()
+    const { data: profileData, isLoading, refetch } = useGetProfile()
+    const updateMutation = useUpdateProfile()
 
-    const [formData, setFormData] = useState({
-        firstName: '',
-        lastName: '',
-        email: '',
-        phoneNumber: ''
-    })
+    const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phoneNumber: '' })
+    const [editing, setEditing] = useState(false)
 
-    const [isEditing, setIsEditing] = useState(false)
-
-    // Initialize form data when user data is available
     useEffect(() => {
-        const userData = profileData?.data || user
-        if (userData) {
-            setFormData({
-                firstName: userData.firstName || '',
-                lastName: userData.lastName || '',
-                email: userData.email || '',
-                phoneNumber: userData.phoneNumber || ''
-            })
-        }
+        const u = profileData?.data || user
+        if (u) setForm({ firstName: u.firstName || '', lastName: u.lastName || '', email: u.email || '', phoneNumber: u.phoneNumber || '' })
     }, [profileData, user])
 
-    const handleInputChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
+    const onChange = e => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
+
+    const onSave = async () => {
+        if (!form.firstName.trim()) { toast.error('First name is required'); return }
+        if (!form.lastName.trim())  { toast.error('Last name is required'); return }
+        if (!form.email.trim())     { toast.error('Email is required'); return }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) { toast.error('Invalid email'); return }
+        updateMutation.mutate({ firstName: form.firstName.trim(), lastName: form.lastName.trim(), email: form.email.trim() }, {
+            onSuccess: () => { setEditing(false); refetch() }
         })
     }
 
-    const handleSave = async () => {
-        // Validate required fields
-        if (!formData.firstName.trim()) {
-            toast.error('First name required')
-            return
-        }
-        if (!formData.lastName.trim()) {
-            toast.error('Last name required')
-            return
-        }
-        if (!formData.email.trim()) {
-            toast.error('Email required')
-            return
-        }
-
-        // Email validation
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-        if (!emailRegex.test(formData.email)) {
-            toast.error('Invalid email')
-            return
-        }
-
-        const updateData = {
-            firstName: formData.firstName.trim(),
-            lastName: formData.lastName.trim(),
-            email: formData.email.trim()
-        }
-
-        updateProfileMutation.mutate(updateData, {
-            onSuccess: () => {
-                setIsEditing(false)
-                refetch() // Refresh user data
-            }
-        })
+    const onCancel = () => {
+        const u = profileData?.data || user
+        if (u) setForm({ firstName: u.firstName || '', lastName: u.lastName || '', email: u.email || '', phoneNumber: u.phoneNumber || '' })
+        setEditing(false)
     }
 
-    const handleCancel = () => {
-        // Reset form data to original values
-        const userData = profileData?.data || user
-        if (userData) {
-            setFormData({
-                firstName: userData.firstName || '',
-                lastName: userData.lastName || '',
-                email: userData.email || '',
-                phoneNumber: userData.phoneNumber || ''
-            })
-        }
-        setIsEditing(false)
-    }
+    const displayName = [form.firstName, form.lastName].filter(Boolean).join(' ') || 'User'
+    const initials = [form.firstName?.[0], form.lastName?.[0]].filter(Boolean).join('').toUpperCase() || 'U'
+    const memberSince = profileData?.data?.createdAt ? new Date(profileData.data.createdAt).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) : null
 
-    if (profileLoading) {
-        return (
-            <div className="p-6 flex items-center justify-center min-h-[400px]">
-                <div className="text-center">
-                    <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4 text-primary" />
-                    <p className="text-gray-600">Loading profile...</p>
-                </div>
-            </div>
-        )
-    }
+    if (isLoading) return (
+        <div style={{ padding: 32, textAlign: 'center' }}>
+            <div style={{ width: 36, height: 36, border: `3px solid ${PL}`, borderTop: `3px solid ${P}`, borderRadius: '50%', animation: 'spin 1s linear infinite', margin: '0 auto 12px' }} />
+            <p style={{ color: '#9ca3af', fontSize: 13 }}>Loading profile…</p>
+            <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+        </div>
+    )
 
     return (
-        <div className="p-4 lg:p-6">
-            <div className="max-w-2xl mx-auto">
-                {/* Profile Picture */}
-                <div className="flex justify-center mb-8">
-                    <div className="relative">
-                        <div className="relative w-20 h-20 lg:w-24 lg:h-24 rounded-full overflow-hidden bg-gray-100">
-                            <Image
-                                src={user?.image || '/images/avatar.png'}
-                                alt="Profile"
-                                fill
-                                className="object-cover"
-                            />
-                        </div>
-                        <button className="absolute bottom-0 right-0 bg-primary text-white rounded-full p-1.5 lg:p-2 hover:bg-primary/90 transition-colors">
-                            <Camera className="h-3 w-3 lg:h-4 lg:w-4" />
-                        </button>
-                        <button className="absolute top-0 right-0 bg-white text-gray-600 rounded-full p-1 lg:p-1.5 border border-gray-200 hover:bg-gray-50 transition-colors">
-                            <Edit className="h-2.5 w-2.5 lg:h-3 lg:w-3" />
-                        </button>
+        <div style={{ paddingBottom: 32 }}>
+
+            {/* ── Hero ── */}
+            <div style={{ background: `linear-gradient(135deg, ${P} 0%, ${PD} 100%)`, padding: '24px 18px 28px', borderRadius: '0 0 28px 28px', textAlign: 'center', color: '#fff' }}>
+                {/* Avatar */}
+                <div style={{ width: 80, height: 80, borderRadius: '50%', background: 'rgba(255,255,255,.2)', border: '3px solid rgba(255,255,255,.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px', fontSize: 28, fontWeight: 900 }}>
+                    {initials}
+                </div>
+                <h2 style={{ margin: '0 0 4px', fontSize: 20, fontWeight: 900 }}>{displayName}</h2>
+                {form.phoneNumber && (
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,.18)', borderRadius: 20, padding: '4px 12px', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
+                        📱 {form.phoneNumber}
+                        <span style={{ background: '#22c55e', borderRadius: 10, padding: '1px 7px', fontSize: 10.5, fontWeight: 700 }}>Verified</span>
                     </div>
+                )}
+                {memberSince && <div style={{ fontSize: 11.5, color: 'rgba(255,255,255,.6)', marginTop: 4 }}>Member since {memberSince}</div>}
+            </div>
+
+            {/* ── Form ── */}
+            <div style={{ padding: '20px 16px 0' }}>
+
+                {/* Section header */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+                    <div>
+                        <div style={{ fontWeight: 800, fontSize: 16, color: '#111827' }}>Personal Details</div>
+                        <div style={{ fontSize: 12, color: '#9ca3af', marginTop: 2 }}>Update your name and email</div>
+                    </div>
+                    {!editing && (
+                        <button onClick={() => setEditing(true)}
+                            style={{ background: PL, color: PD, border: 'none', borderRadius: 10, padding: '8px 16px', fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}>
+                            ✏️ Edit
+                        </button>
+                    )}
                 </div>
 
-                {/* Form Fields */}
-                <div className="space-y-4">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">First Name*</label>
-                            <Input
-                                type="text"
-                                name="firstName"
-                                value={formData.firstName}
-                                onChange={handleInputChange}
-                                placeholder="First Name"
-                                disabled={!isEditing}
-                                className="w-full"
-                            />
+                <div style={{ background: '#fff', borderRadius: 16, border: '1.5px solid #e5e7eb', padding: '18px 16px', marginBottom: 16 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 4 }}>
+                        <Field label="First Name" name="firstName" value={form.firstName} onChange={onChange} disabled={!editing} placeholder="First name" />
+                        <Field label="Last Name"  name="lastName"  value={form.lastName}  onChange={onChange} disabled={!editing} placeholder="Last name" />
+                    </div>
+                    <Field label="Email" name="email" value={form.email} onChange={onChange} type="email" disabled={!editing} placeholder="your@email.com" />
+                    <Field label="Phone Number" name="phoneNumber" value={form.phoneNumber} onChange={onChange} type="tel" disabled locked hint="Phone number is linked to your account and cannot be changed." />
+                </div>
+
+                {/* action buttons */}
+                {editing && (
+                    <div style={{ display: 'flex', gap: 10 }}>
+                        <button onClick={onCancel} disabled={updateMutation.isPending}
+                            style={{ flex: 1, padding: '13px', background: '#f3f4f6', border: 'none', borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#374151', cursor: 'pointer' }}>
+                            Cancel
+                        </button>
+                        <button onClick={onSave} disabled={updateMutation.isPending}
+                            style={{ flex: 2, padding: '13px', background: updateMutation.isPending ? PL : `linear-gradient(135deg, ${P}, ${PD})`, border: 'none', borderRadius: 12, fontWeight: 700, fontSize: 14, color: updateMutation.isPending ? PD : '#fff', cursor: updateMutation.isPending ? 'not-allowed' : 'pointer' }}>
+                            {updateMutation.isPending ? 'Saving…' : '✓ Save Changes'}
+                        </button>
+                    </div>
+                )}
+
+                {/* account info cards */}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 20 }}>
+                    {[
+                        { emoji: '🔐', label: 'Login Method', val: 'OTP via Phone' },
+                        { emoji: '🌿', label: 'Account Type', val: 'Customer' },
+                    ].map((c, i) => (
+                        <div key={i} style={{ background: '#fff', border: '1.5px solid #e5e7eb', borderRadius: 13, padding: '14px 14px' }}>
+                            <div style={{ fontSize: 22, marginBottom: 6 }}>{c.emoji}</div>
+                            <div style={{ fontSize: 11, color: '#9ca3af', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 3 }}>{c.label}</div>
+                            <div style={{ fontWeight: 700, fontSize: 13.5, color: '#111827' }}>{c.val}</div>
                         </div>
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Last Name*</label>
-                            <Input
-                                type="text"
-                                name="lastName"
-                                value={formData.lastName}
-                                onChange={handleInputChange}
-                                placeholder="Last Name"
-                                disabled={!isEditing}
-                                className="w-full"
-                            />
-                        </div>
-                    </div>
+                    ))}
+                </div>
 
+                {/* security note */}
+                <div style={{ background: '#f0fdf4', border: '1.5px solid #bbf7d0', borderRadius: 13, padding: '12px 14px', marginTop: 14, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                    <span style={{ fontSize: 20, flexShrink: 0 }}>🛡️</span>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Email*</label>
-                        <Input
-                            type="email"
-                            name="email"
-                            value={formData.email}
-                            onChange={handleInputChange}
-                            placeholder="Email"
-                            disabled={!isEditing}
-                            className="w-full"
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Phone*</label>
-                        <Input
-                            type="tel"
-                            name="phoneNumber"
-                            value={formData.phoneNumber}
-                            onChange={handleInputChange}
-                            placeholder="Phone"
-                            disabled={true} // Phone number cannot be edited
-                            className="w-full bg-gray-50"
-                        />
-                        <p className="text-xs text-gray-500 mt-1">Phone number cannot be changed</p>
-                    </div>
-
-                    {/* Action Buttons */}
-                    <div className="flex justify-center pt-6">
-                        {!isEditing ? (
-                            <Button
-                                onClick={() => setIsEditing(true)}
-                                className="bg-primary hover:bg-primary/90 text-white px-6 lg:px-8 w-full lg:w-auto"
-                                disabled={profileLoading}>
-                                Edit Profile
-                            </Button>
-                        ) : (
-                            <div className="flex flex-col lg:flex-row space-y-3 lg:space-y-0 lg:space-x-4 w-full lg:w-auto">
-                                <Button
-                                    variant="outline"
-                                    onClick={handleCancel}
-                                    className="px-6 lg:px-8 w-full lg:w-auto"
-                                    disabled={updateProfileMutation.isPending}>
-                                    Cancel
-                                </Button>
-                                <Button
-                                    onClick={handleSave}
-                                    className="bg-primary hover:bg-primary/90 text-white px-6 lg:px-8 w-full lg:w-auto"
-                                    disabled={updateProfileMutation.isPending}>
-                                    {updateProfileMutation.isPending ? (
-                                        <>
-                                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                                            Saving...
-                                        </>
-                                    ) : (
-                                        'Save Changes'
-                                    )}
-                                </Button>
-                            </div>
-                        )}
+                        <div style={{ fontWeight: 700, fontSize: 13, color: '#15803d', marginBottom: 3 }}>Your account is secured</div>
+                        <p style={{ margin: 0, fontSize: 12, color: '#166534', lineHeight: 1.5 }}>Login is protected by OTP on your verified mobile number. No passwords needed.</p>
                     </div>
                 </div>
             </div>
         </div>
     )
 }
-
-export default AccountDetailsPage
-

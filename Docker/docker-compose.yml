@@ -112,6 +112,10 @@ services:
             - ../nginx/nginx.prod.conf:/etc/nginx/conf.d/default.conf:ro
             - /etc/letsencrypt/live/rabtnaturals.com/fullchain.pem:/etc/letsencrypt/live/rabtnaturals.com/fullchain.pem:ro
             - /etc/letsencrypt/live/rabtnaturals.com/privkey.pem:/etc/letsencrypt/live/rabtnaturals.com/privkey.pem:ro
+            - /etc/letsencrypt/live/admin.rabtnaturals.com/fullchain.pem:/etc/letsencrypt/live/admin.rabtnaturals.com/fullchain.pem:ro
+            - /etc/letsencrypt/live/admin.rabtnaturals.com/privkey.pem:/etc/letsencrypt/live/admin.rabtnaturals.com/privkey.pem:ro
+        extra_hosts:
+            - "host.docker.internal:host-gateway"
         restart: always
         networks:
             - prod-net

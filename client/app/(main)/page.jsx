@@ -1,58 +1,61 @@
-'use client'
-
-import dynamic from 'next/dynamic'
-import Carousel from '@/components/home/Carousel'
 import Bestsellers from '@/components/home/Bestsellers'
-import OfferBanner from '@/components/home/OfferBanner'
 import NewArrivals from '@/components/home/NewArrivals'
 import VideoSection from '@/components/home/VideoSection'
 import AboutUs from '@/components/home/AboutUs'
 import Testimonials from '@/components/home/Testimonials'
 import HeaderCategories from '@/components/common/HeaderCategories'
 import Poster from '@/components/home/Poster'
+import IngredientShowcase from '@/components/home/IngredientShowcase'
+import HeroSection from '@/components/home/HeroSection'
+import TrustBar from '@/components/home/TrustBar'
+import AIBenefitsSection from '@/components/home/AIBenefitsSection'
+import CustomerFavorites from '@/components/home/CustomerFavorites'
+import ShopByConcern from '@/components/home/ShopByConcern'
+import Combos from '@/components/home/Combos'
+import HomePopups from '@/components/home/HomePopups'
 
-const CustomerFavorites = dynamic(() => import('@/components/home/CustomerFavorites'), { ssr: false })
-const ShopByConcern = dynamic(() => import('@/components/home/ShopByConcern'), { ssr: false })
-const Combos = dynamic(() => import('@/components/home/Combos'), { ssr: false })
-const DynamicActionBox = dynamic(() => import('@/components/home/DynamicActionBox'), { ssr: false })
+export const metadata = {
+    title: 'Rabt Naturals — Skincare Rooted in Indian Tradition',
+    description: 'Natural skincare powered by masoor dal, moong dal, chana, oats & ancient Indian grains. Clinically tested. No harmful chemicals. Free skin analysis. Shop now.',
+    keywords: 'natural skincare India, masoor dal face wash, Indian grain skincare, ayurvedic skincare, rabt naturals, skin analysis AI',
+    openGraph: {
+        title: 'Rabt Naturals — Skincare Rooted in Indian Tradition',
+        description: 'Natural skincare powered by masoor dal, moong dal, chana, oats & ancient Indian grains. Clinically tested. No harmful chemicals.',
+        url: 'https://rabtnaturals.com',
+        siteName: 'Rabt Naturals',
+        images: [{ url: 'https://rabtnaturals.com/og-image.jpg', width: 1200, height: 630 }],
+        locale: 'en_IN',
+        type: 'website',
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title: 'Rabt Naturals — Skincare Rooted in Indian Tradition',
+        description: 'Natural skincare powered by masoor dal, moong dal, chana, oats & ancient Indian grains.',
+        images: ['https://rabtnaturals.com/og-image.jpg'],
+    },
+    alternates: {
+        canonical: 'https://rabtnaturals.com',
+    },
+}
 
 export default function Home() {
-
-    const posterImages = [
-        {
-            desktopSrc: '/posters/MOISNEW.png',
-            mobileSrc: '/posters/MOISMOBILE.png',
-            alt: 'Description for image 1'
-        },
-        {
-            desktopSrc: '/posters/masoor.png',
-            mobileSrc: '/posters/masoormobile.png',
-            alt: 'Description for image 2'
-        },
-        {
-            desktopSrc: '/posters/skinbanner.png',
-            mobileSrc: '/posters/skinmobile.png',
-            alt: 'Description for image 2'
-        }
-    ];
-
     return (
         <main className="min-h-screen">
-            <DynamicActionBox />
+            <HomePopups />
+            <HeroSection />
+            <TrustBar />
             <HeaderCategories />
-            {/* <Carousel /> */}
-            <Poster images={posterImages}/>
+            <Poster />
             <CustomerFavorites />
-            <Poster images={posterImages}/>
-            <Bestsellers />
-            {/* <OfferBanner /> */}
-            <NewArrivals />
+            <AIBenefitsSection />
             <ShopByConcern />
+            <Bestsellers />
+            <NewArrivals />
+            <IngredientShowcase />
             <VideoSection />
             <Combos />
-            <AboutUs />
             <Testimonials />
+            <AboutUs />
         </main>
     )
 }
-

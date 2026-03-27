@@ -1,695 +1,661 @@
 'use client'
 
-import { useState, useEffect, Fragment } from 'react'
-import Image from 'next/image'
+import { useState, useEffect, useRef } from 'react'
 import { useParams } from 'next/navigation'
-import { Star, Heart, ShoppingCart, Info, BookOpenCheck, HelpCircle, Sparkles, BadgeCheck } from 'lucide-react'
+import {
+  Star, Heart, ShoppingCart, Info, BookOpenCheck, HelpCircle,
+  Sparkles, BadgeCheck, CheckCircle2, FlaskConical, Truck, RotateCcw,
+  Shield, Zap, Leaf, Droplets, Sun, Wind, Smile, Eye, Clock, Award
+} from 'lucide-react'
 import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator, BreadcrumbPage } from '@/components/ui/breadcrumb'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
 import { ProductImageCarousel } from '@/components/product/ProductImageCarousel'
 import { cn } from '@/lib/utils'
 import useCartStore from '@/store/cartStore'
-import { toast } from 'sonner';
+import useWishlistStore from '@/store/wishlistStore'
+import { toast } from 'sonner'
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion'
 import FrequentlyBoughtTogether from '@/components/product/FrequentlyBoughtTogether'
-import { Separator } from '@/components/ui/separator'
 import { useProduct } from '@/hooks/useProducts'
 import { Skeleton } from '@/components/ui/skeleton'
 import CustomerReviews from '@/components/common/Review/CustomerReviews'
-import {
-    Carousel,
-    CarouselContent,
-    CarouselItem,
-} from "@/components/ui/carousel";
-import Autoplay from "embla-carousel-autoplay";
-import ProductPoster from '@/components/product/ProductPoster';
+import { useProductReviews } from '@/hooks/useReviews'
+import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel'
+import Autoplay from 'embla-carousel-autoplay'
+import ProductPoster from '@/components/product/ProductPoster'
+import ProductShare from '@/components/product/ProductShare'
 
+/* ─── Ingredient emoji map ───────────────────────────── */
+const ING_MAP = {
+  masoor:'🫘', moong:'🌱', oat:'🌾', chana:'🫘', rice:'🍚', urad:'🫘',
+  vitamin:'✨', niacinamide:'💧', hyaluronic:'💦', ceramide:'🛡️', retinol:'⭐',
+  zinc:'🔬', caffeine:'⚡', aloe:'🌵', peptide:'🧬', salicylic:'🧪',
+  kojic:'🍊', squalane:'🫧', glycerin:'💧', arbutin:'🌸', centella:'🍃',
+  green:'🍵', turmeric:'🟡', rose:'🌹', charcoal:'🖤', papaya:'🍈',
+  lemon:'🍋', honey:'🍯', coconut:'🥥', shea:'🫙', aha:'🔮', bha:'🔮',
+}
+function ingEmoji(name = '') {
+  const n = name.toLowerCase()
+  for (const [k, v] of Object.entries(ING_MAP)) if (n.includes(k)) return v
+  return '🌿'
+}
+
+/* ─── Attributes config ──────────────────────────────── */
+const ATTRS = [
+  { key: 'paraben_free',         label: 'Paraben Free',      icon: '🚫', bg: '#FEE2E2', color: '#DC2626' },
+  { key: 'sulfate_free',         label: 'Sulfate Free',      icon: '💧', bg: '#DBEAFE', color: '#2563EB' },
+  { key: 'clinically_tested',    label: 'Clinically Tested', icon: '🔬', bg: '#EDE9FE', color: '#7C3AED' },
+  { key: 'cruelty_free',         label: 'Cruelty Free',      icon: '🐰', bg: '#FCE7F3', color: '#DB2777' },
+  { key: 'vegan',                label: '100% Vegan',        icon: '🌱', bg: '#D1FAE5', color: '#059669' },
+  { key: 'dermatologist_tested', label: 'Derm Tested',       icon: '👩‍⚕️', bg: '#CCFBF1', color: '#0D9488' },
+]
+
+/* ─── Ingredient card palettes ───────────────────────── */
+const ING_PAL = [
+  { from:'#ECFDF5', to:'#D1FAE5', border:'#A7F3D0', dot:'#059669', text:'#064E3B' },
+  { from:'#EFF6FF', to:'#DBEAFE', border:'#BFDBFE', dot:'#2563EB', text:'#1E3A5F' },
+  { from:'#FDF4FF', to:'#F3E8FF', border:'#E9D5FF', dot:'#9333EA', text:'#4A1D96' },
+  { from:'#FFFBEB', to:'#FEF3C7', border:'#FDE68A', dot:'#D97706', text:'#451A03' },
+  { from:'#FFF1F2', to:'#FFE4E6', border:'#FECDD3', dot:'#E11D48', text:'#881337' },
+  { from:'#F0FDFA', to:'#CCFBF1', border:'#99F6E4', dot:'#0D9488', text:'#134E4A' },
+]
+
+/* ─── Compact qty control ────────────────────────────── */
+function Qty({ val, set, size = 'md' }) {
+  const isLg = size === 'lg'
+  return (
+    <div style={{ display:'flex', alignItems:'center', border:'2px solid #E5E7EB', borderRadius: isLg ? 14 : 12, overflow:'hidden', flexShrink:0, background:'#fff' }}>
+      <button onClick={() => set(Math.max(1, val - 1))}
+        style={{ width: isLg ? 44 : 36, height: isLg ? 48 : 40, display:'flex', alignItems:'center', justifyContent:'center', fontSize: isLg ? 20 : 18, fontWeight:700, color:'#374151', background:'transparent', border:'none', cursor:'pointer', flexShrink:0 }}>−</button>
+      <span style={{ width: isLg ? 38 : 32, height: isLg ? 48 : 40, display:'flex', alignItems:'center', justifyContent:'center', fontWeight:700, fontSize: isLg ? 15 : 13, color:'#111827', borderLeft:'1px solid #E5E7EB', borderRight:'1px solid #E5E7EB', flexShrink:0 }}>{val}</span>
+      <button onClick={() => set(val + 1)}
+        style={{ width: isLg ? 44 : 36, height: isLg ? 48 : 40, display:'flex', alignItems:'center', justifyContent:'center', fontSize: isLg ? 20 : 18, fontWeight:700, color:'#374151', background:'transparent', border:'none', cursor:'pointer', flexShrink:0 }}>+</button>
+    </div>
+  )
+}
+
+/* ════════════════════════════════════════════════════════ */
 function ProductDetails() {
-    const { id } = useParams()
-    const addToCart = useCartStore((state) => state.addToCart)
-    const buyNow = useCartStore((state) => state.buyNow)
+  const { id }     = useParams()
+  const addToCart  = useCartStore(s => s.addToCart)
+  const buyNow     = useCartStore(s => s.buyNow)
+  const toggleWish = useWishlistStore(s => s.toggleWishlist)
+  const isWished   = useWishlistStore(s => s.isInWishlist)
 
-    // Fetch product data
-    const { data: apiResponse, isLoading, error } = useProduct(id)
-    const product = apiResponse?.data
+  const { data: apiResponse, isLoading, error } = useProduct(id)
+  const product = apiResponse?.data
 
-    const [selectedVariantId, setSelectedVariantId] = useState(null)
-    const [purchaseOption, setPurchaseOption] = useState('subscribe')
-    const [isFavorite, setIsFavorite] = useState(false)
-    const [quantity, setQuantity] = useState(1)
-    const [showStickyButton, setShowStickyButton] = useState(false)
+  const { data: reviewData } = useProductReviews(id, { limit: 1 })
+  const rating      = reviewData?.data?.averageRating || null
+  const reviewCount = reviewData?.data?.pagination?.total || 0
 
-    // Set default variant when product data loads
-    const defaultVariant = product?.variants?.find((v) => v.isDefault) || product?.variants?.[0]
-    const selectedVariant = selectedVariantId ? product?.variants?.find((v) => v._id === selectedVariantId) : defaultVariant
+  const [variantId, setVariantId] = useState(null)
+  const [qty,       setQty]       = useState(1)
+  const [deskSticky, setDeskSticky] = useState(false)
 
-    // Transform API data for UI
-    const transformedProduct = product
-        ? {
-            id: product._id || product.id,
-            name: product.name,
-            slug: product.slug,
-            category: product.category,
-            subcategory: product.subcategory,
-            skinType: Array.isArray(product.skinType) ? product.skinType.join(', ') : product.skinType,
-            rating: 4.8, // Default as not in API
-            reviewCount: 8, // Default as not in API
-            price: selectedVariant?.price?.discounted || product.currentPrice,
-            originalPrice: selectedVariant?.price?.original || product.basePrice,
-            discount: product.discountPercentage ? `${product.discountPercentage}% OFF` : null,
-            description: product.description?.long || product.description?.short,
-            shortDescription: product.description?.short,
-            promise: product.keyBenefits?.[0] || 'Premium skincare solution',
-            variants: product.variants || [],
-            images: product.images?.sort((a, b) => a.order - b.order)?.map((img) => img.url) || [],
-            bestseller: product.badges?.includes('bestseller'),
-            newArrival: product.badges?.includes('new-arrival'),
-            keyBenefits: product.keyBenefits || [],
-            skinConcerns: product.skinConcerns || [],
-            ingredients: product.ingredients || [],
-            keyIngredients: product.keyIngredients || [],
-            howToUse: product.howToUse || [],
-            faqs: product.faqs || [],
-            attributes: product.attributes || {},
-            subscription: product.subscription || { available: false, discount: 10 },
-            shipping: product.shipping || { freeShippingThreshold: 400 },
-            socialProof: {
-                soldRecently: '19.2k', // Default
-                viewsThisWeek: '5k+' // Default
-            },
-            frequentlyBoughtTogether: (product.frequentlyUsedProducts || [])
-                .map((frequentlyProduct) => {
-                    const defaultVariant = frequentlyProduct.variants?.find((v) => v.isDefault) || frequentlyProduct.variants?.[0]
-                    const primaryImage = frequentlyProduct.images?.find((img) => img.isPrimary)?.url || frequentlyProduct.images?.[0]?.url
+  const ctaRef = useRef(null)
+  useEffect(() => {
+    const obs = new IntersectionObserver(([e]) => setDeskSticky(!e.isIntersecting), { threshold: 0 })
+    if (ctaRef.current) obs.observe(ctaRef.current)
+    return () => obs.disconnect()
+  }, [product])
 
-                    const variants =
-                        frequentlyProduct.variants?.map((variant) => ({
-                            id: variant._id || variant.id,
-                            size: variant.size,
-                            price: variant.price?.discounted || variant.price,
-                            originalPrice: variant.price?.original || variant.price,
-                            stock: variant.stock,
-                            sku: variant.sku,
-                            weight: variant.weight,
-                            isDefault: variant.isDefault || false,
-                            slug: variant.slug || ''
-                        })) || []
+  const defaultV  = product?.variants?.find(v => v.isDefault) || product?.variants?.[0]
+  const selV      = variantId ? product?.variants?.find(v => v._id === variantId) : defaultV
+  const isFav     = isWished(id)
+  const curPrice  = selV?.price?.discounted || product?.currentPrice || 0
+  const origPrice = selV?.price?.original  || product?.basePrice    || 0
+  const discount  = origPrice > curPrice ? Math.round(((origPrice - curPrice) / origPrice) * 100) : null
+  const savings   = origPrice > curPrice ? origPrice - curPrice : null
+  const primaryImg = () => product?.images?.find(i => i.isPrimary)?.url || product?.images?.[0]?.url
 
-                    return {
-                        id: frequentlyProduct._id || frequentlyProduct.id,
-                        name: frequentlyProduct.name,
-                        category: frequentlyProduct.category,
-                        image: primaryImage,
-                        rating: 4.8,
-                        reviewCount: 6,
-                        price: defaultVariant?.price?.discounted || frequentlyProduct.currentPrice || frequentlyProduct.basePrice,
-                        originalPrice: defaultVariant?.price?.original || frequentlyProduct.basePrice,
-                        discount: frequentlyProduct.discountPercentage ? `${frequentlyProduct.discountPercentage}% OFF` : null,
-                        variants: variants,
-                        sizes: variants.map((v) => v.size),
-                        defaultSize: defaultVariant?.size || '100g',
-                        defaultVariantId: defaultVariant?._id || defaultVariant?.id,
-                        badges: frequentlyProduct.badges || [],
-                        skinConcerns: frequentlyProduct.skinConcerns || [],
-                        description: frequentlyProduct.description || {},
-                        images: frequentlyProduct.images || [],
-                        slug: frequentlyProduct.slug || ''
-                    }
-                })
-                .filter(Boolean)
-        }
-        : null
+  const doAdd = () => {
+    if (!product || !selV) return
+    addToCart({ id: product._id, name: product.name, price: curPrice, image: primaryImg(), selectedSize: selV.size, variantId: selV._id, quantity: qty })
+    toast.success(`${qty} item(s) added to cart`)
+    setQty(1)
+  }
+  const doBuy = () => {
+    if (!product || !selV) return
+    buyNow({ id: product._id, name: product.name, price: curPrice, image: primaryImg(), selectedSize: selV.size, variantId: selV._id, quantity: qty })
+    setQty(1)
+  }
+  const doWish = () => {
+    if (!product) return
+    const added = toggleWish({ id: product._id, name: product.name, image: primaryImg(), images: product.images, slug: product.slug, variants: product.variants, skinConcerns: product.skinConcerns, description: product.description, badges: product.badges, category: product.category })
+    toast(added ? '❤️ Added to wishlist' : 'Removed from wishlist')
+  }
 
-    const handleAddToCart = () => {
-        if (!transformedProduct || !selectedVariant) return
-
-        const finalPrice = transformedProduct.subscription.available
-            ? Math.round(transformedProduct.price * (1 - transformedProduct.subscription.discount / 100))
-            : transformedProduct.price
-
-        addToCart({
-            id: transformedProduct.id,
-            name: transformedProduct.name,
-            price: finalPrice,
-            image: transformedProduct.images[0],
-            selectedSize: selectedVariant.size,
-            variantId: selectedVariant._id,
-            quantity: quantity // Pass quantity correctly
-        })
-
-        toast.success(`${quantity} item(s) added to cart`)
-        setQuantity(1) // Reset after adding
-    }
-
-    const handleBuyNow = () => {
-        if (!transformedProduct || !selectedVariant) return
-
-        const finalPrice = transformedProduct.subscription.available
-            ? Math.round(transformedProduct.price * (1 - transformedProduct.subscription.discount / 100))
-            : transformedProduct.price
-
-        buyNow({
-            id: transformedProduct.id,
-            name: transformedProduct.name,
-            price: finalPrice,
-            image: transformedProduct.images[0],
-            selectedSize: selectedVariant.size,
-            variantId: selectedVariant._id,
-            quantity: quantity // Pass quantity correctly
-        })
-
-        toast.success(`${quantity} item(s) added to cart`)
-        setQuantity(1) // Reset after adding
-    }
-
-    const toggleFavorite = () => {
-        setIsFavorite(!isFavorite)
-    }
-
-    const handleScrollToReviews = (e) => {
-        e.preventDefault()
-        const reviewsSection = document.getElementById('customer-reviews')
-        if (reviewsSection) {
-            reviewsSection.scrollIntoView({ behavior: 'smooth' })
-        }
-    }
-
-    // Handle scroll for sticky button
-    useEffect(() => {
-        const handleScroll = () => {
-            const scrollPosition = window.scrollY
-            const windowHeight = window.innerHeight
-            const documentHeight = document.documentElement.scrollHeight
-
-            // Show sticky button when user scrolls past 50% of the viewport
-            if (scrollPosition > windowHeight * 0.3) {
-                setShowStickyButton(true)
-            } else {
-                setShowStickyButton(false)
-            }
-        }
-
-        window.addEventListener('scroll', handleScroll)
-        return () => window.removeEventListener('scroll', handleScroll)
-    }, [])
-
-    // Loading state
-    if (isLoading) {
-        return (
-            <div className="min-h-screen bg-white">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                    <Skeleton className="h-6 w-64 mb-8" />
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 mb-12 lg:mb-16">
-                        <Skeleton className="aspect-square w-full rounded-lg" />
-
-                        <div className="space-y-4 lg:space-y-6">
-                            <div>
-                                <Skeleton className="h-8 w-3/4 mb-2" />
-                                <Skeleton className="h-4 w-1/2" />
-                            </div>
-                            <Skeleton className="h-6 w-1/3" />
-                            <Skeleton className="h-4 w-1/4" />
-                            <Skeleton className="h-10 w-1/3" />
-                            <Skeleton className="h-20 w-full" />
-                            <div className="flex gap-3">
-                                <Skeleton className="h-10 w-20" />
-                                <Skeleton className="h-10 w-20" />
-                                <Skeleton className="h-10 w-20" />
-                            </div>
-                            <Skeleton className="h-24 w-full" />
-                            <div className="flex gap-4">
-                                <Skeleton className="h-12 flex-1" />
-                                <Skeleton className="h-12 flex-1" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        )
-    }
-
-    // Error state
-    if (error) {
-        return (
-            <div className="min-h-screen bg-white flex items-center justify-center">
-                <div className="text-center">
-                    <h2 className="text-2xl font-bold text-gray-900 mb-2">Product Not Found</h2>
-                    <p className="text-gray-600">The product you're looking for doesn't exist or has been removed.</p>
-                    <Button
-                        onClick={() => window.history.back()}
-                        className="mt-4">
-                        Go Back
-                    </Button>
-                </div>
-            </div>
-        )
-    }
-
-    if (!transformedProduct) return null
-
-    const subscriptionPrice = transformedProduct.subscription.available
-        ? Math.round(transformedProduct.price * (1 - transformedProduct.subscription.discount / 100))
-        : transformedProduct.price
-
-    const accordionData = [
-        {
-          value: "item-1",
-          title: "Product Details",
-          icon: <Info className="h-5 w-5 text-gray-700" />,
-          content: transformedProduct.description || "No product details available."
-        },
-        {
-          value: "item-2",
-          title: "How to Use",
-          icon: <BookOpenCheck className="h-5 w-5 text-gray-700" />,
-          content: (
-            <div className="space-y-4 ">
-                {transformedProduct.howToUse.map((step, index) => (
-                    <div key={index} className="flex gap-4  items-center">
-                        <div className="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-semibold text-sm mt-1">{step.step}</div>
-                        <p className="text-gray-700 flex-1">{step.instruction}</p>
-                    </div>
-                ))}
-            </div>
-          ) || "No usage instructions available."
-        },
-      ];
-
-    return (
-        <div className="min-h-screen bg-white">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
-                <Breadcrumb className="mb-2 md:mb-8">
-                    <BreadcrumbList>
-                        <BreadcrumbItem>
-                            <BreadcrumbLink
-                                href="/"
-                                className="text-gray-600 hover:text-gray-900">
-                                HOME
-                            </BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbSeparator />
-                        <BreadcrumbItem>
-                            <BreadcrumbLink
-                                href="/products"
-                                className="text-gray-600 hover:text-gray-900">
-                                SHOP
-                            </BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbSeparator />
-                        <BreadcrumbItem>
-                            <BreadcrumbPage className="text-gray-900 font-medium uppercase">{transformedProduct.category}</BreadcrumbPage>
-                        </BreadcrumbItem>
-                    </BreadcrumbList>
-                </Breadcrumb>
-
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 mb-2 md:mb-12 lg:mb-16">
-                    <div className="relative">
-                        <ProductImageCarousel images={transformedProduct.images} />
-                        <div className="absolute top-4 right-4 lg:right-6 flex flex-col gap-2">
-                            {transformedProduct.bestseller ? (
-                                <Badge variant="bestseller">BESTSELLER</Badge>
-                            ) : transformedProduct.newArrival ? (
-                                <Badge variant="new">NEW</Badge>
-                            ) : null}
-                        </div>
-                    </div>
-
-                    <div className="space-y-2 lg:space-y-6">
-                        <div>
-                            <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">{transformedProduct.name}</h1>
-                        </div>
-
-                        <div className="flex items-center gap-2 h-5">
-                            <div className="flex items-center bg-[#FAB12F] rounded-sm px-2 py-0.5">
-                                <Star className="w-4 h-4 fill-white text-white" />
-                                <span className="text-xs font-medium text-white ml-1">{transformedProduct.rating}</span>
-                            </div>
-                            {transformedProduct.reviewCount > 0 && (
-                                <Fragment>
-                                    <a
-                                        href="#customer-reviews"
-                                        onClick={handleScrollToReviews}
-                                        className="flex items-center gap-1 cursor-pointer group">
-                                        <BadgeCheck className="w-4 h-4 text-white  fill-green-600 transition-colors" />
-                                        <span className="text-xs text-gray-500 group-hover:text-gray-800 underline transition-colors">
-                                            ({transformedProduct.reviewCount} Verified Reviews)
-                                        </span>
-                                    </a>
-                                </Fragment>
-                            )}
-                            {transformedProduct.reviewCount === 0 && <span className="text-xs text-gray-500">(0 reviews)</span>}
-                        </div>
-
-                        <p className="text-gray-900 font-medium text-sm lg:text-base">{transformedProduct.promise}</p>
-
-                        <div className="flex items-center gap-2 lg:gap-3">
-                            <span className="text-2xl lg:text-4xl font-bold text-gray-900">₹{transformedProduct.price}</span>
-                            {transformedProduct.originalPrice > transformedProduct.price && (
-                                <span className="text-lg text-gray-500 line-through">₹{transformedProduct.originalPrice}</span>
-                            )}
-                            {transformedProduct.discount &&  <span className="text-xs max-sm:text-[10px] bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">
-                                    {transformedProduct.discount}
-                                </span> }
-                        </div>
-
-                        {/* {transformedProduct.shortDescription && (
-                            <p className="text-gray-700 leading-relaxed text-sm lg:text-base">{transformedProduct.shortDescription}</p>
-                        )} */}
-
-                        {/* Product Details */}
-                        {/* <div className="bg-gray-50 rounded-lg p-4 space-y-3">
-                            <div className="flex items-center gap-2">
-                                <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                                <span className="text-sm font-medium text-gray-700">Skin Type:</span>
-                                <span className="text-sm text-gray-900">{transformedProduct.skinType}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                                <span className="text-sm font-medium text-gray-700">Category:</span>
-                                <span className="text-sm text-gray-900">{transformedProduct.category}</span>
-                                {transformedProduct.subcategory && (
-                                    <>
-                                        <span className="text-gray-400">•</span>
-                                        <span className="text-sm text-gray-900">{transformedProduct.subcategory}</span>
-                                    </>
-                                )}
-                            </div>
-                        </div> */}
-
-                        {/* Key Benefits */}
-                        {/* {transformedProduct.keyBenefits.length > 0 && (
-                            <div className="space-y-2">
-                                <h3 className="font-semibold text-gray-900">Key Benefits:</h3>
-                                <ul className="list-disc list-inside space-y-1 text-sm text-gray-700">
-                                    {transformedProduct.keyBenefits.map((benefit, index) => (
-                                        <li key={index}>{benefit}</li>
-                                    ))}
-                                </ul>
-                            </div>
-                        )} */}
-
-                        {/* Skin Concerns */}
-                        {transformedProduct.skinConcerns.length > 0 && (
-                            <div className="space-y-2">
-                                <h3 className="font-semibold text-gray-900">Skin Concerns:</h3>
-                                <div className="flex flex-wrap gap-2">
-                                    {transformedProduct.skinConcerns.map((concern, index) => (
-                                        <Badge
-                                            key={index}
-                                            variant="outline"
-                                            className="text-xs">
-                                            {concern}
-                                        </Badge>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Size Selection */}
-                        {transformedProduct.variants.length > 0 && (
-                            <div className="space-y-4">
-                                <h3 className="font-semibold text-gray-900 text-lg">Choose Size:</h3>
-                                <div className="flex flex-wrap gap-2">
-                                    {transformedProduct.variants.map((variant) => (
-                                        <button
-                                            key={variant._id}
-                                            onClick={() => setSelectedVariantId(variant._id)}
-                                            className={cn(
-                                                'px-4 py-2 border-2 rounded-lg cursor-pointer transition-all duration-200 text-sm font-medium',
-                                                selectedVariant?._id === variant._id
-                                                    ? 'border-primary bg-primary text-white'
-                                                    : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400'
-                                            )}>
-                                            {variant.size}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-
-                        <div className="flex flex-row gap-3 lg:gap-4">
-                            <Button
-                                variant="outline"
-                                onClick={handleAddToCart}
-                                className="flex-1 h-12 border-2 border-gray-300 text-gray-900 font-semibold hover:border-gray-400">
-                                ADD TO CART
-                            </Button>
-                            <Button
-                                onClick={handleBuyNow}
-                                className="flex-1 h-11 lg:h-12 bg-primary hover:bg-primary/90 text-white font-semibold text-sm lg:text-base">
-                                BUY NOW
-                            </Button>
-                        </div>
-
-                        <div className="flex flex-row items-start sm:items-center gap-2 sm:gap-4 text-xs lg:text-sm text-gray-600">
-                            <span className="flex items-center gap-1">
-                                <span className="font-semibold text-gray-900">{transformedProduct.socialProof.soldRecently} Sold</span>
-                                recently
-                            </span>
-                            <span className="hidden sm:block">|</span>
-                            <span className="flex items-center gap-1">
-                                <span className="font-semibold text-gray-900">{transformedProduct.socialProof.viewsThisWeek} views</span>
-                                this week
-                            </span>
-                        </div>
-
-                        {/* Product Attributes */}
-                        <div className="grid grid-cols-5 gap-2 lg:gap-4 pt-4 lg:pt-6 border-t">
-                            {transformedProduct.attributes.paraben_free && (
-                                <div className="text-center">
-                                    <div className="text-xl lg:text-2xl mb-1 lg:mb-2">🚫</div>
-                                    <div className="text-xs">
-                                        <div className="font-medium text-gray-900">Paraben</div>
-                                        <div className="text-gray-600">Free</div>
-                                    </div>
-                                </div>
-                            )}
-                            {transformedProduct.attributes.sulfate_free && (
-                                <div className="text-center">
-                                    <div className="text-xl lg:text-2xl mb-1 lg:mb-2">🧪</div>
-                                    <div className="text-xs">
-                                        <div className="font-medium text-gray-900">Sulfate</div>
-                                        <div className="text-gray-600">Free</div>
-                                    </div>
-                                </div>
-                            )}
-                            {transformedProduct.attributes.clinically_tested && (
-                                <div className="text-center">
-                                    <div className="text-xl lg:text-2xl mb-1 lg:mb-2">🔬</div>
-                                    <div className="text-xs">
-                                        <div className="font-medium text-gray-900">Clinically</div>
-                                        <div className="text-gray-600">Tested</div>
-                                    </div>
-                                </div>
-                            )}
-                            {transformedProduct.attributes.cruelty_free && (
-                                <div className="text-center">
-                                    <div className="text-xl lg:text-2xl mb-1 lg:mb-2">🐰</div>
-                                    <div className="text-xs">
-                                        <div className="font-medium text-gray-900">Cruelty</div>
-                                        <div className="text-gray-600">Free</div>
-                                    </div>
-                                </div>
-                            )}
-                            {transformedProduct.attributes.vegan && (
-                                <div className="text-center">
-                                    <div className="text-xl lg:text-2xl mb-1 lg:mb-2">🌱</div>
-                                    <div className="text-xs">
-                                        <div className="font-medium text-gray-900">100%</div>
-                                        <div className="text-gray-600">Vegan</div>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Accordion for Product Details & How to Use */}
-                <div className="w-full py-4">
-                    <Accordion type="single" collapsible className="w-full space-y-4 ">
-                        {accordionData.map((item) => (
-                        <AccordionItem value={item.value} key={item.value} className="border-2 border-gray-200 rounded-lg px-4">
-                            <AccordionTrigger className="hover:no-underline">
-                            <div className="flex items-center gap-3">
-                                {item.icon}
-                                <span className="font-semibold text-lg">{item.title}</span>
-                            </div>
-                            </AccordionTrigger>
-                            <AccordionContent className="pt-2 text-base text-gray-600">
-                                {item.content}
-                            </AccordionContent>
-                        </AccordionItem>
-                        ))}
-                    </Accordion>
-                </div>
-
-                {/* Key Ingredients Section */}
-                {transformedProduct.ingredients.length > 0 && (
-                    <div className="mb-4 space-y-4">
-                        {/* Static Header styled like an Accordion Trigger */}
-                        <div className="border border-gray-100 rounded-lg px-4 py-4 flex items-center gap-3">
-                            <Sparkles className="h-5 w-5 text-gray-700" />
-                            <span className="font-semibold text-lg">Key Ingredients</span>
-                        </div>
-                        
-                        {/* Mobile View: Carousel */}
-                        <div className="md:hidden">
-                            <Carousel
-                                plugins={[Autoplay({ delay: 3000, stopOnInteraction: true })]}
-                                opts={{ loop: true, align: "start" }}
-                                className="w-full"
-                            >
-                                <CarouselContent className="-ml-4">
-                                    {transformedProduct.ingredients.map((ingredient, index) => (
-                                        <CarouselItem key={index} className="pl-4 w-[100vw] ">
-                                            <div className="bg-[#BFE5E8] p-4 rounded-lg h-full">
-                                                <div className="flex items-center justify-between mb-2">
-                                                    <h3 className="font-semibold text-gray-900">{ingredient.name}</h3>
-                                                    {ingredient.concentration && (
-                                                        <Badge variant="secondary" className="text-sm font-bold">{ingredient.concentration}</Badge>
-                                                    )}
-                                                </div>
-                                                <p className="text-sm text-gray-600">{ingredient.purpose}</p>
-                                                {ingredient.featured && (
-                                                    <Badge variant="new" className="mt-2">Featured</Badge>
-                                                )}
-                                            </div>
-                                        </CarouselItem>
-                                    ))}
-                                </CarouselContent>
-                            </Carousel>
-                        </div>
-
-                        {/* Desktop View: Grid */}
-                        <div className="hidden md:grid grid-cols-3 lg:grid-cols-3 gap-4">
-                            {transformedProduct.ingredients.map((ingredient, index) => (
-                                <div key={index} className="bg-[#BFE5E8] p-4 rounded-lg">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <h3 className="font-semibold text-gray-900">{ingredient.name}</h3>
-                                        {ingredient.concentration && (
-                                            <Badge variant="secondary" className="text-sm font-bold">{ingredient.concentration}</Badge>
-                                        )}
-                                    </div>
-                                    <p className="text-sm text-gray-600">{ingredient.purpose}</p>
-                                    {ingredient.featured && (
-                                        <Badge variant="new" className="mt-2">Featured</Badge>
-                                    )}
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                )}
-
-                {/* FAQs Section */}
-                {transformedProduct.faqs.length > 0 && (
-                    <div className="w-full mb-4">
-                        <Accordion type="single" collapsible className="w-full space-y-4">
-                            <AccordionItem value="faqs" className="border border-gray-200 rounded-lg px-4">
-                                <AccordionTrigger className="hover:no-underline">
-                                    <div className="flex items-center gap-3">
-                                        <HelpCircle className="h-5 w-5 text-gray-700" />
-                                        <span className="font-semibold text-lg">FAQs</span>
-                                    </div>
-                                </AccordionTrigger>
-                                <AccordionContent className="pt-2 text-base text-gray-600">
-                                    <Accordion type="single" collapsible className="w-full space-y-2">
-                                        {transformedProduct.faqs.map((faq, index) => (
-                                            <AccordionItem key={index} value={`faq-${index}`} className="border-none">
-                                                <AccordionTrigger className="text-left font-semibold text-gray-800 hover:no-underline">
-                                                    {faq.question}
-                                                </AccordionTrigger>
-                                                <AccordionContent className="text-gray-600 pb-2">
-                                                    {faq.answer}
-                                                </AccordionContent>
-                                            </AccordionItem>
-                                        ))}
-                                    </Accordion>
-                                </AccordionContent>
-                            </AccordionItem>
-                        </Accordion>
-                    </div>
-                )}
-
-                {/* Review Section */}
-                <div id="customer-reviews" className="scroll-mt-20">
-                    <CustomerReviews 
-                        productId={transformedProduct.id} 
-                        productName={transformedProduct.name}
-                        productImage={transformedProduct.images?.[0]}
-                    />
-                </div>
-            </div>
-
-            <FrequentlyBoughtTogether products={transformedProduct?.frequentlyBoughtTogether || []} />
-                
-            <ProductPoster/>
-
-            {/* Sticky Action Buttons */}
-            {/* {showStickyButton && (
-                <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 mb-20">
-                    <Button
-                        variant="outline"
-                        onClick={handleAddToCart}
-                        size="sm"
-                        className="h-10 px-4 bg-white border-2 border-gray-300 text-gray-900 font-semibold hover:border-gray-400 shadow-lg">
-                        <ShoppingCart className="w-4 h-4 mr-2" />
-                        Add to Cart
-                    </Button>
-                    <Button
-                        onClick={handleBuyNow}
-                        size="sm"
-                        className="h-10 px-4 bg-primary hover:bg-primary/90 text-white font-semibold shadow-lg">
-                        <Heart className="w-4 h-4 mr-2" />
-                        Buy Now
-                    </Button>
-                </div>
-            )} */}
-
-            {/* Sticky Bottom Add to Cart Section - Mobile Only */}
-            {showStickyButton && (
-                <div className="fixed bottom-0 left-0 right-0 md:hidden z-50 bg-primary border-t border-gray-200 shadow-2xl">
-                    <div className="px-4 py-3 flex items-center justify-between gap-3">
-                        {/* Quantity Control */}
-                        <div className="flex items-center border-2 border-gray-300 rounded-lg bg-white">
-                            <button
-                                onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                                className="w-8 h-8 flex items-center justify-center text-gray-600 hover:text-gray-900 transition-colors font-bold text-lg">
-                                −
-                            </button>
-                            <span className="w-12 h-8 flex items-center justify-center font-semibold text-gray-900 border-l border-r border-gray-300">
-                                {quantity}
-                            </span>
-                            <button
-                                onClick={() => setQuantity(quantity + 1)}
-                                className="w-8 h-8 flex items-center justify-center text-gray-600 hover:text-gray-900 transition-colors font-bold text-lg">
-                                +
-                            </button>
-                        </div>
-
-                        {/* Total Price Display */}
-                        <div className="flex flex-col min-w-fit">
-                            <span className="text-xs text-white">Total</span>
-                            <span className="text-lg font-bold text-white">
-                                ₹{(transformedProduct.subscription.available
-                                    ? Math.round(transformedProduct.price * (1 - transformedProduct.subscription.discount / 100))
-                                    : transformedProduct.price) * quantity}
-                            </span>
-                        </div>
-
-                        {/* Add to Cart Button */}
-                        <button
-                            onClick={handleAddToCart}
-                            className="flex-1 h-8 max-w-fit px-4 bg-white hover:bg-gray-300 text-black font-bold rounded-lg transition-colors duration-200 flex items-center justify-center gap-2 text-sm">
-                            <ShoppingCart className="w-5 h-5" />
-                            Add To Cart
-                        </button>
-                    </div>
-                </div>
-            )}
+  /* ── Loading ── */
+  if (isLoading) return (
+    <div className="min-h-screen bg-white overflow-hidden pb-28">
+      <div className="max-w-6xl mx-auto px-4 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <Skeleton className="aspect-square rounded-3xl" />
+          <div className="space-y-4">{[40,24,64,80,52,128].map((h,i)=><Skeleton key={i} style={{height:h}} className="rounded-2xl"/>)}</div>
         </div>
-    )
+      </div>
+    </div>
+  )
+  if (error || !product) return (
+    <div className="min-h-screen flex items-center justify-center pb-28">
+      <div className="text-center space-y-3">
+        <p className="text-6xl">😕</p>
+        <h2 className="text-xl font-bold text-gray-900">Product not found</h2>
+        <button onClick={() => window.history.back()} className="px-6 py-2.5 bg-[#0197a6] text-white rounded-xl font-semibold text-sm">Go Back</button>
+      </div>
+    </div>
+  )
+
+  const images       = product.images?.sort((a,b)=>a.order-b.order)?.map(i=>i.url)||[]
+  const keyBenefits  = product.keyBenefits  || []
+  const skinConcerns = product.skinConcerns  || []
+  const skinType     = product.skinType      || []
+  const ingredients  = product.ingredients  || []
+  const howToUse     = product.howToUse     || []
+  const faqs         = product.faqs?.sort((a,b)=>(a.order||0)-(b.order||0)) || []
+  const attrs        = product.attributes   || {}
+  const shortDesc    = product.description?.short || ''
+  const longDesc     = product.description?.long  || product.description?.short || ''
+  const activeAttrs  = ATTRS.filter(a => attrs[a.key])
+
+  const fbt = (product.frequentlyUsedProducts||[]).map(p => {
+    const dv=p.variants?.find(v=>v.isDefault)||p.variants?.[0]
+    const img=p.images?.find(i=>i.isPrimary)?.url||p.images?.[0]?.url
+    const variants=(p.variants||[]).map(v=>({id:v._id||v.id,size:v.size,price:v.price?.discounted||v.price,originalPrice:v.price?.original||v.price,stock:v.stock,sku:v.sku,weight:v.weight,isDefault:v.isDefault||false,slug:v.slug||''}))
+    return {id:p._id||p.id,badges:p.badges||[],name:p.name,category:p.category,image:img,images:p.images||[],slug:p.slug||'',price:dv?.price?.discounted||p.currentPrice||p.basePrice,originalPrice:dv?.price?.original||p.basePrice,discount:p.discountPercentage?`${p.discountPercentage}% OFF`:null,variants,sizes:variants.map(v=>v.size),defaultSize:dv?.size||'100g',defaultVariantId:dv?._id||dv?.id,skinConcerns:p.skinConcerns||[],description:p.description||{}}
+  }).filter(Boolean)
+
+  /* ══════════════════════════════════════════════════════ */
+  return (
+    /* overflow-x-hidden prevents any child from causing page zoom-out on mobile */
+    <div className="min-h-screen bg-white" style={{ overflowX: 'hidden' }}>
+
+      {/* ── MAIN CONTENT ───────────────────────────────── */}
+      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '12px 16px 160px', boxSizing: 'border-box' }}>
+
+        {/* Breadcrumb */}
+        <Breadcrumb className="mb-5">
+          <BreadcrumbList>
+            <BreadcrumbItem><BreadcrumbLink href="/" className="text-gray-400 text-xs">Home</BreadcrumbLink></BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem><BreadcrumbLink href="/products" className="text-gray-400 text-xs">Shop</BreadcrumbLink></BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem><BreadcrumbPage className="text-gray-600 font-medium text-xs capitalize">{product.category}</BreadcrumbPage></BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+
+        {/* ══ HERO: Image + Info ══ */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 mb-12" style={{ minWidth: 0 }}>
+
+          {/* LEFT: Image */}
+          <div style={{ position:'relative', minWidth: 0 }}>
+            {/* Soft background glow */}
+            <div style={{ position:'absolute', inset:-12, borderRadius:32, background:'linear-gradient(135deg,#E0F7FA 0%,#E8F5E9 50%,#F3E5F5 100%)', zIndex:0 }} />
+            <div style={{ position:'relative', zIndex:1 }}>
+              <ProductImageCarousel images={images} />
+            </div>
+
+            {/* Wishlist btn */}
+            <button onClick={doWish} style={{ position:'absolute', top:12, right:12, zIndex:20, width:44, height:44, background:'rgba(255,255,255,0.95)', backdropFilter:'blur(8px)', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', boxShadow:'0 4px 16px rgba(0,0,0,0.12)', border:'1px solid rgba(255,255,255,0.8)', cursor:'pointer', transition:'transform 0.15s' }}
+              onMouseEnter={e=>e.currentTarget.style.transform='scale(1.1)'}
+              onMouseLeave={e=>e.currentTarget.style.transform='scale(1)'}>
+              <Heart style={{ width:20, height:20, fill: isFav?'#EF4444':'none', color: isFav?'#EF4444':'#9CA3AF' }} />
+            </button>
+
+            {/* Share btn */}
+            <ProductShare product={product} price={curPrice} />
+
+            {/* Badges */}
+            <div style={{ position:'absolute', top:12, left:12, zIndex:20, display:'flex', flexDirection:'column', gap:6 }}>
+              {product.badges?.includes('bestseller') && (
+                <span style={{ background:'linear-gradient(135deg,#F59E0B,#D97706)', color:'#fff', fontSize:10, fontWeight:800, padding:'5px 10px', borderRadius:20, boxShadow:'0 2px 8px rgba(245,158,11,0.4)', letterSpacing:'0.05em' }}>⭐ BESTSELLER</span>
+              )}
+              {product.badges?.includes('new-arrival') && (
+                <span style={{ background:'linear-gradient(135deg,#0197a6,#017d89)', color:'#fff', fontSize:10, fontWeight:800, padding:'5px 10px', borderRadius:20, boxShadow:'0 2px 8px rgba(1,151,166,0.4)' }}>✨ NEW LAUNCH</span>
+              )}
+              {discount && (
+                <span style={{ background:'linear-gradient(135deg,#10B981,#059669)', color:'#fff', fontSize:11, fontWeight:800, padding:'5px 10px', borderRadius:20, boxShadow:'0 2px 8px rgba(16,185,129,0.4)' }}>{discount}% OFF</span>
+              )}
+            </div>
+          </div>
+
+          {/* RIGHT: Product info */}
+          <div style={{ display:'flex', flexDirection:'column', gap:16, minWidth:0 }}>
+
+            {/* Category tag + name */}
+            <div>
+              {product.category && (
+                <div style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:11, fontWeight:800, color:'#0197a6', textTransform:'uppercase', letterSpacing:'0.08em', background:'rgba(1,151,166,0.08)', border:'1px solid rgba(1,151,166,0.2)', padding:'4px 12px', borderRadius:20, marginBottom:10 }}>
+                  <Leaf style={{ width:12, height:12 }} />
+                  {product.category}
+                </div>
+              )}
+              <h1 style={{ fontSize:'clamp(22px,5vw,30px)', fontWeight:900, color:'#111827', lineHeight:1.25, margin:0, wordBreak:'break-word' }}>{product.name}</h1>
+              {shortDesc && <p style={{ color:'#6B7280', fontSize:14, marginTop:8, lineHeight:1.6 }}>{shortDesc}</p>}
+            </div>
+
+            {/* Rating row */}
+            <div style={{ display:'flex', alignItems:'center', gap:10, flexWrap:'wrap' }}>
+              {reviewCount > 0 && rating ? (
+                <a href="#customer-reviews" onClick={e=>{e.preventDefault();document.getElementById('customer-reviews')?.scrollIntoView({behavior:'smooth'})}}
+                  style={{ display:'flex', alignItems:'center', gap:8, textDecoration:'none', cursor:'pointer' }}>
+                  <div style={{ display:'flex', alignItems:'center', gap:4, background:'#F59E0B', borderRadius:8, padding:'4px 10px', boxShadow:'0 2px 6px rgba(245,158,11,0.3)' }}>
+                    <Star style={{ width:13, height:13, fill:'#fff', color:'#fff' }} />
+                    <span style={{ fontSize:13, fontWeight:800, color:'#fff' }}>{rating}</span>
+                  </div>
+                  <BadgeCheck style={{ width:16, height:16, fill:'#10B981', color:'#fff' }} />
+                  <span style={{ fontSize:12, color:'#6B7280' }}>{reviewCount} verified reviews</span>
+                </a>
+              ) : (
+                <div style={{ display:'flex', gap:2, alignItems:'center' }}>
+                  {[1,2,3,4,5].map(s=><Star key={s} style={{ width:13, height:13, color:'#D1D5DB', fill:'#D1D5DB' }} />)}
+                  <span style={{ fontSize:11, color:'#9CA3AF', marginLeft:6 }}>No reviews yet</span>
+                </div>
+              )}
+              {skinType.length > 0 && skinType.slice(0,3).map((t,i) => (
+                <span key={i} style={{ fontSize:11, fontWeight:600, background:'#F3F4F6', color:'#374151', padding:'3px 10px', borderRadius:20 }}>{t}</span>
+              ))}
+            </div>
+
+            {/* ── PRICE CARD ── */}
+            <div style={{ background:'linear-gradient(135deg,#F9FAFB 0%,#F0FDF4 100%)', borderRadius:20, border:'1px solid #E5E7EB', padding:'16px 20px', position:'relative', overflow:'hidden' }}>
+              {discount && (
+                <div style={{ position:'absolute', top:0, right:0, background:'linear-gradient(135deg,#10B981,#059669)', color:'#fff', fontSize:10, fontWeight:800, padding:'6px 14px', borderBottomLeftRadius:16, letterSpacing:'0.05em' }}>
+                  SAVE {discount}%
+                </div>
+              )}
+              <div style={{ display:'flex', alignItems:'baseline', gap:12, marginBottom:6 }}>
+                <span style={{ fontSize:'clamp(28px,7vw,40px)', fontWeight:900, color:'#111827', lineHeight:1 }}>₹{curPrice}</span>
+                {origPrice > curPrice && <span style={{ fontSize:18, color:'#9CA3AF', textDecoration:'line-through', fontWeight:500 }}>₹{origPrice}</span>}
+              </div>
+              {savings && (
+                <div style={{ display:'inline-flex', alignItems:'center', gap:6, background:'#D1FAE5', border:'1px solid #A7F3D0', borderRadius:10, padding:'4px 12px', marginBottom:6 }}>
+                  <span style={{ fontSize:13, fontWeight:700, color:'#065F46' }}>🎉 You save ₹{savings}!</span>
+                </div>
+              )}
+              <p style={{ fontSize:11, color:'#9CA3AF', margin:0 }}>Inclusive of all taxes · Free delivery on orders ₹499+</p>
+            </div>
+
+            {/* Variants */}
+            {product.variants?.length > 0 && (
+              <div>
+                <p style={{ fontSize:13, fontWeight:700, color:'#374151', marginBottom:10 }}>
+                  Size: <span style={{ color:'#0197a6', fontWeight:800 }}>{selV?.size}</span>
+                </p>
+                <div style={{ display:'flex', flexWrap:'wrap', gap:8 }}>
+                  {product.variants.map(v => {
+                    const isSel = selV?._id === v._id
+                    return (
+                      <button key={v._id} onClick={() => setVariantId(v._id)}
+                        style={{ position:'relative', padding:'10px 18px', border: isSel ? '2px solid #0197a6' : '2px solid #E5E7EB', borderRadius:16, fontSize:13, fontWeight:700, background: isSel ? '#0197a6' : '#fff', color: isSel ? '#fff' : '#374151', cursor:'pointer', transition:'all 0.15s', transform: isSel ? 'scale(1.05)' : 'scale(1)', boxShadow: isSel ? '0 4px 12px rgba(1,151,166,0.3)' : 'none' }}>
+                        {v.size}
+                        {v.stock != null && v.stock <= 5 && v.stock > 0 && (
+                          <span style={{ position:'absolute', top:-8, right:-4, fontSize:9, fontWeight:700, background:'#FEE2E2', color:'#DC2626', padding:'2px 6px', borderRadius:10, border:'1px solid #FECACA' }}>Low stock</span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* ── CTA buttons (IntersectionObserver ref) ── */}
+            <div ref={ctaRef}>
+              <div style={{ display:'flex', gap:10, alignItems:'center', marginBottom:10 }}>
+                <Qty val={qty} set={setQty} size="lg" />
+                <button onClick={doAdd}
+                  style={{ flex:1, height:48, border:'2px solid #0197a6', color:'#0197a6', fontWeight:700, borderRadius:16, background:'#fff', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:8, fontSize:14, transition:'all 0.15s' }}
+                  onMouseEnter={e=>{e.currentTarget.style.background='rgba(1,151,166,0.06)'}}
+                  onMouseLeave={e=>{e.currentTarget.style.background='#fff'}}>
+                  <ShoppingCart style={{ width:17, height:17, flexShrink:0 }} />
+                  <span>Add to Cart</span>
+                </button>
+                <button onClick={doBuy}
+                  style={{ flex:1, height:48, background:'linear-gradient(135deg,#0197a6,#017d89)', color:'#fff', fontWeight:800, borderRadius:16, border:'none', cursor:'pointer', fontSize:14, letterSpacing:'0.02em', boxShadow:'0 4px 16px rgba(1,151,166,0.35)', transition:'all 0.15s' }}
+                  onMouseEnter={e=>{e.currentTarget.style.background='linear-gradient(135deg,#017d89,#015f6a)'}}
+                  onMouseLeave={e=>{e.currentTarget.style.background='linear-gradient(135deg,#0197a6,#017d89)'}}>
+                  Buy Now →
+                </button>
+              </div>
+
+              {/* Trust strip */}
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:16, fontSize:11, color:'#9CA3AF' }}>
+                <span style={{ display:'flex', alignItems:'center', gap:4 }}><Shield style={{width:12,height:12}} />100% Authentic</span>
+                <span style={{ color:'#D1D5DB' }}>|</span>
+                <span style={{ display:'flex', alignItems:'center', gap:4 }}><RotateCcw style={{width:12,height:12}} />7-day Returns</span>
+                <span style={{ color:'#D1D5DB' }}>|</span>
+                <span style={{ display:'flex', alignItems:'center', gap:4 }}><Truck style={{width:12,height:12}} />Fast Delivery</span>
+              </div>
+            </div>
+
+            {/* Attribute badges */}
+            {activeAttrs.length > 0 && (
+              <div style={{ display:'flex', gap:8, overflowX:'auto', paddingBottom:4 }} className="scrollbar-hide">
+                {activeAttrs.map(a => (
+                  <div key={a.key} style={{ flexShrink:0, display:'flex', alignItems:'center', gap:6, fontSize:11, fontWeight:700, background:a.bg, color:a.color, border:`1px solid ${a.color}30`, padding:'6px 12px', borderRadius:20, whiteSpace:'nowrap' }}>
+                    <span>{a.icon}</span>{a.label}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Skin concerns */}
+            {skinConcerns.length > 0 && (
+              <div>
+                <p style={{ fontSize:11, fontWeight:800, color:'#9CA3AF', textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:8 }}>Targets These Concerns</p>
+                <div style={{ display:'flex', flexWrap:'wrap', gap:8 }}>
+                  {skinConcerns.map((c,i) => {
+                    const concernColors = ['#EDE9FE','#E0F2FE','#FCE7F3','#D1FAE5','#FEF3C7','#FFE4E6']
+                    const textColors    = ['#6D28D9','#0369A1','#BE185D','#065F46','#92400E','#9F1239']
+                    return (
+                      <span key={i} style={{ fontSize:12, fontWeight:600, background:concernColors[i%6], color:textColors[i%6], padding:'6px 14px', borderRadius:20, border:`1px solid ${textColors[i%6]}20` }}>
+                        {c}
+                      </span>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* Key benefits quick list */}
+            {keyBenefits.length > 0 && (
+              <div style={{ background:'linear-gradient(135deg,rgba(1,151,166,0.06),rgba(1,151,166,0.02))', border:'1px solid rgba(1,151,166,0.15)', borderRadius:20, padding:16 }}>
+                <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:12 }}>
+                  <Zap style={{ width:16, height:16, color:'#0197a6' }} />
+                  <span style={{ fontSize:11, fontWeight:800, color:'#0197a6', textTransform:'uppercase', letterSpacing:'0.08em' }}>Why You'll Love It</span>
+                </div>
+                <ul style={{ listStyle:'none', padding:0, margin:0, display:'flex', flexDirection:'column', gap:8 }}>
+                  {keyBenefits.slice(0,5).map((b,i) => {
+                    const bColors = ['#10B981','#8B5CF6','#F59E0B','#EF4444','#3B82F6']
+                    return (
+                      <li key={i} style={{ display:'flex', alignItems:'flex-start', gap:10 }}>
+                        <div style={{ width:20, height:20, borderRadius:'50%', background:bColors[i%5]+'20', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, marginTop:1 }}>
+                          <CheckCircle2 style={{ width:12, height:12, color:bColors[i%5] }} />
+                        </div>
+                        <span style={{ fontSize:13, color:'#374151', lineHeight:1.5 }}>{b}</span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            )}
+
+          </div>
+        </div>
+
+        {/* ══════════════════════════════════════════════════════
+            BENEFITS SECTION — teal-tinted background band
+        ══════════════════════════════════════════════════════ */}
+        {keyBenefits.length > 0 && (
+          <section style={{ background:'linear-gradient(135deg,#F0FDFA,#ECFDF5)', borderRadius:28, padding:'28px 24px', marginBottom:24 }}>
+            <ColorSectionHeader
+              emoji="⚡" title="All Benefits" sub="Complete list of what this product does for your skin"
+              titleColor="#065F46" subColor="#6EE7B7" bg="#D1FAE5"
+            />
+            <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(min(100%,260px),1fr))', gap:12 }}>
+              {keyBenefits.map((b,i) => {
+                const cards=[
+                  {bg:'#ECFDF5',border:'#A7F3D0',icon:'#059669',text:'#065F46'},
+                  {bg:'#EFF6FF',border:'#BFDBFE',icon:'#2563EB',text:'#1E40AF'},
+                  {bg:'#F5F3FF',border:'#DDD6FE',icon:'#7C3AED',text:'#4C1D95'},
+                  {bg:'#FFFBEB',border:'#FDE68A',icon:'#D97706',text:'#78350F'},
+                  {bg:'#FFF1F2',border:'#FECDD3',icon:'#E11D48',text:'#881337'},
+                  {bg:'#F0FDFA',border:'#99F6E4',icon:'#0D9488',text:'#134E4A'},
+                ]
+                const c = cards[i%6]
+                return (
+                  <div key={i} style={{ display:'flex', alignItems:'flex-start', gap:12, background:c.bg, border:`1px solid ${c.border}`, borderRadius:16, padding:'12px 14px' }}>
+                    <div style={{ width:32, height:32, background:'#fff', borderRadius:10, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, boxShadow:'0 1px 4px rgba(0,0,0,0.08)' }}>
+                      <CheckCircle2 style={{ width:16, height:16, color:c.icon }} />
+                    </div>
+                    <span style={{ fontSize:13, fontWeight:600, color:c.text, lineHeight:1.5 }}>{b}</span>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* ══════════════════════════════════════════════════════
+            INGREDIENTS SECTION — rich dark card bg
+        ══════════════════════════════════════════════════════ */}
+        {ingredients.length > 0 && (
+          <section style={{ background:'linear-gradient(135deg,#0F2027,#203A43,#2C5364)', borderRadius:28, padding:'28px 20px', marginBottom:24 }}>
+            <ColorSectionHeader
+              emoji="🔬" title="Science-Backed Ingredients" sub="Every ingredient chosen with a purpose — explained simply"
+              titleColor="#ffffff" subColor="rgba(255,255,255,0.6)" bg="rgba(255,255,255,0.12)"
+              dark
+            />
+
+            {/* Mobile: swipe carousel */}
+            <div className="md:hidden" style={{ margin:'0 -4px' }}>
+              <Carousel plugins={[Autoplay({delay:3200,stopOnInteraction:true})]} opts={{loop:true}} style={{ padding:'0 4px' }}>
+                <CarouselContent style={{ marginLeft:-12 }}>
+                  {ingredients.map((ing,i) => (
+                    <CarouselItem key={i} style={{ paddingLeft:12, flexBasis:'82vw', minWidth:0 }}>
+                      <IngCard ing={ing} idx={i} />
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+              </Carousel>
+            </div>
+
+            {/* Desktop: grid */}
+            <div className="hidden md:grid" style={{ gridTemplateColumns:'repeat(3,1fr)', gap:14 }}>
+              {ingredients.map((ing,i) => <IngCard key={i} ing={ing} idx={i} />)}
+            </div>
+          </section>
+        )}
+
+        {/* ══════════════════════════════════════════════════════
+            HOW TO USE — warm amber background
+        ══════════════════════════════════════════════════════ */}
+        {howToUse.length > 0 && (
+          <section style={{ background:'linear-gradient(135deg,#FFFBEB,#FEF3C7)', borderRadius:28, padding:'28px 24px', marginBottom:24 }}>
+            <ColorSectionHeader
+              emoji="✋" title="Your Daily Ritual" sub="Follow these steps for best results"
+              titleColor="#78350F" subColor="#D97706" bg="#FDE68A"
+            />
+            <div style={{ position:'relative' }}>
+              {/* Connecting line */}
+              <div style={{ position:'absolute', left:22, top:22, bottom:22, width:2, background:'linear-gradient(to bottom,#F59E0B,rgba(245,158,11,0.15))', borderRadius:2 }} />
+              <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
+                {howToUse.map((step,i) => (
+                  <div key={i} style={{ display:'flex', gap:16, alignItems:'flex-start' }}>
+                    <div style={{ width:44, height:44, borderRadius:'50%', background:'linear-gradient(135deg,#F59E0B,#D97706)', color:'#fff', display:'flex', alignItems:'center', justifyContent:'center', fontSize:15, fontWeight:900, flexShrink:0, zIndex:1, boxShadow:'0 4px 12px rgba(245,158,11,0.4)', outline:'3px solid #FFFBEB' }}>
+                      {step.step||i+1}
+                    </div>
+                    <div style={{ flex:1, background:'#fff', borderRadius:18, padding:'14px 18px', boxShadow:'0 2px 8px rgba(0,0,0,0.06)', border:'1px solid rgba(245,158,11,0.15)', marginTop:2 }}>
+                      <p style={{ fontSize:13, color:'#374151', lineHeight:1.6, margin:0 }}>{step.instruction}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ══ ABOUT + FAQs ══ */}
+        {(longDesc || faqs.length > 0) && (
+          <section style={{ marginBottom:24 }}>
+            <Accordion type="single" collapsible className="space-y-3">
+              {longDesc && (
+                <AccordionItem value="about" className="border-2 border-gray-100 rounded-2xl overflow-hidden">
+                  <AccordionTrigger className="hover:no-underline px-5 py-4">
+                    <div className="flex items-center gap-3">
+                      <div style={{ width:36, height:36, borderRadius:12, background:'rgba(1,151,166,0.1)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                        <Info style={{ width:18, height:18, color:'#0197a6' }} />
+                      </div>
+                      <span style={{ fontWeight:700, fontSize:15, color:'#111827' }}>About This Product</span>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="px-5 pb-5 text-sm text-gray-600 leading-relaxed">{longDesc}</AccordionContent>
+                </AccordionItem>
+              )}
+              {faqs.length > 0 && (
+                <AccordionItem value="faqs" className="border-2 border-gray-100 rounded-2xl overflow-hidden">
+                  <AccordionTrigger className="hover:no-underline px-5 py-4">
+                    <div className="flex items-center gap-3">
+                      <div style={{ width:36, height:36, borderRadius:12, background:'#F5F3FF', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                        <HelpCircle style={{ width:18, height:18, color:'#7C3AED' }} />
+                      </div>
+                      <span style={{ fontWeight:700, fontSize:15, color:'#111827' }}>Frequently Asked Questions</span>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="px-5 pb-3">
+                    <Accordion type="single" collapsible className="space-y-0.5">
+                      {faqs.map((faq,i) => (
+                        <AccordionItem key={i} value={`faq-${i}`} className="border-none border-b border-gray-100 last:border-0">
+                          <AccordionTrigger className="text-left text-sm font-semibold text-gray-800 hover:no-underline py-3">{faq.question}</AccordionTrigger>
+                          <AccordionContent className="text-sm text-gray-500 pb-3">{faq.answer}</AccordionContent>
+                        </AccordionItem>
+                      ))}
+                    </Accordion>
+                  </AccordionContent>
+                </AccordionItem>
+              )}
+            </Accordion>
+          </section>
+        )}
+
+        {/* ══ REVIEWS ══ */}
+        <div id="customer-reviews" className="scroll-mt-20">
+          <CustomerReviews productId={product._id} productName={product.name} productImage={images?.[0]} />
+        </div>
+
+      </div>
+
+      <FrequentlyBoughtTogether products={fbt} />
+      <ProductPoster />
+
+      {/* ══════════════════════════════════════════════════════
+          MOBILE STICKY FOOTER — ALWAYS VISIBLE
+          Safe sizing: calculated for 320px+ screens
+      ══════════════════════════════════════════════════════ */}
+      <div
+        className="md:hidden"
+        style={{ position:'fixed', bottom:0, left:0, right:0, zIndex:50, paddingBottom:'env(safe-area-inset-bottom,0px)' }}
+      >
+        <div style={{ background:'rgba(255,255,255,0.97)', backdropFilter:'blur(12px)', borderTop:'1px solid #E5E7EB', boxShadow:'0 -6px 24px rgba(0,0,0,0.10)' }}>
+
+          {/* Name + price strip */}
+          <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'8px 16px 6px', borderBottom:'1px solid #F3F4F6' }}>
+            <span style={{ fontSize:12, fontWeight:600, color:'#374151', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', flex:1, marginRight:12, minWidth:0 }}>{product.name}</span>
+            <div style={{ display:'flex', alignItems:'center', gap:6, flexShrink:0 }}>
+              <span style={{ fontSize:15, fontWeight:900, color:'#111827' }}>₹{curPrice}</span>
+              {origPrice > curPrice && <span style={{ fontSize:11, color:'#9CA3AF', textDecoration:'line-through' }}>₹{origPrice}</span>}
+              {discount && <span style={{ fontSize:10, fontWeight:700, color:'#059669', background:'#D1FAE5', padding:'2px 6px', borderRadius:8 }}>{discount}%</span>}
+            </div>
+          </div>
+
+          {/* Buttons row */}
+          <div style={{ display:'flex', alignItems:'center', gap:8, padding:'10px 14px 12px' }}>
+            {/* Compact qty */}
+            <Qty val={qty} set={setQty} size="sm" />
+
+            {/* Add to Cart */}
+            <button onClick={doAdd}
+              style={{ flex:1, height:44, border:'2px solid #0197a6', color:'#0197a6', fontWeight:700, borderRadius:14, background:'#fff', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:6, fontSize:13, minWidth:0 }}>
+              <ShoppingCart style={{ width:15, height:15, flexShrink:0 }} />
+              <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>Add to Cart</span>
+            </button>
+
+            {/* Buy Now */}
+            <button onClick={doBuy}
+              style={{ flex:1, height:44, background:'linear-gradient(135deg,#0197a6,#017d89)', color:'#fff', fontWeight:800, borderRadius:14, border:'none', cursor:'pointer', fontSize:13, letterSpacing:'0.02em', boxShadow:'0 3px 12px rgba(1,151,166,0.35)', minWidth:0, whiteSpace:'nowrap' }}>
+              Buy Now →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ══ DESKTOP STICKY CARD ══ */}
+      <div className={cn(
+        'hidden md:block fixed top-20 right-6 z-40 w-72 transition-all duration-300',
+        deskSticky ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 translate-y-4 pointer-events-none'
+      )}>
+        <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden">
+          <div style={{ background:'linear-gradient(135deg,rgba(1,151,166,0.08),rgba(1,151,166,0.03))', padding:'14px 16px', borderBottom:'1px solid #F3F4F6' }}>
+            <p className="text-sm font-bold text-gray-900 line-clamp-1">{product.name}</p>
+            <div className="flex items-baseline gap-2 mt-1">
+              <span className="text-2xl font-extrabold text-gray-900">₹{curPrice}</span>
+              {origPrice > curPrice && <span className="text-sm text-gray-400 line-through">₹{origPrice}</span>}
+              {discount && <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">{discount}% off</span>}
+            </div>
+            {savings && <p className="text-xs font-semibold text-emerald-600 mt-0.5">You save ₹{savings}</p>}
+          </div>
+          <div className="p-3 flex flex-col gap-2">
+            <Qty val={qty} set={setQty} size="sm" />
+            <button onClick={doAdd} className="w-full h-10 border-2 border-[#0197a6] text-[#0197a6] font-bold rounded-xl text-sm flex items-center justify-center gap-2 hover:bg-[#0197a6]/5 transition-all">
+              <ShoppingCart className="w-4 h-4" /> Add to Cart
+            </button>
+            <button onClick={doBuy} className="w-full h-10 font-bold rounded-xl text-sm text-white transition-all shadow-md shadow-teal-200/60"
+              style={{ background:'linear-gradient(135deg,#0197a6,#017d89)' }}>
+              Buy Now →
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  )
+}
+
+/* ─── Colored Section Header ─────────────────────────────── */
+function ColorSectionHeader({ emoji, title, sub, titleColor='#111827', subColor='#6B7280', bg='#F3F4F6', dark=false }) {
+  return (
+    <div style={{ display:'flex', alignItems:'center', gap:14, marginBottom:20 }}>
+      <div style={{ width:48, height:48, borderRadius:16, background:bg, display:'flex', alignItems:'center', justifyContent:'center', fontSize:22, flexShrink:0, boxShadow: dark ? '0 2px 8px rgba(0,0,0,0.3)' : '0 2px 8px rgba(0,0,0,0.08)' }}>
+        {emoji}
+      </div>
+      <div>
+        <h2 style={{ fontSize:'clamp(17px,4vw,22px)', fontWeight:900, color:titleColor, margin:0, lineHeight:1.2 }}>{title}</h2>
+        {sub && <p style={{ fontSize:12, color:subColor, margin:'3px 0 0', lineHeight:1.4 }}>{sub}</p>}
+      </div>
+    </div>
+  )
+}
+
+/* ─── Ingredient Card ────────────────────────────────────── */
+function IngCard({ ing, idx = 0 }) {
+  const p    = ING_PAL[idx % ING_PAL.length]
+  const icon = ingEmoji(ing.name)
+  return (
+    <div style={{ background:`linear-gradient(135deg,${p.from},${p.to})`, border:`1px solid ${p.border}`, borderRadius:20, padding:16, display:'flex', flexDirection:'column', gap:12, height:'100%', boxSizing:'border-box' }}>
+
+      {/* Top row: emoji + name + concentration + featured star */}
+      <div style={{ display:'flex', alignItems:'flex-start', gap:12 }}>
+        <div style={{ width:52, height:52, background:'rgba(255,255,255,0.8)', borderRadius:16, display:'flex', alignItems:'center', justifyContent:'center', fontSize:26, flexShrink:0, boxShadow:'0 2px 8px rgba(0,0,0,0.08)', border:'1px solid rgba(255,255,255,0.9)' }}>
+          {icon}
+        </div>
+        <div style={{ flex:1, minWidth:0 }}>
+          <div style={{ display:'flex', alignItems:'flex-start', justifyContent:'space-between', gap:6 }}>
+            <h3 style={{ fontSize:14, fontWeight:800, color:p.text, lineHeight:1.3, margin:0, wordBreak:'break-word' }}>{ing.name}</h3>
+            {ing.featured && (
+              <div style={{ width:26, height:26, background:'rgba(245,158,11,0.15)', borderRadius:'50%', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                <Sparkles style={{ width:13, height:13, color:'#D97706' }} />
+              </div>
+            )}
+          </div>
+          {ing.concentration && (
+            <span style={{ display:'inline-block', fontSize:10, fontWeight:800, color:'#fff', background:p.dot, padding:'2px 8px', borderRadius:20, marginTop:4 }}>
+              {ing.concentration}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Purpose text */}
+      <p style={{ fontSize:12, color:'#374151', lineHeight:1.65, margin:0, flex:1 }}>{ing.purpose}</p>
+
+      {/* Hero badge */}
+      {ing.featured && (
+        <div style={{ paddingTop:10, borderTop:'1px solid rgba(255,255,255,0.6)' }}>
+          <span style={{ fontSize:10, fontWeight:800, color:'#92400E', textTransform:'uppercase', letterSpacing:'0.06em' }}>⭐ Hero Ingredient</span>
+        </div>
+      )}
+    </div>
+  )
 }
 
 export default ProductDetails
